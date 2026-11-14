@@ -1,0 +1,345 @@
+name: vigil-soc-lab
+
+services:
+  manager:
+    image: wazuh/wazuh-manager:4.14.9@sha256:dbb337727a6b6b17e24b1ccfe4c6e95fd983286ba0ccbf29d568144aa9527c6b
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        mkdir -p /var/ossec/var/multigroups
+        touch /var/ossec/var/multigroups/.vigil-init
+        : "${AGENT_ENROLLMENT_PASSWORD:?Set AGENT_ENROLLMENT_PASSWORD in .env}"
+        printf '%s' "$AGENT_ENROLLMENT_PASSWORD" > /var/ossec/etc/authd.pass
+        chmod 640 /var/ossec/etc/authd.pass
+        chown root:wazuh /var/ossec/etc/authd.pass
+        python3 /opt/vigil/configure_ingestion.py --config /var/ossec/etc/ossec.conf --firewall-ip 172.30.0.30
+        exec /init
+    hostname: wazuh.manager
+    restart: unless-stopped
+    environment:
+      INDEXER_URL: https://wazuh.indexer:9200
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: ${INDEXER_PASSWORD:?Set INDEXER_PASSWORD in .env}
+      FILEBEAT_SSL_VERIFICATION_MODE: full
+      SSL_CERTIFICATE_AUTHORITIES: /etc/ssl/root-ca.pem
+      SSL_CERTIFICATE: /etc/ssl/filebeat.pem
+      SSL_KEY: /etc/ssl/filebeat.key
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: ${WAZUH_API_PASSWORD:?Set WAZUH_API_PASSWORD in .env}
+      AGENT_ENROLLMENT_PASSWORD: ${AGENT_ENROLLMENT_PASSWORD:?Set AGENT_ENROLLMENT_PASSWORD in .env}
+    ports:
+      - target: 1514
+        published: "1514"
+        host_ip: 127.0.0.1
+        protocol: tcp
+      - target: 1515
+        published: "1515"
+        host_ip: 127.0.0.1
+        protocol: tcp
+      - target: 514
+        published: "514"
+        host_ip: 127.0.0.1
+        protocol: tcp
+      - target: 55000
+        published: "55000"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - manager-api:/var/ossec/api/configuration
+      - manager-etc:/var/ossec/etc
+      - manager-logs:/var/ossec/logs
+      - manager-queue:/var/ossec/queue
+      - manager-var:/var/ossec/var
+      - manager-integrations:/var/ossec/integrations
+      - certs-manager:/etc/ssl:ro
+      - app-logs:/var/log/vigil:ro
+      - ../wazuh/decoders:/var/ossec/etc/decoders:ro
+      - ../wazuh/rules:/var/ossec/etc/rules:ro
+      - ../tools/configure_ingestion.py:/opt/vigil/configure_ingestion.py:ro
+    networks:
+      vigil-lab:
+        aliases:
+          - wazuh.manager
+      vigil-host-access: {}
+    healthcheck:
+      test: ["CMD-SHELL", "/var/ossec/bin/wazuh-control status | grep -q 'is running'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2g
+
+  indexer:
+    image: wazuh/wazuh-indexer:4.14.9@sha256:615465315b560d974100ea55bbe67efa72afc6490ef563d4d1bef127df0e98f6
+    hostname: wazuh.indexer
+    restart: unless-stopped
+    environment:
+      OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: ${INDEXER_PASSWORD:?Set INDEXER_PASSWORD in .env}
+    ports:
+      - target: 9200
+        published: "9200"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - indexer-data:/var/lib/wazuh-indexer
+      - certs-indexer:/usr/share/wazuh-indexer/config/certs:ro
+      - ./config/wazuh_indexer.yml:/usr/share/wazuh-indexer/config/opensearch.yml:ro
+    networks:
+      vigil-lab:
+        aliases:
+          - wazuh.indexer
+      vigil-host-access: {}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "status=$$(curl --silent --insecure --output /dev/null --write-out '%{http_code}' https://localhost:9200); test \"$$status\" = 200 -o \"$$status\" = 401",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 8
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 3g
+
+  dashboard:
+    image: wazuh/wazuh-dashboard:4.14.9@sha256:e8e2340265feb6f61711d2ba460d04d2dea875ee46de26cd1832da2a3558a341
+    hostname: wazuh.dashboard
+    restart: unless-stopped
+    environment:
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: ${INDEXER_PASSWORD:?Set INDEXER_PASSWORD in .env}
+      WAZUH_API_URL: https://wazuh.manager
+      DASHBOARD_USERNAME: kibanaserver
+      DASHBOARD_PASSWORD: ${DASHBOARD_SERVICE_PASSWORD:?Set DASHBOARD_SERVICE_PASSWORD in .env}
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: ${WAZUH_API_PASSWORD:?Set WAZUH_API_PASSWORD in .env}
+    ports:
+      - target: 5601
+        published: "8443"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - certs-dashboard:/usr/share/wazuh-dashboard/certs:ro
+      - ./config/wazuh_dashboard.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
+    depends_on:
+      manager:
+        condition: service_healthy
+      indexer:
+        condition: service_healthy
+    networks:
+      - vigil-lab
+      - vigil-host-access
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl --silent --insecure --fail --user \"admin:$$INDEXER_PASSWORD\" https://localhost:5601/api/status >/dev/null",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 8
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1g
+
+  app:
+    build:
+      context: ./app
+    image: vigil-lab/json-app:0.1.0
+    hostname: vigil-app
+    restart: unless-stopped
+    environment:
+      APP_LOG_PATH: /var/log/vigil/app.json
+    volumes:
+      - app-logs:/var/log/vigil
+    networks:
+      - vigil-lab
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /var/log/vigil/app.json"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128m
+
+  firewall:
+    build:
+      context: ./firewall
+    image: vigil-lab/firewall:0.1.0
+    hostname: vigil-firewall
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      manager:
+        condition: service_healthy
+    networks:
+      vigil-lab:
+        ipv4_address: 172.30.0.30
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x rsyslogd >/dev/null && pgrep -x ulogd >/dev/null && iptables -S INPUT >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
+
+  # Mailpit: local mail sink for phishing simulation training.
+  # Receives SMTP on port 1025 (internal only). Web UI on 127.0.0.1:8025.
+  # axllent/mailpit v1.31.6 (published 2026-10-15). Digest checked with docker buildx imagetools inspect.
+  mailpit:
+    image: axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
+    hostname: vigil-mailpit
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: "500"
+      MP_DATA_FILE: /data/mailpit.db
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      vigil-lab:
+        ipv4_address: 172.30.0.40
+    volumes:
+      - mailpit-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8025/livez"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128m
+
+  web01:
+    build:
+      context: ./endpoints
+      dockerfile: web01/Dockerfile
+      args:
+        WAZUH_VERSION: 4.14.9
+    image: vigil-lab/web01:4.14.9
+    hostname: web01
+    restart: unless-stopped
+    environment:
+      WAZUH_MANAGER: wazuh.manager
+      WAZUH_AGENT_NAME: web01
+      WAZUH_AUTH_LOG: /var/log/auth.log
+      WAZUH_AGENT_PASSWORD: ${AGENT_ENROLLMENT_PASSWORD:?Set AGENT_ENROLLMENT_PASSWORD in .env}
+      LAB_SSH_PASSWORD: ${WEB01_SSH_PASSWORD:?Set WEB01_SSH_PASSWORD in .env}
+    depends_on:
+      manager:
+        condition: service_healthy
+    volumes:
+      - web01-agent-config:/var/ossec/etc
+    networks:
+      vigil-lab:
+        ipv4_address: 172.30.0.20
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep sshd >/dev/null && /var/ossec/bin/wazuh-control status | grep -q 'is running'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512m
+
+  db01:
+    build:
+      context: ./endpoints
+      dockerfile: db01/Dockerfile
+      args:
+        WAZUH_VERSION: 4.14.9
+    image: vigil-lab/db01:4.14.9
+    hostname: db01
+    restart: unless-stopped
+    environment:
+      WAZUH_MANAGER: wazuh.manager
+      WAZUH_AGENT_NAME: db01
+      WAZUH_AUTH_LOG: /var/log/secure
+      WAZUH_AGENT_PASSWORD: ${AGENT_ENROLLMENT_PASSWORD:?Set AGENT_ENROLLMENT_PASSWORD in .env}
+      LAB_SSH_PASSWORD: ${DB01_SSH_PASSWORD:?Set DB01_SSH_PASSWORD in .env}
+    depends_on:
+      manager:
+        condition: service_healthy
+    volumes:
+      - db01-agent-config:/var/ossec/etc
+    networks:
+      vigil-lab:
+        ipv4_address: 172.30.0.21
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep sshd >/dev/null && /var/ossec/bin/wazuh-control status | grep -q 'is running'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512m
+
+networks:
+  vigil-lab:
+    name: vigil-soc-lab
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  vigil-host-access:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
+
+volumes:
+  manager-api:
+  manager-etc:
+  manager-logs:
+  manager-queue:
+  manager-var:
+  manager-integrations:
+  indexer-data:
+  app-logs:
+  web01-agent-config:
+  db01-agent-config:
+  certs-indexer:
+    name: vigil_wazuh_certs_indexer
+    external: true
+  certs-manager:
+    name: vigil_wazuh_certs_manager
+    external: true
+  certs-dashboard:
+    name: vigil_wazuh_certs_dashboard
+    external: true
+  mailpit-data: {}

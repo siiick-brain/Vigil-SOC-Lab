@@ -1,0 +1,206 @@
+from pathlib import Path
+from subprocess import CompletedProcess
+from unittest.mock import patch
+
+import pytest
+
+from tools.configure_ingestion import (
+    configure_manager_config,
+    configure_running_manager,
+)
+
+
+DEFAULT_CONFIG = """<ossec_config>
+  <global><alerts_log>yes</alerts_log></global>
+</ossec_config>
+<ossec_config>
+  <localfile><location>/var/ossec/logs/active-responses.log</location></localfile>
+</ossec_config>
+"""
+
+
+def test_manager_ingestion_config_adds_lab_syslog_and_json_inputs(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "ossec.conf"
+    config_path.write_text(DEFAULT_CONFIG, encoding="utf-8")
+
+    changed = configure_manager_config(config_path)
+    content = config_path.read_text(encoding="utf-8")
+
+    assert changed is True
+    assert "<connection>syslog</connection>" in content
+    assert "<port>514</port>" in content
+    assert "<protocol>tcp</protocol>" in content
+    assert "<allowed-ips>172.30.0.30</allowed-ips>" in content
+    assert "<log_format>syslog</log_format>" in content
+    assert "<location>/var/log/vigil/app.json</location>" in content
+
+
+def test_manager_ingestion_config_enables_json_event_archives(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "ossec.conf"
+    config_path.write_text(DEFAULT_CONFIG, encoding="utf-8")
+
+    configure_manager_config(config_path)
+    content = config_path.read_text(encoding="utf-8")
+
+    assert content.count("<logall_json>yes</logall_json>") == 1
+    assert "<logall_json>no</logall_json>" not in content
+
+
+def test_manager_ingestion_config_is_idempotent(tmp_path: Path) -> None:
+    config_path = tmp_path / "ossec.conf"
+    config_path.write_text(DEFAULT_CONFIG, encoding="utf-8")
+
+    assert configure_manager_config(config_path) is True
+    assert configure_manager_config(config_path) is False
+    assert config_path.read_text(encoding="utf-8").count("vigil-ingestion") == 1
+
+
+def test_manager_ingestion_config_repairs_existing_app_log_format(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "ossec.conf"
+    config_path.write_text(
+        DEFAULT_CONFIG
+        + """<!-- vigil-ingestion -->
+<ossec_config>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/vigil/app.json</location>
+  </localfile>
+</ossec_config>
+""",
+        encoding="utf-8",
+    )
+
+    configure_manager_config(config_path)
+    content = config_path.read_text(encoding="utf-8")
+
+    assert (
+        "<localfile>\n"
+        "    <log_format>syslog</log_format>\n"
+        "    <location>/var/log/vigil/app.json</location>\n"
+        "  </localfile>"
+    ) in content
+
+
+def test_manager_ingestion_config_enables_agent_enrollment_password(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "ossec.conf"
+    config_path.write_text(
+        DEFAULT_CONFIG
+        + "<ossec_config><auth><use_password>no</use_password></auth></ossec_config>",
+        encoding="utf-8",
+    )
+
+    configure_manager_config(config_path)
+    content = config_path.read_text(encoding="utf-8")
+
+    assert content.count("<use_password>yes</use_password>") == 1
+    assert "<use_password>no</use_password>" not in content
+
+
+def test_manager_ingestion_config_loads_custom_decoders_before_defaults(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "ossec.conf"
+    config_path.write_text(
+        DEFAULT_CONFIG
+        + "<ossec_config><ruleset>\n"
+        "  <decoder_dir>ruleset/decoders</decoder_dir>\n"
+        "  <decoder_dir>etc/decoders</decoder_dir>\n"
+        "</ruleset></ossec_config>\n",
+        encoding="utf-8",
+    )
+
+    configure_manager_config(config_path)
+    content = config_path.read_text(encoding="utf-8")
+
+    assert content.index("<decoder_dir>etc/decoders</decoder_dir>") < content.index(
+        "<decoder_dir>ruleset/decoders</decoder_dir>"
+    )
+
+
+def test_manager_ingestion_config_rejects_non_lab_firewall_address(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "ossec.conf"
+    config_path.write_text(DEFAULT_CONFIG, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="lab subnet"):
+        configure_manager_config(config_path, firewall_ip="192.0.2.1")
+
+    assert config_path.read_text(encoding="utf-8") == DEFAULT_CONFIG
+
+
+def test_running_manager_setup_uses_mounted_decoders_and_restarts_manager() -> None:
+    root = Path(__file__).resolve().parents[1]
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], **kwargs: object) -> CompletedProcess[str]:
+        commands.append(command)
+        if command[-3:] == ["ps", "-q", "manager"]:
+            output = "manager-container\n"
+        elif command[-1] == "status":
+            output = (
+                "wazuh-modulesd is running\n"
+                "wazuh-logcollector is running\n"
+                "wazuh-remoted is running\n"
+                "wazuh-analysisd is running\n"
+                "wazuh-authd is running\n"
+                "wazuh-apid is running\n"
+            )
+        else:
+            output = ""
+        return_code = 1 if command[-1] in {"restart", "status"} else 0
+        return CompletedProcess(command, return_code, stdout=output, stderr="")
+
+    with patch("tools.configure_ingestion.subprocess.run", side_effect=fake_run):
+        configure_running_manager(root)
+
+    copied_tools = [
+        command
+        for command in commands
+        if command[1] == "cp" and command[2].endswith("configure_ingestion.py")
+    ]
+    copied_decoders = [
+        command
+        for command in commands
+        if command[1] == "cp" and "/var/ossec/etc/decoders/" in command[3]
+    ]
+    assert len(copied_tools) == 1
+    assert copied_decoders == []
+    assert commands[-2][-2:] == ["/var/ossec/bin/wazuh-control", "restart"]
+    assert commands[-1][-2:] == ["/var/ossec/bin/wazuh-control", "status"]
+
+
+def test_running_manager_setup_requires_essential_daemons() -> None:
+    root = Path(__file__).resolve().parents[1]
+
+    def fake_run(command: list[str], **kwargs: object) -> CompletedProcess[str]:
+        output = "manager-container\n" if command[-3:] == ["ps", "-q", "manager"] else ""
+        status = 1 if command[-1] == "status" else 0
+        return CompletedProcess(command, status, stdout=output, stderr="")
+
+    with (
+        patch("tools.configure_ingestion.subprocess.run", side_effect=fake_run),
+        pytest.raises(RuntimeError, match="required daemons"),
+    ):
+        configure_running_manager(root)
+
+
+def test_running_manager_setup_fails_if_manager_is_not_running() -> None:
+    root = Path(__file__).resolve().parents[1]
+
+    with (
+        patch(
+            "tools.configure_ingestion.subprocess.run",
+            return_value=CompletedProcess([], 0, stdout="", stderr=""),
+        ),
+        pytest.raises(RuntimeError, match="manager container is not running"),
+    ):
+        configure_running_manager(root)
