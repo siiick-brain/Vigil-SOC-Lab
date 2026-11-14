@@ -1,0 +1,42 @@
+Date: Mon, 04 Nov 2024 09:05:00 +0000
+From: Finance <finance@examplecorp.example>
+To: trainee@examplecorp.example
+Subject: [TRAINING] Security Awareness: Invoice Attachment
+Message-ID: <training-002@mailpit.vigil.test>
+Content-Type: text/plain; charset=utf-8
+X-Vigil-Training: true
+X-ExampleCorp-Simulation: phishing-awareness
+
+This is a TRAINING email sent as part of ExampleCorp security awareness exercises.
+No action is required. This email is not a real phishing attempt.
+
+--- SIMULATED PHISHING CONTENT BELOW ---
+
+From: Accounts Payable <accounts@supplier-examplecorp.example>
+Subject: Invoice #4821 - Approval Required by EOD
+
+Hi,
+
+Please find attached invoice #4821 for approval.
+Password to open the attachment: inv2024
+
+[invoice_4821.pdf.exe] <-- attachment (not real, training only)
+
+Please approve before 5 pm today.
+
+Regards,
+Accounts Team
+
+--- END SIMULATED CONTENT ---
+
+RED FLAGS IN THIS EMAIL:
+1. Sender domain is supplier-examplecorp.example, not examplecorp.example
+2. Password-protected attachment is a common malware delivery technique
+3. Urgency ("by EOD") is a pressure tactic
+4. File extension .exe disguised as a PDF name
+
+If you received a real email like this, do not open the attachment.
+Confirm with the supplier by phone, then report to security@examplecorp.example.
+
+ExampleCorp Security Team
+Lab exercise. All company names are fictional.

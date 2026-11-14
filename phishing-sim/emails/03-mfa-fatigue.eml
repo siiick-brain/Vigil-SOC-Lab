@@ -1,0 +1,35 @@
+Date: Mon, 04 Nov 2024 09:10:00 +0000
+From: HR Department <hr@examplecorp.example>
+To: trainee@examplecorp.example
+Subject: [TRAINING] Security Awareness: MFA Fatigue
+Message-ID: <training-003@mailpit.vigil.test>
+Content-Type: text/plain; charset=utf-8
+X-Vigil-Training: true
+X-ExampleCorp-Simulation: phishing-awareness
+
+This is a TRAINING email sent as part of ExampleCorp security awareness exercises.
+No action is required. This email is not a real phishing attempt.
+
+--- SIMULATED SCENARIO BELOW ---
+
+You receive three rapid MFA push notifications on your phone at 11:45 pm.
+You are not trying to log in. Each notification says:
+
+   "ExampleCorp: Approve sign-in request?"
+
+This is an MFA fatigue attack. The attacker has your password
+and is sending repeated push requests hoping you will approve one
+to make the notifications stop.
+
+--- END SIMULATED SCENARIO ---
+
+WHAT TO DO:
+1. Deny every push you did not trigger
+2. Report the incident immediately (even at 11:45 pm): security@examplecorp.example
+3. Change your password the next morning
+4. Check your account activity for unrecognised logins
+
+Approving a push you did not trigger hands the attacker full access to your account.
+
+ExampleCorp Security Team
+Lab exercise. All company names are fictional.

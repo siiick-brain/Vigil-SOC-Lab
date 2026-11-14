@@ -1,0 +1,45 @@
+Date: Mon, 04 Nov 2024 09:15:00 +0000
+From: CEO Office <ceo@examplecorp.example>
+To: trainee@examplecorp.example
+Subject: [TRAINING] Security Awareness: CEO Fraud
+Message-ID: <training-004@mailpit.vigil.test>
+Content-Type: text/plain; charset=utf-8
+X-Vigil-Training: true
+X-ExampleCorp-Simulation: phishing-awareness
+Return-Path: <ceo-fraud@evil.example>
+Reply-To: ceo-urgent@protonmail.example
+
+This is a TRAINING email sent as part of ExampleCorp security awareness exercises.
+No action is required. This email is not a real phishing attempt.
+
+--- SIMULATED PHISHING CONTENT BELOW ---
+
+From display: CEO Office <ceo@examplecorp.example>
+(Check the Return-Path and Reply-To headers above)
+
+Hi,
+
+I need you to process an urgent wire transfer of USD 15,000 to a new supplier.
+I am in a meeting and cannot talk. Please action this before 3 pm.
+I will explain everything later.
+
+Wire to: First National Bank, Account 7729384, Routing 021000021
+
+Do not discuss this with anyone else yet.
+
+[CEO Name]
+
+--- END SIMULATED CONTENT ---
+
+RED FLAGS IN THIS EMAIL:
+1. Reply-To points to a personal email (protonmail.example), not examplecorp.example
+2. Return-Path is a different domain entirely
+3. Urgency and secrecy ("do not discuss with anyone") are pressure tactics
+4. No company should process a wire transfer based on an email alone
+
+WHAT TO DO:
+Call the CEO directly on a known number to confirm before taking any action.
+Never transfer money or approve unusual requests based on email alone.
+
+ExampleCorp Security Team
+Lab exercise. All company names are fictional.

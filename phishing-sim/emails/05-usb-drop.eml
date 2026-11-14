@@ -1,0 +1,36 @@
+Date: Mon, 04 Nov 2024 09:20:00 +0000
+From: IT Support <it@examplecorp.example>
+To: trainee@examplecorp.example
+Subject: [TRAINING] Security Awareness: USB Drop
+Message-ID: <training-005@mailpit.vigil.test>
+Content-Type: text/plain; charset=utf-8
+X-Vigil-Training: true
+X-ExampleCorp-Simulation: phishing-awareness
+
+This is a TRAINING email sent as part of ExampleCorp security awareness exercises.
+No action is required. This email is not a real phishing attempt.
+
+--- SIMULATED SCENARIO BELOW ---
+
+You find a USB drive on the seat of a chair in the reception area.
+Label: "Salary Data Q3 - Confidential"
+
+A colleague nearby says "Oh I found one too, I just plugged it in to see what was on it."
+
+--- END SIMULATED SCENARIO ---
+
+THE RISK:
+Plugging in an unknown USB device can install malware automatically before you open
+any files. This is called a BadUSB or HID attack. The device can emulate a keyboard
+and type commands faster than you can read them.
+
+WHAT TO DO:
+1. Do not plug the device in
+2. Hand it to your manager or the IT security team
+3. Tell your colleague what happened and ask them to report their machine for inspection
+4. Report the incident to security@examplecorp.example
+
+The security team will examine the device in a sandboxed environment.
+
+ExampleCorp Security Team
+Lab exercise. All company names are fictional.
