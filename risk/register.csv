@@ -1,0 +1,9 @@
+Risk_ID,Asset,Threat_Scenario,ATTACK_ID,Inherent_Likelihood,Inherent_Impact,Treatment_Strategy,Control_Description,Residual_Likelihood,Residual_Impact,Owner,Review_Cadence
+RSK-01,web01,SSH Credential Guessing,T1110.001,4,3,Mitigate,Wazuh Rule 100100 + iptables rate limit,2,2,SecOps,Quarterly
+RSK-02,web01,Valid Account Abuse After Brute Force,T1110,4,4,Mitigate,Wazuh Rule 100101 + automated Jira/Slack alerts,1,3,SecOps,Quarterly
+RSK-03,db01,Privilege Escalation via Sudo Shell,T1548.003,3,4,Mitigate,Wazuh Rule 100103 + sudoers restricted command configuration,1,3,SecOps,Quarterly
+RSK-04,web01,Unauthorized Local Account Creation,T1136.001,3,4,Mitigate,Wazuh Rule 100104 + identity synchronization audit,1,2,Systems Admin,Quarterly
+RSK-05,web01,Persistence via Scheduled Cron Modification,T1053.003,3,3,Mitigate,Wazuh Rule 100106 + file integrity monitoring on /etc/cron*,1,2,Systems Admin,Quarterly
+RSK-06,web01,Endpoint Log Tampering and Truncation,T1070.002,3,4,Mitigate,Wazuh Rule 100107 + central TCP syslog shipping to manager,1,2,SecOps,Quarterly
+RSK-07,Firewall,Network Reconnaissance and Port Scanning,T1046,5,2,Mitigate,Wazuh Rule 100110 + firewall default-drop policy,2,1,Network Admin,Quarterly
+RSK-08,Corporate Workstations,Phishing Credential Harvesting,T1566.002,4,4,Mitigate,Employee awareness workshop + local Mailpit training drills,2,2,Security Lead,Quarterly
