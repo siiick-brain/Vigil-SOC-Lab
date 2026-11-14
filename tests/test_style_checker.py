@@ -1,0 +1,57 @@
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKER = ROOT / "scripts" / "check-style.ps1"
+
+
+def test_style_checker_enforces_prose_rules_and_skips_fenced_code() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        sample_dir = Path(directory)
+        (sample_dir / "violations.md").write_text(
+            "Prose \u2014 and \u2013 is not allowed.\nUse a, b and, c.\n",
+            encoding="utf-8",
+        )
+        (sample_dir / "warning.md").write_text(
+            "Use a, b, and c.\n```text\n\u2014 and, a, b, and c\n```\n",
+            encoding="utf-8",
+        )
+        result = subprocess.run(
+            [
+                "powershell.exe",
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(CHECKER),
+                "-Path",
+                directory,
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+    assert result.returncode != 0
+    assert result.stdout.count("FAIL:") == 3
+    assert "WARN:" in result.stdout
+    assert "warning.md:2" not in result.stdout
+
+
+def test_style_checker_skips_generated_tool_directories() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for generated in ("graphify-out", ".venv", "node_modules"):
+            (root / generated).mkdir()
+            (root / generated / "report.md").write_text("Generated — text\n", encoding="utf-8")
+        (root / "doc.md").write_text("Clean prose.\n", encoding="utf-8")
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+             "-File", str(CHECKER), "-Path", directory],
+            check=False, capture_output=True, text=True,
+        )
+
+    assert result.returncode == 0, result.stdout
+    assert "FAIL:" not in result.stdout

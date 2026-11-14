@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible project issue
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: Include redacted output and the command used.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Lab safety
+      options:
+        - label: This report contains no credentials, personal information or real network traffic.
+          required: true

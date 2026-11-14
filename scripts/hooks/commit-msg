@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+message_file=${1:?commit message file is required}
+repo_root=$(git rev-parse --show-toplevel)
+allowed_author=$(<"$repo_root/.github/allowed-author")
+author_ident=$(git var GIT_AUTHOR_IDENT)
+author_email=$(sed -E 's/.*<([^>]*)>.*/\1/' <<<"$author_ident")
+title=$(head -n 1 "$message_file")
+
+if grep -Eiq '^Co-authored-by:' "$message_file"; then
+    printf '%s\n' 'Commit rejected: Co-authored-by trailers are not allowed.' >&2
+    exit 1
+fi
+
+if [[ "$author_email" != "$allowed_author" ]]; then
+    printf '%s\n' 'Commit rejected: author email does not match .github/allowed-author.' >&2
+    exit 1
+fi
+
+if [[ ! "$title" =~ ^(feat|fix|docs|test|ci|chore|refactor|perf|build|security)(\([a-z0-9-]+\))?:\ .+ ]]; then
+    printf '%s\n' 'Commit rejected: title must match the required conventional format.' >&2
+    exit 1
+fi
