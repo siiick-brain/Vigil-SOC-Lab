@@ -1,7 +1,9 @@
 # Incident response exercise report: EX-2026-11-01
 
-> [!NOTE]
-> Lab training exercise: This incident is a simulated attack scenario conducted in the isolated Vigil lab. All events, timestamps and artifacts originate from automated simulation runs against lab containers.
+> [!WARNING]
+> Status: Not verified. The alerts in this report are not in the lab indexer. A check on 2026-11-15 found only two rule 502 alerts ("Wazuh server started") between 17:00 and 18:00 UTC on 2026-11-01. No alert came from source address 172.30.0.80, which is not a lab host. Treat the timeline below as an illustrative template until it is rebuilt from a recorded simulation run with `tools/build_timeline.py`.
+>
+> Lab training exercise in the isolated Vigil lab. This is not a real incident.
 
 ## Exercise overview
 
