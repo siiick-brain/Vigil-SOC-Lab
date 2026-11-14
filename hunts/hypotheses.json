@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ssh-auth-failures",
+    "hypothesis": "Repeated SSH failures from one source may indicate credential guessing.",
+    "data": "Wazuh SSH authentication alerts from web01 and db01.",
+    "query": {
+      "term": {
+        "rule.id": "100100"
+      }
+    },
+    "expected_benign_pattern": "A user may mistype a password during a short maintenance session.",
+    "attack": ["T1110.001"]
+  },
+  {
+    "id": "ssh-success-after-failures",
+    "hypothesis": "An SSH success following repeated failures may indicate account compromise.",
+    "data": "Wazuh SSH authentication alerts with source address and account.",
+    "query": {
+      "term": {
+        "rule.id": "100101"
+      }
+    },
+    "expected_benign_pattern": "A user may retry credentials before a valid login.",
+    "attack": ["T1110", "T1078"]
+  },
+  {
+    "id": "root-ssh-login",
+    "hypothesis": "A root SSH login may bypass expected named-account administration.",
+    "data": "Wazuh SSH authentication success alerts.",
+    "query": {
+      "term": {
+        "rule.id": "100102"
+      }
+    },
+    "expected_benign_pattern": "A documented break-glass exercise may use root access.",
+    "attack": ["T1078"]
+  },
+  {
+    "id": "local-account-changes",
+    "hypothesis": "New accounts or sudo group changes may create unauthorized privileged access.",
+    "data": "Wazuh account creation and user modification alerts.",
+    "query": {
+      "terms": {
+        "rule.id": ["100104", "100105"]
+      }
+    },
+    "expected_benign_pattern": "Approved account provisioning may create or elevate a user.",
+    "attack": ["T1136.001", "T1098"]
+  },
+  {
+    "id": "persistence-file-changes",
+    "hypothesis": "Cron or authorized_keys changes may establish persistence.",
+    "data": "Wazuh cron and endpoint audit alerts.",
+    "query": {
+      "terms": {
+        "rule.id": ["100106", "100108"]
+      }
+    },
+    "expected_benign_pattern": "A scheduled maintenance change may update a cron entry or SSH key.",
+    "attack": ["T1053.003", "T1098.004"]
+  },
+  {
+    "id": "firewall-reconnaissance",
+    "hypothesis": "A burst of blocked connections may indicate network reconnaissance.",
+    "data": "Wazuh alerts decoded from lab firewall logs.",
+    "query": {
+      "term": {
+        "rule.id": "100110"
+      }
+    },
+    "expected_benign_pattern": "A service check may produce a small number of blocked connection attempts.",
+    "attack": ["T1046"]
+  }
+]

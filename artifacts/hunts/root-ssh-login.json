@@ -1,0 +1,14 @@
+{
+  "attack": [
+    "T1078"
+  ],
+  "data": "Wazuh SSH authentication success alerts.",
+  "events": [],
+  "expected_benign_pattern": "A documented break-glass exercise may use root access.",
+  "finding": "No matching alerts were indexed in this window.",
+  "hunt_id": "root-ssh-login",
+  "hypothesis": "A root SSH login may bypass expected named-account administration.",
+  "result_count": 0,
+  "window_end": "2026-11-01T20:58:06Z",
+  "window_start": "2026-11-01T18:58:06Z"
+}

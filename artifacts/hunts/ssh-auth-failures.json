@@ -1,0 +1,14 @@
+{
+  "attack": [
+    "T1110.001"
+  ],
+  "data": "Wazuh SSH authentication alerts from web01 and db01.",
+  "events": [],
+  "expected_benign_pattern": "A user may mistype a password during a short maintenance session.",
+  "finding": "No matching alerts were indexed in this window.",
+  "hunt_id": "ssh-auth-failures",
+  "hypothesis": "Repeated SSH failures from one source may indicate credential guessing.",
+  "result_count": 0,
+  "window_end": "2026-11-01T20:58:06Z",
+  "window_start": "2026-11-01T18:58:06Z"
+}

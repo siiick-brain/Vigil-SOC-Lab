@@ -1,0 +1,15 @@
+{
+  "attack": [
+    "T1136.001",
+    "T1098"
+  ],
+  "data": "Wazuh account creation and user modification alerts.",
+  "events": [],
+  "expected_benign_pattern": "Approved account provisioning may create or elevate a user.",
+  "finding": "No matching alerts were indexed in this window.",
+  "hunt_id": "local-account-changes",
+  "hypothesis": "New accounts or sudo group changes may create unauthorized privileged access.",
+  "result_count": 0,
+  "window_end": "2026-11-01T20:58:06Z",
+  "window_start": "2026-11-01T18:58:06Z"
+}

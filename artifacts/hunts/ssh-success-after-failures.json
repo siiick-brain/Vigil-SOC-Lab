@@ -1,0 +1,15 @@
+{
+  "attack": [
+    "T1110",
+    "T1078"
+  ],
+  "data": "Wazuh SSH authentication alerts with source address and account.",
+  "events": [],
+  "expected_benign_pattern": "A user may retry credentials before a valid login.",
+  "finding": "No matching alerts were indexed in this window.",
+  "hunt_id": "ssh-success-after-failures",
+  "hypothesis": "An SSH success following repeated failures may indicate account compromise.",
+  "result_count": 0,
+  "window_end": "2026-11-01T20:58:06Z",
+  "window_start": "2026-11-01T18:58:06Z"
+}
