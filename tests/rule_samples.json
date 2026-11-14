@@ -1,0 +1,290 @@
+[
+  {
+    "name": "ssh_brute_force",
+    "positive": {
+      "events": [
+        "Nov  1 17:30:01 web01 sshd[1234]: Failed password for vigiltest from 172.30.0.80 port 2222 ssh2",
+        "Nov  1 17:30:02 web01 sshd[1234]: Failed password for vigiltest from 172.30.0.80 port 2222 ssh2",
+        "Nov  1 17:30:03 web01 sshd[1234]: Failed password for vigiltest from 172.30.0.80 port 2222 ssh2",
+        "Nov  1 17:30:04 web01 sshd[1234]: Failed password for vigiltest from 172.30.0.80 port 2222 ssh2",
+        "Nov  1 17:30:05 web01 sshd[1234]: Failed password for vigiltest from 172.30.0.80 port 2222 ssh2"
+      ],
+      "expected_rule_id": "100100",
+      "expected_level": 10,
+      "expected_mitre_ids": ["T1110.001"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:31:01 web01 sshd[2345]: Failed password for vigiltest from 172.30.0.81 port 2222 ssh2",
+        "Nov  1 17:31:02 web01 sshd[2345]: Failed password for vigiltest from 172.30.0.81 port 2222 ssh2",
+        "Nov  1 17:31:03 web01 sshd[2345]: Failed password for vigiltest from 172.30.0.81 port 2222 ssh2",
+        "Nov  1 17:31:04 web01 sshd[2345]: Failed password for vigiltest from 172.30.0.81 port 2222 ssh2"
+      ],
+      "expected_rule_id": "5760",
+      "expected_level": 5,
+      "expected_mitre_ids": ["T1110.001", "T1021.004"]
+    }
+  },
+  {
+    "name": "ssh_success_after_failures",
+    "positive": {
+      "events": [
+        "Nov  1 17:32:01 web01 sshd[3456]: Failed password for vigiltest from 172.30.0.82 port 2222 ssh2",
+        "Nov  1 17:32:02 web01 sshd[3456]: Failed password for vigiltest from 172.30.0.82 port 2222 ssh2",
+        "Nov  1 17:32:03 web01 sshd[3456]: Accepted password for vigiltest from 172.30.0.82 port 2222 ssh2"
+      ],
+      "expected_rule_id": "100101",
+      "expected_level": 12,
+      "expected_mitre_ids": ["T1110", "T1078"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:33:01 web01 sshd[4567]: Accepted password for vigiltest from 172.30.0.83 port 2222 ssh2"
+      ],
+      "expected_rule_id": "5715",
+      "expected_level": 3,
+      "expected_mitre_ids": ["T1078", "T1021"]
+    }
+  },
+  {
+    "name": "ssh_root_login",
+    "positive": {
+      "events": [
+        "Nov  1 17:34:01 web01 sshd[5678]: Accepted password for root from 172.30.0.84 port 2222 ssh2"
+      ],
+      "expected_rule_id": "100102",
+      "expected_level": 8,
+      "expected_mitre_ids": ["T1078"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:35:01 web01 sshd[6789]: Accepted password for labuser from 172.30.0.85 port 2222 ssh2"
+      ],
+      "expected_rule_id": "5715",
+      "expected_level": 3,
+      "expected_mitre_ids": ["T1078", "T1021"]
+    }
+  },
+  {
+    "name": "sudo_shell",
+    "positive": {
+      "events": [
+        "Nov  1 17:36:01 web01 sudo[7890]: labuser : TTY=pts/0 ; PWD=/home/labuser ; USER=root ; COMMAND=/bin/bash"
+      ],
+      "expected_rule_id": "100103",
+      "expected_level": 10,
+      "expected_mitre_ids": ["T1548.003"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:37:01 web01 sudo[8901]: labuser : TTY=pts/0 ; PWD=/home/labuser ; USER=root ; COMMAND=/usr/bin/less /var/log/syslog"
+      ],
+      "expected_rule_id": "5403",
+      "expected_level": 4,
+      "expected_mitre_ids": ["T1548.003"]
+    }
+  },
+  {
+    "name": "new_user",
+    "positive": {
+      "events": [
+        "Nov  1 17:38:01 web01 useradd[9012]: new user: name=vigiltest, UID=1001, GID=1001, home=/home/vigiltest, shell=/bin/bash"
+      ],
+      "expected_rule_id": "100104",
+      "expected_level": 9,
+      "expected_mitre_ids": ["T1136.001"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:39:01 web01 sshd[1234]: Accepted password for labuser from 172.30.0.85 port 2222 ssh2"
+      ],
+      "expected_rule_id": "5715",
+      "expected_level": 3,
+      "expected_mitre_ids": ["T1078", "T1021"]
+    }
+  },
+  {
+    "name": "sudo_group_membership",
+    "positive": {
+      "events": [
+        "Nov  1 17:40:00 web01 usermod[3456]: add 'labuser' to group 'sudo'"
+      ],
+      "expected_rule_id": "100105",
+      "expected_level": 10,
+      "expected_mitre_ids": ["T1098"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:40:00 web01 usermod[3456]: add 'labuser' to group 'docker'"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "cron_modification",
+    "positive": {
+      "events": [
+        "Nov  1 17:41:00 web01 CRON[4567]: (labuser) REPLACE (labuser)"
+      ],
+      "expected_rule_id": "100106",
+      "expected_level": 9,
+      "expected_mitre_ids": ["T1053.003"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:41:01 web01 CRON[4567]: (labuser) CMD (/usr/bin/true)"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "log_truncation",
+    "positive": {
+      "events": [
+        "Nov  1 17:42:00 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"log_truncate\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
+      ],
+      "expected_rule_id": "100107",
+      "expected_level": 10,
+      "expected_mitre_ids": ["T1070.002"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:42:01 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"file_read\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "authorized_keys_change",
+    "positive": {
+      "events": [
+        "Nov  1 17:43:00 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"authorized_keys_change\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
+      ],
+      "expected_rule_id": "100108",
+      "expected_level": 9,
+      "expected_mitre_ids": ["T1098.004"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:43:01 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"authorized_keys_read\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "firewall_probe",
+    "positive": {
+      "events": [
+        "Nov  1 17:44:01 vigil-firewall VIGIL-LAB-FW: Nov  1 17:44:00 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=47475 DF PROTO=TCP SPT=58494 DPT=9999 SEQ=4249092728 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0"
+      ],
+      "expected_rule_id": "100109",
+      "expected_level": 3,
+      "expected_mitre_ids": ["T1046"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:44:02 vigil-firewall VIGIL-LAB-FW: Nov  1 17:44:01 vigil-firewall action=ALLOW IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=47476 DF PROTO=TCP SPT=58495 DPT=22 SEQ=4249092729 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "port_scan",
+    "positive": {
+      "events": [
+        "Nov  1 17:45:01 vigil-firewall VIGIL-LAB-FW: Nov  1 17:45:00 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48001 DF PROTO=TCP SPT=60001 DPT=10001 SEQ=4249092728 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:45:02 vigil-firewall VIGIL-LAB-FW: Nov  1 17:45:01 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48002 DF PROTO=TCP SPT=60002 DPT=10002 SEQ=4249092729 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:45:03 vigil-firewall VIGIL-LAB-FW: Nov  1 17:45:02 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48003 DF PROTO=TCP SPT=60003 DPT=10003 SEQ=4249092730 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:45:04 vigil-firewall VIGIL-LAB-FW: Nov  1 17:45:03 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48004 DF PROTO=TCP SPT=60004 DPT=10004 SEQ=4249092731 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:45:05 vigil-firewall VIGIL-LAB-FW: Nov  1 17:45:04 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48005 DF PROTO=TCP SPT=60005 DPT=10005 SEQ=4249092732 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:45:06 vigil-firewall VIGIL-LAB-FW: Nov  1 17:45:05 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48006 DF PROTO=TCP SPT=60006 DPT=10006 SEQ=4249092733 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0"
+      ],
+      "expected_rule_id": "100110",
+      "expected_level": 12,
+      "expected_mitre_ids": ["T1046"]
+    },
+    "benign": {
+      "events": [
+        "Nov  1 17:46:01 vigil-firewall VIGIL-LAB-FW: Nov  1 17:46:00 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48101 DF PROTO=TCP SPT=60101 DPT=11001 SEQ=4249092828 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:46:02 vigil-firewall VIGIL-LAB-FW: Nov  1 17:46:01 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48102 DF PROTO=TCP SPT=60102 DPT=11002 SEQ=4249092829 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:46:03 vigil-firewall VIGIL-LAB-FW: Nov  1 17:46:02 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48103 DF PROTO=TCP SPT=60103 DPT=11003 SEQ=4249092830 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:46:04 vigil-firewall VIGIL-LAB-FW: Nov  1 17:46:03 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48104 DF PROTO=TCP SPT=60104 DPT=11004 SEQ=4249092831 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0",
+        "Nov  1 17:46:05 vigil-firewall VIGIL-LAB-FW: Nov  1 17:46:04 vigil-firewall action=DROP IN=eth0 OUT= MAC=02:42:ac:1e:00:20:08:00 SRC=172.30.0.20 DST=172.30.0.30 LEN=60 TOS=00 PREC=0x00 TTL=64 ID=48105 DF PROTO=TCP SPT=60105 DPT=11005 SEQ=4249092832 ACK=0 WINDOW=64240 SYN URGP=0 MARK=0x0"
+      ],
+      "expected_rule_id": "100109",
+      "expected_level": 3,
+      "expected_mitre_ids": ["T1046"]
+    }
+  },
+  {
+    "name": "application_authentication_failure",
+    "positive": {
+      "events": [
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:47:00Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"login\",\"outcome\":\"failure\"}"
+      ],
+      "expected_rule_id": "100111",
+      "expected_level": 6,
+      "expected_mitre_ids": ["T1110.001"]
+    },
+    "benign": {
+      "events": [
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:47:01Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"healthcheck\",\"outcome\":\"success\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "application_success_after_failures",
+    "positive": {
+      "events": [
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:48:00Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"login\",\"outcome\":\"failure\"}",
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:48:01Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"login\",\"outcome\":\"failure\"}",
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:48:02Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"login\",\"outcome\":\"success\"}"
+      ],
+      "expected_rule_id": "100113",
+      "expected_level": 12,
+      "expected_mitre_ids": ["T1110.001", "T1078"]
+    },
+    "benign": {
+      "events": [
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:49:00Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"login\",\"outcome\":\"failure\"}",
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:49:01Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"login\",\"outcome\":\"failure\"}",
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:49:02Z\",\"srcip\":\"172.30.0.21\",\"user\":\"otheruser\",\"action\":\"login\",\"outcome\":\"success\"}"
+      ],
+      "expected_rule_id": "100112",
+      "expected_level": 3,
+      "expected_mitre_ids": ["T1078"]
+    }
+  },
+  {
+    "name": "application_authentication_success",
+    "positive": {
+      "events": [
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:50:00Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"login\",\"outcome\":\"success\"}"
+      ],
+      "expected_rule_id": "100112",
+      "expected_level": 3,
+      "expected_mitre_ids": ["T1078"]
+    },
+    "benign": {
+      "events": [
+        "VIGIL-APP:{\"timestamp\":\"2026-11-01T17:50:01Z\",\"srcip\":\"172.30.0.20\",\"user\":\"labuser\",\"action\":\"healthcheck\",\"outcome\":\"success\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  }
+]

@@ -1,0 +1,9 @@
+<decoder name="vigil-audit">
+  <program_name>vigil-audit</program_name>
+</decoder>
+
+<decoder name="vigil-audit-json">
+  <parent>vigil-audit</parent>
+  <prematch>VIGIL-AUDIT:</prematch>
+  <plugin_decoder offset="after_prematch">JSON_Decoder</plugin_decoder>
+</decoder>

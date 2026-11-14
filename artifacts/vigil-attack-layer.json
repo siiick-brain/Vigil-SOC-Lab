@@ -1,0 +1,202 @@
+{
+  "description": "Coverage is limited to detections tested in this lab.",
+  "domain": "enterprise-attack",
+  "filters": {
+    "platforms": [
+      "Linux"
+    ]
+  },
+  "gradient": {
+    "colors": [
+      "#ff6666",
+      "#ffe766",
+      "#8ec843"
+    ],
+    "maxValue": 100,
+    "minValue": 0
+  },
+  "hideDisabled": false,
+  "layout": {
+    "countUnscored": false,
+    "layout": "side",
+    "showAggregateScores": false,
+    "showID": true,
+    "showName": true
+  },
+  "legendItems": [],
+  "links": [],
+  "metadata": [],
+  "name": "Vigil SOC Lab ATT&CK coverage",
+  "selectSubtechniquesWithParent": false,
+  "selectTechniquesAcrossTactics": true,
+  "showTacticRowBackground": false,
+  "sorting": 0,
+  "tacticRowBackground": "#dddddd",
+  "techniques": [
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100109,100110"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Lab firewall blocked a connection from a reconnaissance source. | Several blocked connections from one source indicate a port scan."
+        }
+      ],
+      "score": 12,
+      "techniqueID": "T1046"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100106"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "User cron table was replaced."
+        }
+      ],
+      "score": 9,
+      "techniqueID": "T1053.003"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100107"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Application audit record reports log truncation."
+        }
+      ],
+      "score": 10,
+      "techniqueID": "T1070.002"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100101,100102,100112,100113"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Application login succeeded. | Application login succeeds after failures from the same source address. | SSH login as the root account. | SSH login succeeds after failures from the same source address."
+        }
+      ],
+      "score": 12,
+      "techniqueID": "T1078"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100105"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "User added to the sudo group."
+        }
+      ],
+      "score": 10,
+      "techniqueID": "T1098"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100108"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "SSH authorized_keys file was changed."
+        }
+      ],
+      "score": 9,
+      "techniqueID": "T1098.004"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100101"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "SSH login succeeds after failures from the same source address."
+        }
+      ],
+      "score": 12,
+      "techniqueID": "T1110"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100100,100111,100113"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Application login failed. | Application login succeeds after failures from the same source address. | Repeated SSH authentication failures from one source address."
+        }
+      ],
+      "score": 12,
+      "techniqueID": "T1110.001"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100104"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "New local user account created on a monitored endpoint."
+        }
+      ],
+      "score": 9,
+      "techniqueID": "T1136.001"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100103"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Sudo used to start a shell as another user."
+        }
+      ],
+      "score": 10,
+      "techniqueID": "T1548.003"
+    }
+  ],
+  "versions": {
+    "attack": "17",
+    "layer": "4.5",
+    "navigator": "5.1.0"
+  }
+}

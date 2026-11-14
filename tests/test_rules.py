@@ -1,0 +1,429 @@
+import base64
+import ipaddress
+import json
+import os
+import ssl
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLES = json.loads((ROOT / "tests" / "rule_samples.json").read_text(encoding="utf-8"))
+ALLOWED_API_HOSTS = {"localhost", "manager", "wazuh.manager"}
+LAB_NETWORKS = (
+    ipaddress.ip_network("172.30.0.0/24"),
+    ipaddress.ip_network("172.31.0.0/24"),
+)
+
+
+def _read_api_password() -> str | None:
+    password = os.environ.get("WAZUH_API_PASSWORD")
+    if password:
+        return password
+
+    env_file = ROOT / ".env"
+    if not env_file.is_file():
+        return None
+
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        key, separator, value = line.partition("=")
+        if separator and key.strip() == "WAZUH_API_PASSWORD":
+            return value.strip().strip("\"'")
+    return None
+
+
+class WazuhLogtestClient:
+    def __init__(self, base_url: str, username: str, password: str) -> None:
+        parsed_url = urlsplit(base_url)
+        hostname = (parsed_url.hostname or "").lower()
+        address_is_lab_local = False
+        try:
+            address = ipaddress.ip_address(hostname)
+            address_is_lab_local = address.is_loopback or any(
+                address in network for network in LAB_NETWORKS
+            )
+        except ValueError:
+            pass
+
+        if (
+            parsed_url.scheme != "https"
+            or not parsed_url.port
+            or not (
+                hostname in ALLOWED_API_HOSTS
+                or address_is_lab_local
+            )
+        ):
+            raise ValueError("Wazuh API URL must use HTTPS on a local lab host")
+
+        self.base_url = base_url.rstrip("/")
+        self.context = ssl._create_unverified_context()
+        credentials = f"{username}:{password}".encode()
+        encoded_credentials = base64.b64encode(credentials).decode()
+        self.basic_auth_header = f"Basic {encoded_credentials}"
+        self.auth_token = ""
+        response = self._request(
+            "/security/user/authenticate?raw=true",
+            method="POST",
+        )
+        self.auth_token = response.decode().strip()
+        self.basic_auth_header = ""
+
+    def _request(
+        self,
+        path: str,
+        method: str = "GET",
+        payload: dict[str, Any] | None = None,
+    ) -> bytes:
+        request_headers = {
+            "Authorization": (
+                f"Bearer {self.auth_token}"
+                if self.auth_token
+                else self.basic_auth_header
+            )
+        }
+        data = json.dumps(payload).encode() if payload is not None else None
+        if payload is not None:
+            request_headers["Content-Type"] = "application/json"
+        request = Request(
+            f"{self.base_url}{path}",
+            data=data,
+            method=method,
+            headers=request_headers,
+        )
+        try:
+            with urlopen(request, context=self.context, timeout=10) as response:
+                return response.read()
+        except HTTPError as error:
+            raise RuntimeError(
+                f"Wazuh API returned HTTP {error.code} for {path}"
+            ) from None
+        except URLError:
+            raise RuntimeError(
+                f"Could not reach the local Wazuh API for {path}"
+            ) from None
+
+    def log_event(self, event: str, token: str | None = None) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "event": event,
+            "location": "/var/log/auth.log",
+            "log_format": "syslog",
+        }
+        if token:
+            payload["token"] = token
+        response = self._request(
+            "/logtest",
+            method="PUT",
+            payload=payload,
+        )
+        return json.loads(response)["data"]
+
+    def close_session(self, token: str) -> None:
+        self._request(
+            f"/logtest/sessions/{token}",
+            method="DELETE",
+        )
+
+
+@pytest.fixture(scope="module")
+def wazuh_logtest() -> WazuhLogtestClient:
+    password = _read_api_password()
+    if not password:
+        pytest.skip("Set WAZUH_API_PASSWORD or create the local ignored .env file")
+    return WazuhLogtestClient(
+        os.environ.get("WAZUH_API_URL", "https://127.0.0.1:55000"),
+        os.environ.get("WAZUH_API_USERNAME", "wazuh-wui"),
+        password,
+    )
+
+
+def _evaluate_events(
+    client: WazuhLogtestClient, events: list[str]
+) -> dict[str, Any]:
+    token: str | None = None
+    result: dict[str, Any] = {}
+    try:
+        for event in events:
+            result = client.log_event(event, token)
+            if "output" not in result:
+                details = "; ".join(result.get("messages", []))
+                raise RuntimeError(f"Wazuh rejected a logtest sample: {details}")
+            token = result.get("token", token)
+            if not token:
+                raise RuntimeError("Wazuh logtest did not return a session token")
+        return result["output"]
+    finally:
+        if token:
+            client.close_session(token)
+
+
+def _assert_expected_rule(output: dict[str, Any], sample: dict[str, Any]) -> None:
+    rule = output.get("rule")
+    if rule is None:
+        assert sample["expected_rule_id"] is None
+        assert sample["expected_level"] is None
+        assert sample["expected_mitre_ids"] == []
+        assert output.get("alert", False) is False
+        return
+
+    assert str(rule["id"]) == sample["expected_rule_id"]
+    assert rule["level"] == sample["expected_level"]
+    assert set(rule.get("mitre", {}).get("id", [])) == set(
+        sample["expected_mitre_ids"]
+    )
+
+
+def test_ssh_brute_force_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[0]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_ssh_brute_force_benign_sample_stays_below_threshold(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[0]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_ssh_success_after_failures_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[1]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_ssh_success_without_failures_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[1]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_ssh_root_login_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[2]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_ssh_login_for_lab_user_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[2]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_sudo_shell_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[3]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_sudo_read_command_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[3]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_new_user_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[4]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_ssh_login_without_account_creation_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[4]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_sudo_group_membership_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[5]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_unprivileged_group_addition_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[5]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_cron_modification_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[6]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_cron_command_execution_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[6]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_log_truncation_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[7]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_normal_audit_event_stays_benign_for_log_truncation(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[7]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_authorized_keys_change_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[8]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_authorized_keys_read_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[8]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_firewall_drop_positive_sample_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[9]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_firewall_allow_sample_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[9]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_port_scan_positive_sample_matches_correlated_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[10]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_firewall_drops_below_scan_threshold_stay_low_severity(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[10]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_application_authentication_failure_matches_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[11]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_non_login_application_event_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[11]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_application_success_after_failures_matches_correlated_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[12]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_application_success_for_new_user_does_not_correlate(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[12]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_application_login_success_matches_base_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[13]["positive"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)
+
+
+def test_application_healthcheck_stays_benign(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = SAMPLES[13]["benign"]
+    output = _evaluate_events(wazuh_logtest, sample["events"])
+
+    _assert_expected_rule(output, sample)

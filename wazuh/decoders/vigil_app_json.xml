@@ -1,0 +1,4 @@
+<decoder name="vigil-app-json">
+  <prematch>^VIGIL-APP:</prematch>
+  <plugin_decoder offset="after_prematch">JSON_Decoder</plugin_decoder>
+</decoder>

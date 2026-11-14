@@ -1,0 +1,5 @@
+<decoder name="vigil-iptables">
+  <program_name>VIGIL-LAB-FW</program_name>
+  <regex type="pcre2">^.*action=(\S+)\s+IN=\S+\s+OUT=\S*\s+MAC=\S+\s+SRC=(\S+)\s+DST=(\S+)\s+LEN=\d+\s+TOS=\S+\s+PREC=\S+\s+TTL=\d+\s+ID=\d+\s+(?:DF\s+)?PROTO=(\S+)\s+SPT=(\d+)\s+DPT=(\d+)(?:\s+.*)?$</regex>
+  <order>action,srcip,dstip,protocol,srcport,dstport</order>
+</decoder>
