@@ -207,7 +207,7 @@ services:
           memory: 256m
 
   # Mailpit: local mail sink for phishing simulation training.
-  # Receives SMTP on port 1025 (internal only). Web UI on 127.0.0.1:8025.
+  # Receives SMTP on port 1025, which is never published to the host. Web UI on 127.0.0.1:8025.
   # axllent/mailpit v1.31.6 (published 2026-10-15). Digest checked with docker buildx imagetools inspect.
   mailpit:
     image: axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
@@ -222,6 +222,8 @@ services:
     networks:
       vigil-lab:
         ipv4_address: 172.30.0.40
+      # No-NAT bridge so the 127.0.0.1 UI port is published. SMTP 1025 is not published.
+      vigil-host-access: {}
     volumes:
       - mailpit-data:/data
     healthcheck:

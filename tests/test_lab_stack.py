@@ -295,3 +295,12 @@ def test_mailpit_healthcheck_works_without_external_network() -> None:
     mailpit = load_compose()["services"]["mailpit"]  # type: ignore[index]
     assert "/livez" in " ".join(mailpit["healthcheck"]["test"])
     assert str(mailpit["environment"]["MP_DISABLE_VERSION_CHECK"]).lower() == "true"
+
+
+def test_mailpit_ui_is_published_on_loopback_and_smtp_stays_internal() -> None:
+    mailpit = load_compose()["services"]["mailpit"]  # type: ignore[index]
+    assert "vigil-host-access" in mailpit["networks"]
+    ports = mailpit["ports"]
+    assert any(p["target"] == 8025 and p["published"] == "8025" and p["host_ip"] == "127.0.0.1" for p in ports)
+    assert all(p["host_ip"] == "127.0.0.1" for p in ports)
+    assert not any(p["target"] == 1025 for p in ports)
