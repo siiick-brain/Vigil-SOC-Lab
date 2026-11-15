@@ -264,11 +264,11 @@ def test_rocky_endpoint_includes_process_tools_without_curl_conflict() -> None:
         encoding="utf-8"
     )
 
-    assert (
-        "dnf install --assumeyes ca-certificates openssh-server procps-ng rsyslog"
-        in dockerfile
-    )
-    assert "ca-certificates curl openssh-server" not in dockerfile
+    install = next(line for line in dockerfile.splitlines() if "dnf install --assumeyes" in line)
+    packages = set(install.split("--assumeyes", 1)[1].split())
+    assert {"ca-certificates", "openssh-server", "procps-ng", "rsyslog"} <= packages
+    # curl conflicts with the curl-minimal package in the Rocky base image.
+    assert "curl" not in packages
 
 
 def test_sysctl_helper_sets_requested_value_and_warns_about_reset() -> None:

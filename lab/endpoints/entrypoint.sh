@@ -49,10 +49,49 @@ if ! grep -Fq "<location>${WAZUH_AUTH_LOG}</location>" /var/ossec/etc/ossec.conf
 EOF
 fi
 
+# Append a config block once, keyed by a marker inside it. Copy, append, then rename,
+# so a kill mid-write cannot leave a marker without its closing tags.
+append_ossec_block() {
+    conf=/var/ossec/etc/ossec.conf
+    grep -Fq "$1" "$conf" && return 0
+    cp -p "$conf" "$conf.vigil.tmp"
+    cat >> "$conf.vigil.tmp"
+    mv "$conf.vigil.tmp" "$conf"
+}
+
+append_ossec_block 'vigil-fim-ssh' <<'EOF'
+<!-- vigil-fim-ssh: realtime file integrity monitoring for SSH keys (T1098.004) -->
+<ossec_config>
+  <syscheck>
+    <directories realtime="yes" check_all="yes">/home/labuser/.ssh</directories>
+  </syscheck>
+</ossec_config>
+EOF
+
+# Cron messages go to their own file so the agent reads crontab changes on both distros.
+mkdir -p /etc/rsyslog.d
+printf '%s\n' 'cron.* /var/log/vigil-cron.log' > /etc/rsyslog.d/40-vigil-cron.conf
+touch /var/log/vigil-cron.log
+if id syslog >/dev/null 2>&1; then
+    chown syslog /var/log/vigil-cron.log
+fi
+chmod 0640 /var/log/vigil-cron.log
+append_ossec_block 'vigil-cron-log' <<'EOF'
+<!-- vigil-cron-log: crontab activity (T1053.003) -->
+<ossec_config>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/vigil-cron.log</location>
+  </localfile>
+</ossec_config>
+EOF
+
 sed -i '/module(load="imklog"/d' /etc/rsyslog.conf
 sed -i 's/SysSock.Use="off"/SysSock.Use="on"/' /etc/rsyslog.conf
 /usr/sbin/rsyslogd -n &
 rsyslog_pid=$!
+# Cron daemon for the cron simulation: cron on Ubuntu, crond on Rocky.
+if command -v cron >/dev/null 2>&1; then cron; elif command -v crond >/dev/null 2>&1; then crond; fi
 ssh-keygen -A
 /usr/sbin/sshd
 

@@ -1,0 +1,2 @@
+# Lab-only: the exact command lines the simulations run as root on the isolated endpoints.
+labuser ALL=(root) NOPASSWD: /bin/bash -c id, /usr/sbin/useradd -m -s /bin/bash vigil_intruder, /usr/sbin/userdel -r vigil_intruder, /usr/bin/truncate -s 0 /var/log/vigil-sim-target.log
