@@ -25,8 +25,9 @@ def test_fetch_wordlist_saves_passwords_to_cache(tmp_path: Path) -> None:
         def read(self):
             return sample_content
 
+    blob = fetch_wordlist.git_blob_sha1(sample_content)
     with patch("scripts.fetch_wordlist.urlopen", return_value=FakeResponse()):
-        path = fetch_wordlist.fetch_wordlist(output_path=target)
+        path = fetch_wordlist.fetch_wordlist(output_path=target, expected_blob_sha1=blob)
 
     assert path == target
     assert target.is_file()
@@ -72,3 +73,32 @@ def test_fetch_wordlist_cli(tmp_path: Path, monkeypatch) -> None:
 
     assert rc == 0
     assert target.is_file()
+
+
+def test_pinned_source_is_a_full_commit_and_known_blob() -> None:
+    assert len(fetch_wordlist.SECLISTS_COMMIT) == 40
+    assert fetch_wordlist.SECLISTS_COMMIT in fetch_wordlist.SECLISTS_URL
+    assert len(fetch_wordlist.SECLISTS_BLOB_SHA1) == 40
+
+
+def test_git_blob_hash_matches_git() -> None:
+    # git hash-object of a file containing "hello" and a newline
+    assert fetch_wordlist.git_blob_sha1(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
+
+
+def test_download_with_wrong_content_is_rejected(tmp_path: Path) -> None:
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def read(self):
+            return b"tampered\n"
+
+    target = tmp_path / "passwords.txt"
+    with patch("scripts.fetch_wordlist.urlopen", return_value=FakeResponse()):
+        fetch_wordlist.fetch_wordlist(output_path=target)
+    assert "tampered" not in target.read_text(encoding="utf-8")
+    assert target.read_text(encoding="utf-8") == fetch_wordlist.FALLBACK_PASSWORDS
