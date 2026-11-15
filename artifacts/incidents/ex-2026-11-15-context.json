@@ -1,0 +1,89 @@
+{
+ "recorded_utc": "2026-11-15T00:25:44+00:00",
+ "alert_export_query": {
+  "_source": [
+   "timestamp",
+   "rule.id",
+   "rule.level",
+   "rule.description",
+   "rule.mitre.id",
+   "agent.name",
+   "data.srcip",
+   "data.dstuser",
+   "location"
+  ],
+  "sort": [
+   {
+    "timestamp": "asc"
+   }
+  ],
+  "query": {
+   "bool": {
+    "filter": [
+     {
+      "range": {
+       "timestamp": {
+        "gte": "2026-11-15T00:11:57Z",
+        "lte": "2026-11-15T00:14:30Z"
+       }
+      }
+     },
+     {
+      "range": {
+       "rule.level": {
+        "gte": 5
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "first_run_rule_counts_2026-11-14T23:59:50Z_to_00:01:10Z": {
+  "5503": 10,
+  "5760": 9,
+  "100109": 7,
+  "100100": 2,
+  "100110": 1,
+  "40112": 1,
+  "5501": 1,
+  "5502": 1,
+  "5551": 1
+ },
+ "first_run_web01_rules_00:00:40Z_to_00:00:50Z": {
+  "100100": 1,
+  "40112": 1,
+  "5501": 1,
+  "5502": 1,
+  "5503": 1,
+  "5760": 1
+ },
+ "lab_network_addresses": {
+  "vigil-soc-lab-app-1": "172.30.0.4/24",
+  "vigil-soc-lab-web01-1": "172.30.0.20/24",
+  "vigil-soc-lab-db01-1": "172.30.0.21/24",
+  "vigil-soc-lab-manager-1": "172.30.0.5/24",
+  "vigil-soc-lab-indexer-1": "172.30.0.3/24",
+  "vigil-soc-lab-firewall-1": "172.30.0.30/24",
+  "vigil-soc-lab-mailpit-1": "172.30.0.40/24",
+  "vigil-soc-lab-dashboard-1": "172.30.0.2/24"
+ },
+ "endpoint_tools": {
+  "web01": [
+   "sudo=missing",
+   "crontab=missing",
+   "cron=missing",
+   "crond=missing",
+   "auditctl=missing"
+  ],
+  "db01": [
+   "sudo=missing",
+   "crontab=missing",
+   "cron=missing",
+   "crond=missing",
+   "auditctl=missing"
+  ]
+ },
+ "simulator_image_id": "sha256:26c97c905dc7654ea92967e3cc4654abac76cd6acbf684262c62aff5762c37ff",
+ "port_scan_target": "simulate/port_scan.py DEFAULT_FIREWALL_IP 172.30.0.30 (run without --target)"
+}

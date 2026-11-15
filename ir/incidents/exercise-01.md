@@ -1,68 +1,64 @@
-# Incident response exercise report: EX-2026-11-01
+# Incident response exercise report: EX-2026-11-15
 
-> [!WARNING]
-> Status: Not verified. The alerts in this report are not in the lab indexer. A check on 2026-11-15 found only two rule 502 alerts ("Wazuh server started") between 17:00 and 18:00 UTC on 2026-11-01. No alert came from source address 172.30.0.80, which is not a lab host. Treat the timeline below as an illustrative template until it is rebuilt from a recorded simulation run with `tools/build_timeline.py`.
->
-> Lab training exercise in the isolated Vigil lab. This is not a real incident.
+> Lab training exercise in the isolated Vigil lab. This is not a real incident. Every alert below was raised by Wazuh during a recorded simulation run. The indexer query used for the export is stored in `artifacts/incidents/ex-2026-11-15-context.json`.
 
 ## Exercise overview
 
-- Exercise ID: EX-2026-11-01
-- Target host: `web01` (172.30.0.20)
-- Attacker source IP: `172.30.0.80`
-- Compromised account: `vigiltest`
-- Scenario: SSH brute force followed by successful authentication, privilege escalation and persistence establishment
-- Severity classification: High (P2)
-- Incident Commander: SOC Exercise Lead
+- Exercise ID: EX-2026-11-15
+- Run log: `artifacts/simulations/run-20261115T001157Z.log`. It has two segments: the SSH scenarios end at 00:12:44Z and the port scan was appended, ending at 00:13:45Z.
+- Context evidence: `artifacts/incidents/ex-2026-11-15-context.json` (export query, first-run rule counts, lab addresses, endpoint tools, simulator image id)
+- Window: 2026-11-15T00:11:57Z to 2026-11-15T00:14:30Z (the alert export range; the last simulation ended at 00:13:45Z)
+- Target hosts: `web01` (172.30.0.20) for SSH, the lab firewall (172.30.0.30) for the port scan. `simulate/port_scan.py` defaults to the firewall address and ran without `--target`; the port scan alerts carry `location: 172.30.0.30`.
+- Source: the simulator container at 172.30.0.6 on the internal lab network
+- Account: `labuser`
+- Scenario: SSH password guessing, a successful login from the same source, then a TCP port scan of the firewall
+- Severity classification: High (P2), because a login succeeded after repeated failures
+- Simulations: `simulate.ssh_brute_force --attempts 8`, `simulate.ssh_success_after_failure`, `simulate.port_scan --fallback-only`, run from `vigil-lab/simulator:0.1.0` (image id `sha256:26c97c905dc7654ea92967e3cc4654abac76cd6acbf684262c62aff5762c37ff` in the context file)
 
-## Incident timeline
+## Key alerts
 
-The chronological timeline was extracted from Wazuh manager alerts recorded during simulation execution:
+Alerts at level 10 and above in the window. The full sequence of 25 alerts at level 5 and above is in `artifacts/incidents/ex-2026-11-15-timeline.md`, generated with `tools/build_timeline.py`.
 
 | Timestamp (UTC) | Source IP | Host | Rule ID | Level | Description |
 |---|---|---|---|---|---|
-| 2026-11-01T17:30:01Z | 172.30.0.80 | web01 | 5760 | 5 | sshd: Authentication failure |
-| 2026-11-01T17:30:05Z | 172.30.0.80 | web01 | 100100 | 10 | Repeated SSH authentication failures from one source address |
-| 2026-11-01T17:32:03Z | 172.30.0.80 | web01 | 100101 | 12 | SSH login succeeds after failures from the same source address |
-| 2026-11-01T17:35:10Z | 172.30.0.80 | web01 | 100103 | 10 | Sudo used to start a shell as another user |
-| 2026-11-01T17:38:00Z | 172.30.0.80 | web01 | 100104 | 9 | New local user account created on a monitored endpoint |
-| 2026-11-01T17:40:00Z | 172.30.0.80 | web01 | 100106 | 8 | Scheduled cron job modified or added |
-| 2026-11-01T17:42:00Z | 172.30.0.80 | web01 | 100107 | 10 | Log truncation activity detected |
+| 2026-11-15T00:12:20.674 | 172.30.0.6 | web01 | 100100 | 10 | Repeated SSH authentication failures from one source address |
+| 2026-11-15T00:12:25.049 | 172.30.0.6 | web01 | 5551 | 10 | PAM: Multiple failed logins in a small period of time |
+| 2026-11-15T00:12:38.810 | 172.30.0.6 | web01 | 100100 | 10 | Repeated SSH authentication failures from one source address |
+| 2026-11-15T00:12:44.671 | 172.30.0.6 | web01 | 100101 | 12 | SSH login succeeds after failures from the same source address |
+| 2026-11-15T00:13:44.003 | 172.30.0.6 | wazuh.manager | 100110 | 12 | Several blocked connections from one source indicate a port scan |
+| 2026-11-15T00:13:48.355 | 172.30.0.5 | wazuh.manager | 100110 | 12 | Several blocked connections from one source indicate a port scan |
 
-## Investigation sequence diagram
+## Timeline
 
 ```mermaid
-flowchart TD
-    e1["2026-11-01T17:30:05Z Rule 100100: SSH brute force alert"]
-    e2["2026-11-01T17:32:03Z Rule 100101: SSH login succeeds after failures"]
-    e3["2026-11-01T17:35:10Z Rule 100103: Sudo shell executed"]
-    e4["2026-11-01T17:38:00Z Rule 100104: Rogue user added"]
-    e5["2026-11-01T17:40:00Z Rule 100106: Cron persistence established"]
-    e6["2026-11-01T17:42:00Z Rule 100107: Log truncation attempt"]
-
-    e1 --> e2
-    e2 --> e3
-    e3 --> e4
-    e4 --> e5
-    e5 --> e6
+timeline
+    title EX-2026-11-15 (UTC)
+    00:12:02 : First failed SSH login for labuser from 172.30.0.6
+    00:12:20 : Rule 100100 brute force (T1110.001)
+    00:12:38 : Rule 100100 again after more failures
+    00:12:44 : Rule 100101 login succeeds after failures (T1110, T1078)
+    00:13:44 : Rule 100110 port scan from 172.30.0.6 (T1046)
+    00:13:48 : Rule 100110 from 172.30.0.5, the manager address (false positive)
 ```
 
-## Forensic analysis and evidence
+## Findings
 
-1. Network connection logs:
-   Source address `172.30.0.80` initiated 5 rapid connection attempts to port 22 on `172.30.0.20`.
-2. Compromised credentials:
-   Account `vigiltest` had a weak password listed in the SecLists top 100 wordlist.
-3. Privilege escalation:
-   Attacker executed `sudo /bin/bash` without requiring a root password.
-4. Persistence artifacts:
-   A new file was created at `/etc/cron.d/vigil-sim`.
-   File SHA-256 hash: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+1. The brute force and the successful login came from one source, 172.30.0.6, against one account. Rule 100100 fired twice and rule 100101 fired once on the accepted login.
+2. Detection gap found and fixed during the exercise. In the first run (`artifacts/simulations/run-20261114T235950Z.log`) the successful login at 00:00:46Z raised built-in rule 40112 and custom rule 100101 did not fire (first-run counts in the context file). Our reading of the Wazuh rule tree (an inference, not an artifact): rule 40112 (multiple authentication failures followed by a success) is a sibling child of 5715 and claimed the event before 100101 was evaluated. The regression test confirms that chaining from 40112 restores 100101. Rule 100101 now also chains from 40112. `tests/test_rules.py::test_success_after_many_failures_still_raises_custom_rule` replays the 34 recorded log lines. The second run raised 100101.
+3. The second port scan alert names 172.30.0.5, which is the manager's address on the lab network (lab addresses in the context file), not the simulator. It needs a tuning review: either the firewall rule set blocks manager traffic or the scan rule needs an exception for central services.
 
-## Containment and eradication verification
+## Evidence handling
 
-1. Attacker IP `172.30.0.80` blocked via iptables DROP rule on the firewall container.
-2. Active sessions for `vigiltest` terminated with `pkill -KILL -u vigiltest`.
-3. Account `vigiltest` locked with `passwd -l vigiltest`.
-4. Rogue cron job removed and verified with `ls -la /etc/cron.d/`.
-5. Post-incident rootcheck scan completed with zero unresolved anomalies.
+| File | SHA-256 |
+|---|---|
+| `artifacts/incidents/ex-2026-11-15-context.json` | `221242c82b63e75c2773b3d9a8a655497582cd51fd6b5e3bb8c55fea4b102544` |
+| `artifacts/incidents/ex-2026-11-15-alerts.json` | `3ec0c25f8bb6279934c56351d6af1ec9ed1878291c57d2530107e5d15342e854` |
+| `artifacts/incidents/ex-2026-11-15-timeline.md` | `4ddc8e08add92ab26c49924533b8a7e4a486f14f795e7099e32523a8c76f2517` |
+| `artifacts/simulations/run-20261115T001157Z.log` | `0791bb1d37186d015420697938d702c1a848237bb5a45d401b54f835e1c3bc96` |
+| `artifacts/simulations/run-20261114T235950Z.log` | `2cd95b6e9e3be2da86e15ea8833cdc3baf042640415579b433d3f67d1bf8fe34` |
+
+The alert export was read from the indexer with a query limited to the window and to level 5 and above. Chain of custody follows `ir/checklists/evidence-custody-checklist.md`.
+
+## Containment and eradication
+
+Not performed in this exercise. Following `ir/playbooks/ssh-brute-force-success.md`, the planned steps are to lock `labuser`, rotate `WEB01_SSH_PASSWORD`, block 172.30.0.6 at the lab firewall and review the session opened at 00:12:44 for follow-on activity. The privileged follow-on scenarios (sudo shell, account creation, cron and log tampering) cannot run yet: sudo, cron and auditctl are missing on both endpoints (context file). That work is tracked separately.
