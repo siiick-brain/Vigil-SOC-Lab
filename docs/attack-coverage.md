@@ -5,24 +5,31 @@ scope only and does not measure a real organisation's defensive coverage.
 
 The rule samples ran through the local Wazuh API logtest endpoint. A passing
 case checks the expected rule ID, severity level and ATT&CK IDs for positive
-and benign inputs.
+and benign inputs. The status column names the simulation run log in
+`artifacts/simulations/` whose window contains an indexed alert for the rule.
+Per-window alert counts read from the indexer are in
+`artifacts/simulations/indexer-rule-counts.json`.
 
-| Technique | Rule | Data source | Test case | Status |
-|---|---|---|---|---|
-| T1110.001 | `100100` | SSH authentication events from Ubuntu and Rocky endpoints | `ssh_brute_force` | Pass |
-| T1110 and T1078 | `100101` | SSH authentication events from Ubuntu and Rocky endpoints | `ssh_success_after_failures` | Pass |
-| T1078 | `100102` | SSH authentication events from Ubuntu and Rocky endpoints | `ssh_root_login` | Pass |
-| T1548.003 | `100103` | Sudo authentication log | `sudo_shell` | Pass |
-| T1136.001 | `100104` | User account creation log | `new_user` | Pass |
-| T1098 | `100105` | User modification log | `sudo_group_membership` | Pass |
-| T1053.003 | `100106` | Cron modification log | `cron_modification` | Pass |
-| T1070.002 | `100107` | JSON audit event from the endpoint | `log_truncation` | Pass |
-| T1098.004 | `100108` | JSON audit event from the endpoint | `authorized_keys_change` | Pass |
-| T1046 | `100109` | Lab firewall drop events | `firewall_probe` | Pass |
-| T1046 | `100110` | Repeated lab firewall drop events from one source | `port_scan` | Pass |
-| T1110.001 | `100111` | JSON application authentication events | `application_authentication_failure` | Pass |
-| T1078 | `100112` | JSON application login success events | `application_authentication_success` | Pass |
-| T1110.001 and T1078 | `100113` | JSON application login failures and success | `application_success_after_failures` | Pass |
+| Technique | Rule | Data source | Test case | Logtest | Status |
+|---|---|---|---|---|---|
+| T1110.001 | `100100` | SSH authentication events from Ubuntu and Rocky endpoints | `ssh_brute_force` | Pass | Yes, `run-20261115T001157Z` |
+| T1110 and T1078 | `100101` | SSH authentication events from Ubuntu and Rocky endpoints | `ssh_success_after_failures` | Pass | Yes, `run-20261115T001157Z` |
+| T1078 | `100102` | SSH authentication events from Ubuntu and Rocky endpoints | `ssh_root_login` | Pass | Not verified: sshd refuses root logins in the lab |
+| T1548.003 | `100103` | sudo command log | `sudo_shell` | Pass | Yes, `run-20261115T124300Z` |
+| T1136.001 | `100104` | useradd log | `new_user` | Pass | Yes, `run-20261115T124300Z` |
+| T1098 | `100105` | usermod log | `sudo_group_membership` | Pass | Not verified: no simulation adds a user to the sudo group |
+| T1053.003 | `100106` | crontab log routed to `/var/log/vigil-cron.log` | `cron_modification` | Pass | Yes, `run-20261115T124300Z` (cron rerun) |
+| T1070.002 | `100107` | sudo command log (truncate under `/var/log`) | `log_truncation` | Pass | Yes, `run-20261115T124300Z` |
+| T1098.004 | `100108` | Wazuh file integrity monitoring, realtime on `/home/labuser/.ssh` | `authorized_keys_change` | Indexer check (logtest cannot replay FIM) | Yes, `run-20261115T124300Z` |
+| T1046 | `100109` | Lab firewall drop events | `firewall_probe` | Pass | Yes, `run-20261114T235950Z` |
+| T1046 | `100110` | Repeated lab firewall drop events from one source | `port_scan` | Pass | Yes, `run-20261115T001157Z` |
+| T1110.001 | `100111` | JSON application authentication events | `application_authentication_failure` | Pass | Not verified: no application failure was indexed |
+| T1078 | `100112` | JSON application login success events | `application_authentication_success` | Pass | Yes, 23 alerts on 2026-11-01 (`app-ingestion-2026-11-01` in the counts file) |
+| T1110.001 and T1078 | `100113` | JSON application login failures and success | `application_success_after_failures` | Pass | Not verified: no correlated application sequence was indexed |
+
+Known limits: rule `100107` sees only `truncate` run directly through sudo with an absolute
+`/var/log` path; a truncate inside `sudo /bin/bash -c` or with a relative path is not
+matched. Rule `100105` covers `usermod` additions to `sudo` or `wheel`, not `gpasswd`.
 
 Rules `100109` and `100111` add lab-specific coverage for blocked firewall
 traffic and application authentication failures. Rule `100112` provides a
