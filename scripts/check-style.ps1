@@ -17,7 +17,7 @@ if (-not (Test-Path -LiteralPath $Path)) {
 $targets = Get-Item -LiteralPath $Path
 if ($targets.PSIsContainer) {
     # Generated tool output is not project prose.
-    $skipDirs = @('.git', 'graphify-out', '.venv', 'venv', 'node_modules', '.pytest_cache', '.hypothesis', '.mypy_cache', '.ruff_cache')
+    $skipDirs = @('.git', '.claude', 'graphify-out', '.venv', 'venv', 'node_modules', '.pytest_cache', '.hypothesis', '.mypy_cache', '.ruff_cache')
     $files = Get-ChildItem -LiteralPath $Path -Recurse -File |
         Where-Object { $_.Extension -in @('.md', '.yml', '.yaml', '.txt') } |
         Where-Object {

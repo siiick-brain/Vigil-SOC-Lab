@@ -43,7 +43,7 @@ def test_style_checker_enforces_prose_rules_and_skips_fenced_code() -> None:
 def test_style_checker_skips_generated_tool_directories() -> None:
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        for generated in ("graphify-out", ".venv", "node_modules"):
+        for generated in ("graphify-out", ".venv", "node_modules", ".claude"):
             (root / generated).mkdir()
             (root / generated / "report.md").write_text("Generated — text\n", encoding="utf-8")
         (root / "doc.md").write_text("Clean prose.\n", encoding="utf-8")

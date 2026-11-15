@@ -6,3 +6,4 @@
 *.json text eol=lf
 Dockerfile text eol=lf
 *.ps1 text eol=crlf
+*.pcap binary

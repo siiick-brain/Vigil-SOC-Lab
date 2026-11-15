@@ -1,0 +1,4 @@
+    1   0.000000  172.30.0.51 → 172.30.0.53  DNS 99 Standard query 0x8323 A web01.vigil.test OPT
+    2   0.011561  172.30.0.53 → 172.30.0.51  DNS 156 Standard query response 0x8323 A web01.vigil.test A 172.30.0.20 NS ns.vigil.test OPT
+    3   0.151400  172.30.0.51 → 172.30.0.53  DNS 105 Standard query 0x9c23 A nonexistent.vigil.test OPT
+    4   0.151809  172.30.0.53 → 172.30.0.51  DNS 168 Standard query response 0x9c23 No such name A nonexistent.vigil.test SOA ns.vigil.test OPT

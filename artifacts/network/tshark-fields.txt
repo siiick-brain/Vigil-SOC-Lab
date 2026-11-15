@@ -1,0 +1,11 @@
+# tshark -r tls13-handshake.pcap -Y tls.handshake -T fields -E header=y -e frame.number -e tls.record.version -e tls.handshake.type -e tls.handshake.extensions.supported_version -e tls.handshake.ciphersuite
+frame.number	tls.record.version	tls.handshake.type	tls.handshake.extensions.supported_version	tls.handshake.ciphersuite
+4	0x0301	1	0x0304	0x1302,0x1303,0x1301
+6	0x0303,0x0303,0x0303,0x0303,0x0303,0x0303	2	0x0304	0x1302
+
+# tshark -r dns.pcap -T fields -E header=y -e frame.number -e udp.srcport -e udp.dstport -e dns.id -e dns.flags.rcode -e dns.a -e dns.soa.mname
+frame.number	udp.srcport	udp.dstport	dns.id	dns.flags.rcode	dns.a	dns.soa.mname
+1	54573	53	0x8323			
+2	53	54573	0x8323	0	172.30.0.20	
+3	58910	53	0x9c23			
+4	53	58910	0x9c23	3		ns.vigil.test
