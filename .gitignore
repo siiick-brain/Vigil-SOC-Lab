@@ -33,3 +33,5 @@ simulate/.cache/
 graphify-out/
 .graphifyignore
 .hypothesis/
+network-lab/wireguard/keys/
+*.key
