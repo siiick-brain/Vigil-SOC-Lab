@@ -11,7 +11,9 @@
       ],
       "expected_rule_id": "100100",
       "expected_level": 10,
-      "expected_mitre_ids": ["T1110.001"]
+      "expected_mitre_ids": [
+        "T1110.001"
+      ]
     },
     "benign": {
       "events": [
@@ -22,7 +24,10 @@
       ],
       "expected_rule_id": "5760",
       "expected_level": 5,
-      "expected_mitre_ids": ["T1110.001", "T1021.004"]
+      "expected_mitre_ids": [
+        "T1110.001",
+        "T1021.004"
+      ]
     }
   },
   {
@@ -35,7 +40,10 @@
       ],
       "expected_rule_id": "100101",
       "expected_level": 12,
-      "expected_mitre_ids": ["T1110", "T1078"]
+      "expected_mitre_ids": [
+        "T1110",
+        "T1078"
+      ]
     },
     "benign": {
       "events": [
@@ -43,7 +51,10 @@
       ],
       "expected_rule_id": "5715",
       "expected_level": 3,
-      "expected_mitre_ids": ["T1078", "T1021"]
+      "expected_mitre_ids": [
+        "T1078",
+        "T1021"
+      ]
     }
   },
   {
@@ -54,7 +65,9 @@
       ],
       "expected_rule_id": "100102",
       "expected_level": 8,
-      "expected_mitre_ids": ["T1078"]
+      "expected_mitre_ids": [
+        "T1078"
+      ]
     },
     "benign": {
       "events": [
@@ -62,18 +75,46 @@
       ],
       "expected_rule_id": "5715",
       "expected_level": 3,
-      "expected_mitre_ids": ["T1078", "T1021"]
+      "expected_mitre_ids": [
+        "T1078",
+        "T1021"
+      ]
+    },
+    "many_failures_positive": {
+      "events": [
+        "2026-11-15T01:00:00.000000+00:00 web01 sshd[2000]: Failed password for root from 172.30.0.6 port 40000 ssh2",
+        "2026-11-15T01:00:01.000000+00:00 web01 sshd[2001]: Failed password for root from 172.30.0.6 port 40001 ssh2",
+        "2026-11-15T01:00:02.000000+00:00 web01 sshd[2002]: Failed password for root from 172.30.0.6 port 40002 ssh2",
+        "2026-11-15T01:00:03.000000+00:00 web01 sshd[2003]: Failed password for root from 172.30.0.6 port 40003 ssh2",
+        "2026-11-15T01:00:04.000000+00:00 web01 sshd[2004]: Failed password for root from 172.30.0.6 port 40004 ssh2",
+        "2026-11-15T01:00:05.000000+00:00 web01 sshd[2005]: Failed password for root from 172.30.0.6 port 40005 ssh2",
+        "2026-11-15T01:00:06.000000+00:00 web01 sshd[2006]: Failed password for root from 172.30.0.6 port 40006 ssh2",
+        "2026-11-15T01:00:07.000000+00:00 web01 sshd[2007]: Failed password for root from 172.30.0.6 port 40007 ssh2",
+        "2026-11-15T01:00:08.000000+00:00 web01 sshd[2008]: Failed password for root from 172.30.0.6 port 40008 ssh2",
+        "2026-11-15T01:00:09.000000+00:00 web01 sshd[2009]: Failed password for root from 172.30.0.6 port 40009 ssh2",
+        "2026-11-15T01:00:30.000000+00:00 web01 sshd[2100]: Accepted password for root from 172.30.0.6 port 41000 ssh2"
+      ],
+      "expected_rule_id": "100101",
+      "expected_level": 12,
+      "expected_mitre_ids": [
+        "T1110",
+        "T1078"
+      ],
+      "note": "Synthetic: sshd refuses root logins in the lab (PermitRootLogin no). A root login after same-source failures is reported as success after failures (level 12), which outranks the root login rule (level 8). The test guards that the built-in rule 40112 no longer takes the event."
     }
   },
   {
     "name": "sudo_shell",
     "positive": {
       "events": [
-        "Nov  1 17:36:01 web01 sudo[7890]: labuser : TTY=pts/0 ; PWD=/home/labuser ; USER=root ; COMMAND=/bin/bash"
+        "2026-11-15T00:52:17.571484+00:00 web01 sudo:  labuser : PWD=/home/labuser ; USER=root ; COMMAND=/usr/bin/truncate -s 0 /tmp/scratch.txt",
+        "2026-11-15T00:51:28.025397+00:00 web01 sudo:  labuser : PWD=/home/labuser ; USER=root ; COMMAND=/bin/bash -c id"
       ],
       "expected_rule_id": "100103",
       "expected_level": 10,
-      "expected_mitre_ids": ["T1548.003"]
+      "expected_mitre_ids": [
+        "T1548.003"
+      ]
     },
     "benign": {
       "events": [
@@ -81,8 +122,11 @@
       ],
       "expected_rule_id": "5403",
       "expected_level": 4,
-      "expected_mitre_ids": ["T1548.003"]
-    }
+      "expected_mitre_ids": [
+        "T1548.003"
+      ]
+    },
+    "source": "recorded on web01, artifacts/simulations/run-20261115T005114Z.log"
   },
   {
     "name": "new_user",
@@ -92,7 +136,9 @@
       ],
       "expected_rule_id": "100104",
       "expected_level": 9,
-      "expected_mitre_ids": ["T1136.001"]
+      "expected_mitre_ids": [
+        "T1136.001"
+      ]
     },
     "benign": {
       "events": [
@@ -100,7 +146,10 @@
       ],
       "expected_rule_id": "5715",
       "expected_level": 3,
-      "expected_mitre_ids": ["T1078", "T1021"]
+      "expected_mitre_ids": [
+        "T1078",
+        "T1021"
+      ]
     }
   },
   {
@@ -111,7 +160,9 @@
       ],
       "expected_rule_id": "100105",
       "expected_level": 10,
-      "expected_mitre_ids": ["T1098"]
+      "expected_mitre_ids": [
+        "T1098"
+      ]
     },
     "benign": {
       "events": [
@@ -126,56 +177,63 @@
     "name": "cron_modification",
     "positive": {
       "events": [
-        "Nov  1 17:41:00 web01 CRON[4567]: (labuser) REPLACE (labuser)"
+        "2026-11-15T00:52:01.328529+00:00 web01 crontab[1114]: (labuser) REPLACE (labuser)"
       ],
       "expected_rule_id": "100106",
       "expected_level": 9,
-      "expected_mitre_ids": ["T1053.003"]
+      "expected_mitre_ids": [
+        "T1053.003"
+      ]
     },
     "benign": {
       "events": [
-        "Nov  1 17:41:01 web01 CRON[4567]: (labuser) CMD (/usr/bin/true)"
+        "2026-11-15T00:52:01.293849+00:00 web01 crontab[1115]: (labuser) LIST (labuser)"
       ],
-      "expected_rule_id": null,
-      "expected_level": null,
+      "expected_rule_id": "2830",
+      "expected_level": 0,
       "expected_mitre_ids": []
-    }
+    },
+    "source": "recorded on web01, artifacts/simulations/run-20261115T005114Z.log"
   },
   {
     "name": "log_truncation",
     "positive": {
       "events": [
-        "Nov  1 17:42:00 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"log_truncate\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
+        "2026-11-15T00:52:17.571484+00:00 web01 sudo:  labuser : PWD=/home/labuser ; USER=root ; COMMAND=/usr/bin/truncate -s 0 /var/log/vigil-sim-target.log"
       ],
       "expected_rule_id": "100107",
       "expected_level": 10,
-      "expected_mitre_ids": ["T1070.002"]
+      "expected_mitre_ids": [
+        "T1070.002"
+      ]
     },
     "benign": {
       "events": [
-        "Nov  1 17:42:01 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"file_read\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
+        "2026-11-15T00:52:17.571484+00:00 web01 sudo:  labuser : PWD=/home/labuser ; USER=root ; COMMAND=/usr/bin/truncate -s 0 /tmp/scratch.txt"
       ],
-      "expected_rule_id": null,
-      "expected_level": null,
-      "expected_mitre_ids": []
-    }
+      "expected_rule_id": "5403",
+      "expected_level": 4,
+      "expected_mitre_ids": [
+        "T1548.003"
+      ]
+    },
+    "source": "recorded on web01, artifacts/simulations/run-20261115T005114Z.log"
   },
   {
     "name": "authorized_keys_change",
+    "source": "file integrity monitoring (logtest cannot replay it); checked in the lab indexer",
     "positive": {
-      "events": [
-        "Nov  1 17:43:00 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"authorized_keys_change\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
-      ],
+      "syscheck_path": "/home/labuser/.ssh/authorized_keys",
       "expected_rule_id": "100108",
       "expected_level": 9,
-      "expected_mitre_ids": ["T1098.004"]
+      "expected_mitre_ids": [
+        "T1098.004"
+      ]
     },
     "benign": {
-      "events": [
-        "Nov  1 17:43:01 web01 vigil-audit: VIGIL-AUDIT:{\"action\":\"authorized_keys_read\",\"outcome\":\"success\",\"source_ip\":\"172.30.0.20\",\"user\":\"labuser\"}"
-      ],
-      "expected_rule_id": null,
-      "expected_level": null,
+      "syscheck_path": "/home/labuser/.ssh/known_hosts",
+      "expected_rule_id": "554",
+      "expected_level": 5,
       "expected_mitre_ids": []
     }
   },
@@ -187,7 +245,9 @@
       ],
       "expected_rule_id": "100109",
       "expected_level": 3,
-      "expected_mitre_ids": ["T1046"]
+      "expected_mitre_ids": [
+        "T1046"
+      ]
     },
     "benign": {
       "events": [
@@ -211,7 +271,9 @@
       ],
       "expected_rule_id": "100110",
       "expected_level": 12,
-      "expected_mitre_ids": ["T1046"]
+      "expected_mitre_ids": [
+        "T1046"
+      ]
     },
     "benign": {
       "events": [
@@ -223,7 +285,9 @@
       ],
       "expected_rule_id": "100109",
       "expected_level": 3,
-      "expected_mitre_ids": ["T1046"]
+      "expected_mitre_ids": [
+        "T1046"
+      ]
     }
   },
   {
@@ -234,7 +298,9 @@
       ],
       "expected_rule_id": "100111",
       "expected_level": 6,
-      "expected_mitre_ids": ["T1110.001"]
+      "expected_mitre_ids": [
+        "T1110.001"
+      ]
     },
     "benign": {
       "events": [
@@ -255,7 +321,10 @@
       ],
       "expected_rule_id": "100113",
       "expected_level": 12,
-      "expected_mitre_ids": ["T1110.001", "T1078"]
+      "expected_mitre_ids": [
+        "T1110.001",
+        "T1078"
+      ]
     },
     "benign": {
       "events": [
@@ -265,7 +334,9 @@
       ],
       "expected_rule_id": "100112",
       "expected_level": 3,
-      "expected_mitre_ids": ["T1078"]
+      "expected_mitre_ids": [
+        "T1078"
+      ]
     }
   },
   {
@@ -276,7 +347,9 @@
       ],
       "expected_rule_id": "100112",
       "expected_level": 3,
-      "expected_mitre_ids": ["T1078"]
+      "expected_mitre_ids": [
+        "T1078"
+      ]
     },
     "benign": {
       "events": [

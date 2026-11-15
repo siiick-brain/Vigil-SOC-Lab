@@ -96,7 +96,7 @@ class WazuhLogtestClient:
             headers=request_headers,
         )
         try:
-            with urlopen(request, context=self.context, timeout=10) as response:
+            with urlopen(request, context=self.context, timeout=30) as response:
                 return response.read()
         except HTTPError as error:
             raise RuntimeError(
@@ -321,19 +321,58 @@ def test_normal_audit_event_stays_benign_for_log_truncation(
     _assert_expected_rule(output, sample)
 
 
-def test_authorized_keys_change_positive_sample_matches_custom_rule(
-    wazuh_logtest: WazuhLogtestClient,
-) -> None:
+def _indexer_hits(query: dict[str, Any]) -> list[dict[str, Any]]:
+    password = os.environ.get("INDEXER_PASSWORD", "")
+    env_file = ROOT / ".env"
+    if not password and env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            if line.startswith("INDEXER_PASSWORD="):
+                password = line.split("=", 1)[1].strip()
+    if not password:
+        pytest.skip("Set INDEXER_PASSWORD or create the local ignored .env file")
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE  # localhost lab certificate only
+    request = Request(
+        "https://127.0.0.1:9200/wazuh-alerts-*/_search?size=20",
+        # Newest first, so older runs cannot push the latest matching alert out of the page.
+        data=json.dumps({"query": query, "sort": [{"timestamp": {"order": "desc"}}]}).encode("utf-8"),
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Basic " + base64.b64encode(f"admin:{password}".encode()).decode()},
+        method="POST",
+    )
+    try:
+        with urlopen(request, context=context, timeout=20) as response:
+            return [h["_source"] for h in json.loads(response.read())["hits"]["hits"]]
+    except URLError as error:
+        # Skip only when no lab is running (as in CI). Timeouts and other errors fail the test.
+        if isinstance(error.reason, ConnectionRefusedError):
+            pytest.skip("Lab indexer is not running")
+        raise
+
+
+def _fim_alerts(path: str) -> list[dict[str, Any]]:
+    return _indexer_hits({"term": {"syscheck.path": path}})
+
+
+def test_authorized_keys_change_raised_custom_rule_in_the_lab() -> None:
+    # File integrity events cannot be replayed through logtest; this reads the recorded lab run.
     sample = SAMPLES[8]["positive"]
-    output = _evaluate_events(wazuh_logtest, sample["events"])
+    rules = {(a["rule"]["id"], a["rule"]["level"]) for a in _fim_alerts(sample["syscheck_path"])}
+    assert (sample["expected_rule_id"], sample["expected_level"]) in rules
 
-    _assert_expected_rule(output, sample)
+
+def test_other_ssh_file_change_stays_benign_in_the_lab() -> None:
+    sample = SAMPLES[8]["benign"]
+    alerts = _fim_alerts(sample["syscheck_path"])
+    assert alerts, "no file integrity alert recorded for the benign path"
+    assert {a["rule"]["id"] for a in alerts} == {sample["expected_rule_id"]}
 
 
-def test_authorized_keys_read_stays_benign(
+def test_root_login_after_many_failures_is_not_taken_by_builtin_rule(
     wazuh_logtest: WazuhLogtestClient,
 ) -> None:
-    sample = SAMPLES[8]["benign"]
+    sample = SAMPLES[2]["many_failures_positive"]
     output = _evaluate_events(wazuh_logtest, sample["events"])
 
     _assert_expected_rule(output, sample)

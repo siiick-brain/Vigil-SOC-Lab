@@ -21,7 +21,8 @@
     </mitre>
   </rule>
   <rule id="100102" level="8">
-    <if_sid>5715</if_sid>
+    <!-- Also chained from 40112, which claims a success that follows eight or more failures. -->
+    <if_sid>5715, 40112</if_sid>
     <user>root</user>
     <description>SSH login as the root account.</description>
     <group>ssh,authentication_success,privileged_account</group>
@@ -30,7 +31,8 @@
     </mitre>
   </rule>
   <rule id="100103" level="10">
-    <if_sid>5403</if_sid>
+    <!-- 5403 covers a user's first sudo; 5402 covers every later one. -->
+    <if_sid>5402, 5403</if_sid>
     <match>COMMAND=/bin/bash</match>
     <description>Sudo used to start a shell as another user.</description>
     <group>sudo,privilege_escalation</group>
@@ -48,7 +50,8 @@
   </rule>
   <rule id="100105" level="10">
     <program_name>usermod</program_name>
-    <match>group 'sudo'</match>
+    <!-- sudo on Ubuntu, wheel on Rocky. -->
+    <regex type="pcre2">\badd '[^']+' to group '(sudo|wheel)'</regex>
     <description>User added to the sudo group.</description>
     <group>account_modification,privilege_escalation</group>
     <mitre>
@@ -56,8 +59,8 @@
     </mitre>
   </rule>
   <rule id="100106" level="9">
-    <program_name>CRON</program_name>
-    <match>REPLACE</match>
+    <!-- 2832 is the built-in "Crontab entry changed" rule for crontab REPLACE lines. -->
+    <if_sid>2832</if_sid>
     <description>User cron table was replaced.</description>
     <group>scheduled_task,persistence</group>
     <mitre>
@@ -65,17 +68,20 @@
     </mitre>
   </rule>
   <rule id="100107" level="10">
-    <decoded_as>vigil-audit</decoded_as>
-    <match>log_truncate</match>
-    <description>Application audit record reports log truncation.</description>
+    <!-- sudo records the full command line of a truncate run against a system log. -->
+    <if_sid>5402, 5403</if_sid>
+    <match>COMMAND=/usr/bin/truncate</match>
+    <regex type="pcre2">\s/var/log(/|\s|$)</regex>
+    <description>Sudo used to truncate a file under /var/log.</description>
     <group>defense_evasion,log_tampering</group>
     <mitre>
       <id>T1070.002</id>
     </mitre>
   </rule>
   <rule id="100108" level="9">
-    <decoded_as>vigil-audit</decoded_as>
-    <match>authorized_keys_change</match>
+    <!-- File integrity monitoring: 550 modified, 553 deleted, 554 added (realtime on /home/labuser/.ssh). -->
+    <if_sid>550, 553, 554</if_sid>
+    <field name="file" type="pcre2">/\.ssh/authorized_keys2?$</field>
     <description>SSH authorized_keys file was changed.</description>
     <group>account_modification,persistence</group>
     <mitre>

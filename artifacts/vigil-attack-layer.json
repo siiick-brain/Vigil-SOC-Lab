@@ -75,7 +75,7 @@
         },
         {
           "name": "Detection descriptions",
-          "value": "Application audit record reports log truncation."
+          "value": "Sudo used to truncate a file under /var/log."
         }
       ],
       "score": 10,
