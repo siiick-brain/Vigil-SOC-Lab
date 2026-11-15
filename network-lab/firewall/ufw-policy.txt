@@ -1,0 +1,7 @@
+# ufw form of the lab firewall policy in lab/firewall/entrypoint.sh.
+# Each line is a ufw command without the leading "ufw". Validate with network-lab/firewall/validate-ufw.sh.
+default deny incoming
+default allow outgoing
+default deny routed
+limit 22/tcp
+logging on
