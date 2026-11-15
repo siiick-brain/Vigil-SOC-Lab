@@ -204,3 +204,79 @@ def test_running_manager_setup_fails_if_manager_is_not_running() -> None:
         pytest.raises(RuntimeError, match="manager container is not running"),
     ):
         configure_running_manager(root)
+
+
+DEFAULT_API_YAML = """host: ['0.0.0.0', '::']
+port: 55000
+
+# Modify API's intervals (time in seconds)
+# intervals:
+#   request_timeout: 10
+
+logs:
+  level: "info"
+"""
+
+
+def test_api_timeout_is_set_over_the_commented_default(tmp_path: Path) -> None:
+    # Logtest sessions load the rule set and can exceed the 10 second default on a busy lab host.
+    from tools.configure_ingestion import configure_api_timeout
+
+    api = tmp_path / "api.yaml"
+    api.write_text(DEFAULT_API_YAML, encoding="utf-8")
+    assert configure_api_timeout(api, 30) is True
+    text = api.read_text(encoding="utf-8")
+    assert "\nintervals:\n  request_timeout: 30\n" in text
+    assert configure_api_timeout(api, 30) is False
+    assert api.read_text(encoding="utf-8") == text
+
+
+def test_api_timeout_updates_an_existing_value(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_api_timeout
+
+    api = tmp_path / "api.yaml"
+    api.write_text("intervals:\n  request_timeout: 10\n", encoding="utf-8")
+    assert configure_api_timeout(api, 30) is True
+    assert api.read_text(encoding="utf-8") == "intervals:\n  request_timeout: 30\n"
+
+
+def test_running_manager_setup_applies_api_timeout_before_restart() -> None:
+    root = Path(__file__).resolve().parents[1]
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], **kwargs: object) -> CompletedProcess[str]:
+        commands.append(command)
+        out = "manager-container\n" if command[-3:] == ["ps", "-q", "manager"] else ""
+        if command[-1] == "status":
+            out = "".join(f"wazuh-{d} is running\n" for d in ("modulesd", "logcollector", "remoted", "analysisd", "authd", "apid"))
+        return CompletedProcess(command, 0, stdout=out, stderr="")
+
+    with patch("tools.configure_ingestion.subprocess.run", side_effect=fake_run):
+        configure_running_manager(root)
+    api_steps = [i for i, c in enumerate(commands) if "--api-config" in c]
+    restart = next(i for i, c in enumerate(commands) if c[-1] == "restart")
+    assert len(api_steps) == 1 and api_steps[0] < restart
+    assert "/var/ossec/api/configuration/api.yaml" in commands[api_steps[0]]
+
+
+def test_api_timeout_is_added_inside_an_existing_intervals_block(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_api_timeout
+
+    api = tmp_path / "api.yaml"
+    api.write_bytes(b"intervals:\r\n  other_key: 5\r\nlogs:\r\n  level: info\r\n")
+    assert configure_api_timeout(api, 30) is True
+    text = api.read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert text.count("intervals:") == 1
+    assert "intervals:\n  request_timeout: 30\n  other_key: 5\n" in text
+
+
+def test_api_timeout_handles_comments_and_existing_indent(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_api_timeout
+
+    api = tmp_path / "api.yaml"
+    api.write_text("intervals:\n    request_timeout: 10  # seconds\n", encoding="utf-8")
+    assert configure_api_timeout(api, 30) is True
+    assert api.read_text(encoding="utf-8") == "intervals:\n    request_timeout: 30\n"
+    api.write_text("intervals:\n    other_key: 5\n", encoding="utf-8")
+    configure_api_timeout(api, 30)
+    assert api.read_text(encoding="utf-8") == "intervals:\n    request_timeout: 30\n    other_key: 5\n"

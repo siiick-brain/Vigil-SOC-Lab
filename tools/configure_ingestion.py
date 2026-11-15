@@ -151,6 +151,39 @@ def configure_manager_config(config_path: Path, firewall_ip: str = "172.30.0.30"
     return True
 
 
+def configure_api_timeout(api_config: Path, seconds: int = 30) -> bool:
+    """Set intervals.request_timeout in the manager API config. Returns True when the file changed.
+
+    A logtest session loads the whole rule set and can exceed the 10 second default on a busy lab host.
+    """
+    raw = api_config.read_bytes().decode("utf-8")
+    newline = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.replace("\r\n", "\n").split("\n")
+    wanted = f"  request_timeout: {seconds}"
+    start = next((i for i, line in enumerate(lines) if line.rstrip() == "intervals:"), None)
+    if start is None:
+        while lines and lines[-1] == "":
+            lines.pop()
+        lines += ["", "intervals:", wanted, ""]
+    else:
+        end = start + 1
+        while end < len(lines) and (lines[end].startswith((" ", "\t")) or lines[end].strip() == ""):
+            end += 1
+        children = [i for i in range(start + 1, end) if lines[i].strip()]
+        indent = re.match(r"^\s*", lines[children[0]]).group(0) if children else "  "
+        wanted = f"{indent}request_timeout: {seconds}"
+        timeout_line = re.compile(r"^\s+request_timeout:\s*(\d+)\s*(#.*)?$")
+        current = next((i for i in children if timeout_line.match(lines[i])), None)
+        if current is not None:
+            if lines[current] == wanted:
+                return False
+            lines[current] = wanted
+        else:
+            lines.insert(start + 1, wanted)
+    api_config.write_bytes(newline.join(lines).encode("utf-8"))
+    return True
+
+
 def configure_running_manager(root: Path) -> None:
     compose = [
         "docker",
@@ -189,6 +222,15 @@ def configure_running_manager(root: Path) -> None:
             "/var/ossec/etc/ossec.conf",
             "--firewall-ip",
             "172.30.0.30",
+        ],
+        [
+            "docker",
+            "exec",
+            container_id,
+            "python3",
+            "/tmp/configure_ingestion.py",
+            "--api-config",
+            "/var/ossec/api/configuration/api.yaml",
         ],
     ]
     for command in steps:
@@ -249,12 +291,19 @@ def main() -> None:
         default=Path("/var/ossec/etc/ossec.conf"),
     )
     parser.add_argument("--firewall-ip", default="172.30.0.30")
+    parser.add_argument("--api-config", type=Path, default=None)
+    parser.add_argument("--api-timeout", type=int, default=30)
     arguments = parser.parse_args()
 
     if arguments.apply:
         root = Path(__file__).resolve().parents[1]
         configure_running_manager(root)
         print("Ingestion configuration installed and manager restarted.")
+        return
+
+    if arguments.api_config is not None:
+        changed = configure_api_timeout(arguments.api_config, arguments.api_timeout)
+        print(f"API request timeout {'set' if changed else 'already set'} to {arguments.api_timeout} seconds.")
         return
 
     changed = configure_manager_config(arguments.config, arguments.firewall_ip)
