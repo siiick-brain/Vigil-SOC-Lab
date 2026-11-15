@@ -9,7 +9,8 @@ from simulate import common
 from simulate.common import DEFAULT_LAB_USER, DEFAULT_WEB01_IP, marker_start, validate_lab_target
 
 SCENARIO = "cron_modification"
-COMMAND = "echo '* * * * * root /bin/true' | sudo -n tee /etc/cron.d/vigil-sim"
+# Replacing the user crontab makes the cron daemon log a REPLACE line (rule 100106).
+COMMAND = "(crontab -l 2>/dev/null; echo '* * * * * /bin/true # vigil-sim') | crontab -"
 
 
 def run(

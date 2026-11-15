@@ -10,7 +10,8 @@ from simulate import common
 from simulate.common import DEFAULT_LAB_USER, DEFAULT_WEB01_IP, marker_start, validate_lab_target
 
 SCENARIO = "new_user"
-COMMAND = "sudo -n useradd -m -s /bin/bash {new_user}"
+# Remove a user left by an earlier run so the useradd event happens on every run.
+COMMAND = "sudo -n userdel -r {new_user} >/dev/null 2>&1; sudo -n useradd -m -s /bin/bash {new_user}"
 
 
 def run(
@@ -34,9 +35,9 @@ def main() -> int:
     parser.add_argument("--target", default=DEFAULT_WEB01_IP)
     parser.add_argument("--port", type=int, default=22)
     parser.add_argument("--username", default=DEFAULT_LAB_USER)
-    parser.add_argument("--new-user", default="vigil_intruder")
     args = parser.parse_args()
-    res = run(target=args.target, port=args.port, username=args.username, new_user=args.new_user)
+    # The endpoint sudoers entry allows only vigil_intruder, so the name is not a CLI option.
+    res = run(target=args.target, port=args.port, username=args.username)
     return 0 if res.status == "PASS" else 1
 
 

@@ -9,7 +9,8 @@ from simulate import common
 from simulate.common import DEFAULT_LAB_USER, DEFAULT_WEB01_IP, marker_start, validate_lab_target
 
 SCENARIO = "log_truncation"
-COMMAND = 'sudo -n truncate -s 0 /var/log/vigil-audit-test.log'
+# sudo logs the full command line, which rule 100107 matches.
+COMMAND = 'sudo -n truncate -s 0 /var/log/vigil-sim-target.log'
 
 
 def run(

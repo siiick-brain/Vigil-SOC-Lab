@@ -154,3 +154,44 @@ def test_hung_remote_command_fails_instead_of_blocking(monkeypatch) -> None:
     monkeypatch.setattr(common, "paramiko", module)
     res = _load("sudo_shell").run(target=TARGET, password="right")
     assert res.status == "FAIL" and "did not finish" in res.message
+
+
+def test_port_scan_nmap_image_is_digest_pinned() -> None:
+    import re
+    assert re.fullmatch(r"instrumentisto/nmap:[\w.-]+@sha256:[0-9a-f]{64}", _load("port_scan").PINNED_NMAP_IMAGE)
+
+
+def test_port_scan_passes_only_with_an_nmap_report_for_the_target(monkeypatch) -> None:
+    mod = _load("port_scan")
+    report = SimpleNamespace(returncode=0, stdout="Nmap scan report for 172.30.0.30\n22/tcp filtered ssh\n", stderr="")
+    monkeypatch.setattr(mod.subprocess, "run", lambda *a, **k: report)
+    res = mod.run(target="172.30.0.30")
+    assert res.status == "PASS" and "nmap=True" in res.message
+
+
+def test_port_scan_fails_when_no_probe_can_be_sent(monkeypatch) -> None:
+    mod = _load("port_scan")
+    monkeypatch.setattr(mod.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="no docker"))
+
+    class BrokenSocket:
+        def __init__(self, *a, **k):
+            raise OSError("network unreachable")
+
+    monkeypatch.setattr(mod.socket, "socket", BrokenSocket)
+    res = mod.run(target="172.30.0.30")
+    assert res.status == "FAIL"
+
+
+def test_port_scan_does_not_count_unreachable_network_as_a_probe(monkeypatch) -> None:
+    mod = _load("port_scan")
+    monkeypatch.setattr(mod.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr=""))
+
+    class UnreachableSocket:
+        def __init__(self, *a, **k): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def settimeout(self, t): pass
+        def connect_ex(self, addr): return 101  # ENETUNREACH
+
+    monkeypatch.setattr(mod.socket, "socket", UnreachableSocket)
+    assert mod.run(target="172.30.0.30").status == "FAIL"
