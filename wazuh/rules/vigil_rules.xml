@@ -9,7 +9,8 @@
     </mitre>
   </rule>
   <rule id="100101" level="12" timeframe="300" frequency="2">
-    <if_sid>5715</if_sid>
+    <!-- 40112 is a sibling child of 5715 that wins after eight or more failures; chaining keeps this rule reachable. -->
+    <if_sid>5715, 40112</if_sid>
     <if_matched_sid>5760</if_matched_sid>
     <same_source_ip />
     <description>SSH login succeeds after failures from the same source address.</description>

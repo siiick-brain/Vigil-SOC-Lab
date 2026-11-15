@@ -427,3 +427,51 @@ def test_application_healthcheck_stays_benign(
     output = _evaluate_events(wazuh_logtest, sample["events"])
 
     _assert_expected_rule(output, sample)
+
+
+# Recorded on web01 during the 2026-11-15 simulation run (artifacts/simulations/run-20261114T235950Z.log).
+LIVE_SUCCESS_AFTER_MANY_FAILURES = [
+    '2026-11-14T23:59:58.423172+00:00 web01 sshd[7493]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:00.606462+00:00 web01 sshd[7493]: Failed password for labuser from 172.30.0.6 port 44992 ssh2',
+    '2026-11-15T00:00:02.741081+00:00 web01 sshd[7493]: Connection closed by authenticating user labuser 172.30.0.6 port 44992 [preauth]',
+    '2026-11-15T00:00:02.855201+00:00 web01 sshd[7495]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:04.259344+00:00 web01 sshd[7495]: Failed password for labuser from 172.30.0.6 port 44996 ssh2',
+    '2026-11-15T00:00:05.000924+00:00 web01 sshd[7495]: Connection closed by authenticating user labuser 172.30.0.6 port 44996 [preauth]',
+    '2026-11-15T00:00:05.079349+00:00 web01 sshd[7497]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:07.080155+00:00 web01 sshd[7497]: Failed password for labuser from 172.30.0.6 port 45008 ssh2',
+    '2026-11-15T00:00:07.247103+00:00 web01 sshd[7497]: Connection closed by authenticating user labuser 172.30.0.6 port 45008 [preauth]',
+    '2026-11-15T00:00:07.291558+00:00 web01 sshd[7499]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:09.709235+00:00 web01 sshd[7499]: Failed password for labuser from 172.30.0.6 port 45012 ssh2',
+    '2026-11-15T00:00:11.657157+00:00 web01 sshd[7499]: Connection closed by authenticating user labuser 172.30.0.6 port 45012 [preauth]',
+    '2026-11-15T00:00:11.782698+00:00 web01 sshd[7501]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:14.085135+00:00 web01 sshd[7501]: Failed password for labuser from 172.30.0.6 port 55026 ssh2',
+    '2026-11-15T00:00:16.103832+00:00 web01 sshd[7501]: Connection closed by authenticating user labuser 172.30.0.6 port 55026 [preauth]',
+    '2026-11-15T00:00:16.165692+00:00 web01 sshd[7503]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:18.152253+00:00 web01 sshd[7503]: Failed password for labuser from 172.30.0.6 port 55034 ssh2',
+    '2026-11-15T00:00:18.343163+00:00 web01 sshd[7503]: Connection closed by authenticating user labuser 172.30.0.6 port 55034 [preauth]',
+    '2026-11-15T00:00:18.430186+00:00 web01 sshd[7505]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:20.692517+00:00 web01 sshd[7505]: Failed password for labuser from 172.30.0.6 port 39688 ssh2',
+    '2026-11-15T00:00:22.755633+00:00 web01 sshd[7505]: Connection closed by authenticating user labuser 172.30.0.6 port 39688 [preauth]',
+    '2026-11-15T00:00:22.984283+00:00 web01 sshd[7534]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:25.129209+00:00 web01 sshd[7534]: Failed password for labuser from 172.30.0.6 port 39700 ssh2',
+    '2026-11-15T00:00:27.199168+00:00 web01 sshd[7534]: Connection closed by authenticating user labuser 172.30.0.6 port 39700 [preauth]',
+    '2026-11-15T00:00:35.077178+00:00 web01 sshd[7536]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:37.193980+00:00 web01 sshd[7536]: Failed password for labuser from 172.30.0.6 port 39796 ssh2',
+    '2026-11-15T00:00:39.345270+00:00 web01 sshd[7536]: Connection closed by authenticating user labuser 172.30.0.6 port 39796 [preauth]',
+    '2026-11-15T00:00:39.727469+00:00 web01 sshd[7538]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:41.538244+00:00 web01 sshd[7538]: Failed password for labuser from 172.30.0.6 port 37148 ssh2',
+    '2026-11-15T00:00:41.664970+00:00 web01 sshd[7538]: Connection closed by authenticating user labuser 172.30.0.6 port 37148 [preauth]',
+    '2026-11-15T00:00:41.900183+00:00 web01 sshd[7540]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.30.0.6  user=labuser',
+    '2026-11-15T00:00:44.001046+00:00 web01 sshd[7540]: Failed password for labuser from 172.30.0.6 port 37156 ssh2',
+    '2026-11-15T00:00:46.156436+00:00 web01 sshd[7540]: Connection closed by authenticating user labuser 172.30.0.6 port 37156 [preauth]',
+    '2026-11-15T00:00:46.488229+00:00 web01 sshd[7542]: Accepted password for labuser from 172.30.0.6 port 37160 ssh2',
+]
+
+
+def test_success_after_many_failures_still_raises_custom_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    # Regression: with more than eight failures the built-in rule 40112 took the event and 100101 never fired.
+    output = _evaluate_events(wazuh_logtest, LIVE_SUCCESS_AFTER_MANY_FAILURES)
+    assert str(output["rule"]["id"]) == "100101"
+    assert set(output["rule"]["mitre"]["id"]) == {"T1110", "T1078"}
