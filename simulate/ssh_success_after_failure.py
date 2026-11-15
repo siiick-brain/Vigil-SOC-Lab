@@ -1,110 +1,61 @@
+"""Failed SSH logins followed by a successful one from the same source (T1110, T1078).
+
+Reports PASS only when every wrong password was rejected and the final login succeeded.
+"""
 import argparse
-import socket
-import sys
-from pathlib import Path
 
-try:
-    import paramiko
-except ImportError:
-    paramiko = None
-
-from simulate.common import (
-    DEFAULT_WEB01_IP,
-    SimulationResult,
-    marker_end,
-    marker_start,
-    read_env_value,
-    validate_lab_target,
-)
+from simulate import common
+from simulate.common import DEFAULT_LAB_USER, DEFAULT_WEB01_IP, marker_start, validate_lab_target
 
 SCENARIO = "ssh_success_after_failures"
+
+
+def _login(ip: str, port: int, username: str, password: str) -> str:
+    client = common.paramiko.SSHClient()
+    client.set_missing_host_key_policy(common.paramiko.AutoAddPolicy())
+    try:
+        client.connect(hostname=ip, port=port, username=username, password=password,
+                       timeout=10, allow_agent=False, look_for_keys=False)
+        return "accepted"
+    except common.paramiko.AuthenticationException:
+        return "rejected"
+    except (common.paramiko.SSHException, OSError) as err:
+        return type(err).__name__
+    finally:
+        client.close()
 
 
 def run(
     target: str = DEFAULT_WEB01_IP,
     port: int = 22,
-    username: str = "vigiltest",
+    username: str = DEFAULT_LAB_USER,
     failed_attempts: int = 3,
     valid_password: str = "",
-) -> SimulationResult:
+) -> common.SimulationResult:
     valid_ip = validate_lab_target(target)
     marker_start(SCENARIO)
-
+    valid_password = valid_password or common.lab_password()
+    if common.paramiko is None:
+        return common.finish(SCENARIO, valid_ip, False, "paramiko is not installed")
     if not valid_password:
-        valid_password = read_env_value("WEB01_SSH_PASSWORD", "labpassword")
-
-    attempts_made = 0
-    if paramiko is not None:
-        client = paramiko.SSHClient()
-        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        for idx in range(failed_attempts):
-            try:
-                client.connect(
-                    hostname=valid_ip,
-                    port=port,
-                    username=username,
-                    password=f"wrong_guess_{idx}",
-                    timeout=2,
-                    allow_agent=False,
-                    look_for_keys=False,
-                )
-                client.close()
-            except paramiko.AuthenticationException:
-                attempts_made += 1
-            except (paramiko.SSHException, OSError):
-                attempts_made += 1
-                break
-
-        try:
-            client.connect(
-                hostname=valid_ip,
-                port=port,
-                username=username,
-                password=valid_password,
-                timeout=2,
-                allow_agent=False,
-                look_for_keys=False,
-            )
-            client.close()
-            attempts_made += 1
-        except (paramiko.AuthenticationException, paramiko.SSHException, OSError):
-            attempts_made += 1
-    else:
-        for _ in range(failed_attempts + 1):
-            try:
-                with socket.create_connection((valid_ip, port), timeout=1.0) as sock:
-                    sock.sendall(b"SSH-2.0-VigilSuccessProbe\r\n")
-                    sock.recv(1024)
-            except OSError:
-                pass
-            attempts_made += 1
-
-    marker_end(SCENARIO, "PASS")
-    return SimulationResult(
-        scenario=SCENARIO,
-        target=valid_ip,
-        status="PASS",
-        events_sent=attempts_made,
-        message="Simulated authentication failures followed by login attempt",
-    )
+        return common.finish(SCENARIO, valid_ip, False, "endpoint password is not set in .env")
+    for idx in range(failed_attempts):
+        outcome = _login(valid_ip, port, username, f"wrong_guess_{idx}")
+        if outcome != "rejected":
+            return common.finish(SCENARIO, valid_ip, False, f"wrong password attempt {idx}: {outcome}")
+    final = _login(valid_ip, port, username, valid_password)
+    return common.finish(SCENARIO, valid_ip, final == "accepted",
+                         f"{failed_attempts} rejected logins then final login {final}", events=failed_attempts + 1)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Simulate SSH brute force followed by a successful login."
-    )
+    parser = argparse.ArgumentParser(description="Failed SSH logins then a successful one on a lab endpoint.")
     parser.add_argument("--target", default=DEFAULT_WEB01_IP)
     parser.add_argument("--port", type=int, default=22)
-    parser.add_argument("--username", default="vigiltest")
-    parser.add_argument("--failures", type=int, default=3)
+    parser.add_argument("--username", default=DEFAULT_LAB_USER)
+    parser.add_argument("--failed-attempts", type=int, default=3)
     args = parser.parse_args()
-
-    res = run(
-        target=args.target,
-        port=args.port,
-        username=args.username,
-        failed_attempts=args.failures,
-    )
+    res = run(target=args.target, port=args.port, username=args.username, failed_attempts=args.failed_attempts)
     return 0 if res.status == "PASS" else 1
 
 
