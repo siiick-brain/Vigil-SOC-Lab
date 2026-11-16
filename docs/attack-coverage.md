@@ -26,6 +26,9 @@ Per-window alert counts read from the indexer are in
 | T1110.001 | `100111` | JSON application authentication events | `application_authentication_failure` | Pass | Not verified: no application failure was indexed |
 | T1078 | `100112` | JSON application login success events | `application_authentication_success` | Pass | Yes, 23 alerts on 2026-11-01 (`app-ingestion-2026-11-01` in the counts file) |
 | T1110.001 and T1078 | `100113` | JSON application login failures and success | `application_success_after_failures` | Pass | Not verified: no correlated application sequence was indexed |
+| T1568.002 | `100114` | Zeek DNS log (JSON), one NXDOMAIN answer | `zeek_nxdomain_burst` (benign case) | Pass | Logtest only: Zeek logs are replayed, not shipped live |
+| T1568.002 | `100115` | Zeek DNS log, 10 NXDOMAIN answers to one client in 60 seconds | `zeek_nxdomain_burst` | Pass | Logtest only, on records from `network-lab/pcaps/detections.pcap` |
+| T1573.002 | `100116` | Zeek SSL log, TLS server name outside the lab allowlist | `zeek_unexpected_tls_server_name` | Pass | Logtest only, on records from `network-lab/pcaps/detections.pcap` |
 
 Known limits: rule `100107` sees only `truncate` run directly through sudo with an absolute
 `/var/log` path; a truncate inside `sudo /bin/bash -c` or with a relative path is not

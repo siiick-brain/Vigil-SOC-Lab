@@ -1,0 +1,9 @@
+<!-- Zeek logs written with LogAscii::use_json=T: one JSON object per line starting with ts and uid.
+     Wazuh's built-in json decoder parses every JSON line first, so this is a child of it that gives
+     Zeek records their own decoder name for the rules. -->
+<decoder name="vigil-zeek">
+  <parent>json</parent>
+  <use_own_name>true</use_own_name>
+  <prematch type="pcre2">^\{"ts":\d+(\.\d+)?,"uid":"C</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

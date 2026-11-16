@@ -65,19 +65,19 @@ class WazuhLogtestClient:
         credentials = f"{username}:{password}".encode()
         encoded_credentials = base64.b64encode(credentials).decode()
         self.basic_auth_header = f"Basic {encoded_credentials}"
+        self._authenticate()
+
+    def _authenticate(self) -> None:
         self.auth_token = ""
-        response = self._request(
-            "/security/user/authenticate?raw=true",
-            method="POST",
-        )
+        response = self._request("/security/user/authenticate?raw=true", method="POST")
         self.auth_token = response.decode().strip()
-        self.basic_auth_header = ""
 
     def _request(
         self,
         path: str,
         method: str = "GET",
         payload: dict[str, Any] | None = None,
+        retry: bool = True,
     ) -> bytes:
         request_headers = {
             "Authorization": (
@@ -99,6 +99,10 @@ class WazuhLogtestClient:
             with urlopen(request, context=self.context, timeout=30) as response:
                 return response.read()
         except HTTPError as error:
+            # The API token lasts 15 minutes; a long rule run outlives it. Log in again once.
+            if error.code == 401 and self.auth_token and retry:
+                self._authenticate()
+                return self._request(path, method, payload, retry=False)
             raise RuntimeError(
                 f"Wazuh API returned HTTP {error.code} for {path}"
             ) from None
@@ -514,3 +518,18 @@ def test_success_after_many_failures_still_raises_custom_rule(
     output = _evaluate_events(wazuh_logtest, LIVE_SUCCESS_AFTER_MANY_FAILURES)
     assert str(output["rule"]["id"]) == "100101"
     assert set(output["rule"]["mitre"]["id"]) == {"T1110", "T1078"}
+
+
+ZEEK_SAMPLES = {s["name"]: s for s in SAMPLES if s["name"].startswith("zeek_")}
+
+
+@pytest.mark.parametrize("case", ["positive", "benign"])
+@pytest.mark.parametrize("name", ["zeek_nxdomain_burst", "zeek_unexpected_tls_server_name"])
+def test_zeek_samples_match_expected_rule(wazuh_logtest: WazuhLogtestClient, name: str, case: str) -> None:
+    sample = ZEEK_SAMPLES[name][case]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+def test_tls_record_without_server_name_does_not_alert(wazuh_logtest: WazuhLogtestClient) -> None:
+    sample = ZEEK_SAMPLES["zeek_unexpected_tls_server_name"]["benign_no_sni"]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)

@@ -192,6 +192,38 @@
       ],
       "score": 10,
       "techniqueID": "T1548.003"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100114,100115"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Burst of NXDOMAIN answers to one client, a pattern of generated domain names. | Zeek saw a DNS answer of NXDOMAIN."
+        }
+      ],
+      "score": 10,
+      "techniqueID": "T1568.002"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100116"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Zeek saw a TLS session to a server name outside the lab allowlist."
+        }
+      ],
+      "score": 8,
+      "techniqueID": "T1573.002"
     }
   ],
   "versions": {

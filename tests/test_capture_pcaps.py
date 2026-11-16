@@ -41,8 +41,11 @@ def test_unknown_scenario_is_refused_before_any_container_starts(monkeypatch) ->
     assert calls == []
 
 
-def test_six_scenarios_are_defined() -> None:
+def test_six_teaching_scenarios_plus_one_detection_capture() -> None:
     # One DNS capture holds both the A answer and the NXDOMAIN answer.
-    assert list(capture.SCENARIOS) == [
+    assert capture.TEACHING == [
         "tcp-handshake", "tcp-retransmission", "dns", "tls13-handshake", "ssh-failures", "port-scan",
     ]
+    # The detection capture feeds the Zeek rules: an NXDOMAIN burst and an unexpected TLS server name.
+    assert list(capture.SCENARIOS) == capture.TEACHING + ["detections"]
+    assert capture.UNEXPECTED_SNI.endswith(".example")

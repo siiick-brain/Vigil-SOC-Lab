@@ -136,4 +136,34 @@
       <id>T1078</id>
     </mitre>
   </rule>
+  <rule id="100114" level="3">
+    <decoded_as>vigil-zeek</decoded_as>
+    <field name="rcode_name">^NXDOMAIN$</field>
+    <description>Zeek saw a DNS answer of NXDOMAIN.</description>
+    <group>zeek,dns</group>
+    <mitre>
+      <id>T1568.002</id>
+    </mitre>
+  </rule>
+  <rule id="100115" level="10" frequency="10" timeframe="60">
+    <!-- Domain generation algorithms try many made-up names; most of them do not exist. -->
+    <if_matched_sid>100114</if_matched_sid>
+    <same_field>id.orig_h</same_field>
+    <description>Burst of NXDOMAIN answers to one client, a pattern of generated domain names.</description>
+    <group>zeek,dns,correlated</group>
+    <mitre>
+      <id>T1568.002</id>
+    </mitre>
+  </rule>
+  <rule id="100116" level="8">
+    <!-- An endpoint opening TLS to a name outside the lab allowlist can be an encrypted C2 channel. -->
+    <decoded_as>vigil-zeek</decoded_as>
+    <field name="version">^TLS</field>
+    <field name="server_name" negate="yes" type="pcre2">^(server|web01|db01)\.vigil\.test$</field>
+    <description>Zeek saw a TLS session to a server name outside the lab allowlist.</description>
+    <group>zeek,tls</group>
+    <mitre>
+      <id>T1573.002</id>
+    </mitre>
+  </rule>
 </group>

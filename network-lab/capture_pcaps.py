@@ -24,7 +24,9 @@ NETWORK = "vigil-soc-lab"
 SERVER_IP, DNS_IP, CLIENT_IP = "172.30.0.50", "172.30.0.53", "172.30.0.51"
 WEB01_IP, FIREWALL_IP = "172.30.0.20", "172.30.0.30"
 OUT = ROOT / "network-lab" / "pcaps"
-SERVER, DNS = "vigil-netlab-server", "vigil-netlab-dns"
+SERVER, DNS, OBSERVER = "vigil-netlab-server", "vigil-netlab-dns", "vigil-netlab-observer"
+OBSERVER_IP = "172.30.0.56"
+UNEXPECTED_SNI = "updates.unexpected.example"
 # Authoritative for vigil.test only. No forward plugin, so unknown names never leave the lab.
 COREFILE = "vigil.test:53 {\n    file /etc/coredns/db.vigil.test\n    log\n}\n"
 # The SOA record lets the server answer NXDOMAIN for names that do not exist.
@@ -93,12 +95,16 @@ def dns() -> None:
     client("sh", "-c", f"dig +tries=1 @{DNS_IP} web01.vigil.test A; dig +tries=1 @{DNS_IP} nonexistent.vigil.test A")
 
 
-def tls13_handshake() -> None:
+def tls13_handshake_server() -> None:
     docker("exec", SERVER, "openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
            "-nodes", "-subj", "/CN=server.vigil.test", "-days", "1", "-keyout", "/tmp/lab.key", "-out", "/tmp/lab.crt")
     docker("exec", "-d", SERVER, "openssl", "s_server", "-accept", "8443", "-tls1_3", "-quiet", "-naccept", "1",
            "-cert", "/tmp/lab.crt", "-key", "/tmp/lab.key")
     time.sleep(2)
+
+
+def tls13_handshake() -> None:
+    tls13_handshake_server()
     client("sh", "-c", f"echo | openssl s_client -connect {SERVER_IP}:8443 -tls1_3 -servername server.vigil.test")
 
 
@@ -111,6 +117,15 @@ def port_scan() -> None:
     client("-sT", "-Pn", "-p", "21-25,80,443,8080", FIREWALL_IP, image=NMAP)
 
 
+def detections() -> None:
+    """Traffic for the Zeek rules: twelve NXDOMAIN answers in a row, then TLS to an unexpected name."""
+    tls13_handshake_server()
+    names = " ".join(f"host{i}.nxtest.vigil.test" for i in range(1, 13))
+    docker("exec", OBSERVER, "sh", "-c",
+           f"for n in {names}; do dig +tries=1 +time=1 @{DNS_IP} $n A > /dev/null; done; "
+           f"echo | openssl s_client -connect {SERVER_IP}:8443 -tls1_3 -servername {UNEXPECTED_SNI} > /dev/null 2>&1; true")
+
+
 # name -> (namespace container, capture filter, traffic)
 SCENARIOS = {
     "tcp-handshake": (SERVER, "tcp port 9000", tcp_handshake),
@@ -119,20 +134,23 @@ SCENARIOS = {
     "tls13-handshake": (SERVER, "tcp port 8443", tls13_handshake),
     "ssh-failures": ("vigil-soc-lab-web01-1", f"tcp port 22 and host {CLIENT_IP}", ssh_failures),
     "port-scan": ("vigil-soc-lab-firewall-1", f"host {CLIENT_IP}", port_scan),
+    "detections": (OBSERVER, "udp port 53 or tcp port 8443", detections),
 }
+TEACHING = list(SCENARIOS)[:6]
 
 
 def main(names: list[str]) -> int:
     unknown = [n for n in names if n not in SCENARIOS]
     if unknown:
         raise SystemExit(f"unknown scenario: {', '.join(unknown)}")
-    check_targets([SERVER_IP, DNS_IP, CLIENT_IP, WEB01_IP, FIREWALL_IP])
+    check_targets([SERVER_IP, DNS_IP, CLIENT_IP, OBSERVER_IP, WEB01_IP, FIREWALL_IP])
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         corefile = Path(tmp) / "Corefile"
         corefile.write_text(COREFILE, encoding="utf-8")
         (Path(tmp) / "db.vigil.test").write_text(ZONE, encoding="utf-8")
-        docker("rm", "-f", SERVER, DNS, check=False)
+        docker("rm", "-f", SERVER, DNS, OBSERVER, check=False)
+        docker("run", "-d", "--name", OBSERVER, "--network", NETWORK, "--ip", OBSERVER_IP, NETSHOOT, "sleep", "infinity")
         docker("run", "-d", "--name", SERVER, "--network", NETWORK, "--ip", SERVER_IP, "--cap-add", "NET_ADMIN",
                NETSHOOT, "sleep", "infinity")
         docker("run", "-d", "--name", DNS, "--network", NETWORK, "--ip", DNS_IP, "-v", f"{tmp}:/etc/coredns:ro",
@@ -143,7 +161,7 @@ def main(names: list[str]) -> int:
                 pcap = capture(name, namespace, bpf, traffic)
                 print(f"{name}: {pcap.relative_to(ROOT)} {pcap.stat().st_size if pcap.exists() else 0} bytes")
         finally:
-            docker("rm", "-f", SERVER, DNS, check=False)
+            docker("rm", "-f", SERVER, DNS, OBSERVER, check=False)
     return 0
 
 
