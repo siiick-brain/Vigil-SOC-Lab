@@ -81,7 +81,11 @@ def test_recorded_run_shows_handshake_ping_split_routes_and_rotation() -> None:
     assert "mtu 1420" in run and "== rotated" in run
     # wg prints "private key: (hidden)"; any other value would be a leak.
     assert all(l.strip() == "private key: (hidden)" for l in run.splitlines() if "private key" in l.lower())
-    # Every key-shaped string must sit on a public key or peer line.
-    for line in run.splitlines():
-        if KEY.search(line):
-            assert line.strip().startswith(("public key:", "peer:")), line
+    # No full-length key at all: public keys are shortened so secret scanners stay quiet.
+    assert not KEY.search(run)
+    assert re.search(r"public key: [A-Za-z0-9+/]{8}\.\.\.", run)
+
+
+def test_shorten_keys_keeps_a_prefix_only() -> None:
+    key = "ABCDEFGH" + "A" * 34 + "E="  # synthetic, key-shaped
+    assert tunnel.shorten_keys(f"peer: {key}") == "peer: ABCDEFGH..."

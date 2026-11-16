@@ -7,6 +7,7 @@ Run from the repository root with the lab up:
 Keys are generated inside throwaway containers, passed to wg by file and never printed.
 The output (public keys, handshake, ping, routes, MTU) goes to artifacts/network/wireguard-run.txt.
 """
+import re
 import subprocess
 import sys
 import time
@@ -32,6 +33,14 @@ def sh(container: str, command: str) -> str:
     if result.returncode != 0:
         raise RuntimeError(f"{container}: {command.split()[0]} failed: {result.stderr.strip()}")
     return result.stdout.strip()
+
+
+KEY = re.compile(r"(?<![A-Za-z0-9+/])([A-Za-z0-9+/]{8})[A-Za-z0-9+/]{34}[AEIMQUYcgkosw480]=")
+
+
+def shorten_keys(text: str) -> str:
+    """Keep the first 8 characters of each key: enough to see a key changed, nothing a scanner flags."""
+    return KEY.sub(r"\1...", text)
 
 
 def new_key(container: str) -> str:
@@ -79,7 +88,7 @@ def main() -> int:
     finally:
         subprocess.run(["docker", "rm", "-f", GATEWAY, ANALYST], capture_output=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(log) + "\n", encoding="utf-8")
+    OUT.write_text(shorten_keys("\n".join(log)) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")
     return 0
 

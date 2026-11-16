@@ -14,7 +14,7 @@ and passed to `wg` by file. `wg show` prints them as `private key: (hidden)`.
 
 ## Recorded run
 
-The artifact starts with its UTC timestamp (`== recorded 2026-11-15T22:50:07+00:00`).
+The artifact starts with its UTC timestamp (`== recorded 2026-11-16T04:37:15+00:00`).
 
 | Check | Result in `artifacts/network/wireguard-run.txt` |
 |---|---|
