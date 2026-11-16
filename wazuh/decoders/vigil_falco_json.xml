@@ -1,0 +1,8 @@
+<!-- Falco alerts written with json_output=true: one object per line starting with hostname and output.
+     A child of Wazuh's built-in json decoder, like the Zeek decoder. -->
+<decoder name="vigil-falco">
+  <parent>json</parent>
+  <use_own_name>true</use_own_name>
+  <prematch type="pcre2">^\{"hostname":"[^"]*","output":"</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

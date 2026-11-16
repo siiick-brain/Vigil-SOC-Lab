@@ -151,6 +151,21 @@ def configure_manager_config(config_path: Path, firewall_ip: str = "172.30.0.30"
     return True
 
 
+FALCO_MARKER = "<!-- vigil-falco -->"
+FALCO_EVENTS = "/var/ossec/logs/falco/events.json"
+
+
+def configure_falco_input(config_path: Path) -> bool:
+    """Read forwarded Falco alerts (JSON lines). Returns True when the config changed."""
+    content = config_path.read_text(encoding="utf-8")
+    if FALCO_MARKER in content:
+        return False
+    block = (f"{FALCO_MARKER}\n<ossec_config>\n  <localfile>\n    <log_format>json</log_format>\n"
+             f"    <location>{FALCO_EVENTS}</location>\n  </localfile>\n</ossec_config>\n")
+    config_path.write_text(f"{content.rstrip()}\n\n{block}", encoding="utf-8")
+    return True
+
+
 def configure_api_timeout(api_config: Path, seconds: int = 30) -> bool:
     """Set intervals.request_timeout in the manager API config. Returns True when the file changed.
 
@@ -307,6 +322,7 @@ def main() -> None:
         return
 
     changed = configure_manager_config(arguments.config, arguments.firewall_ip)
+    changed = configure_falco_input(arguments.config) or changed
     status = "added" if changed else "already present"
     print(f"Manager ingestion configuration {status}.")
 

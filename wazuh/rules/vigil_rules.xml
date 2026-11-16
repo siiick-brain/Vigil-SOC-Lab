@@ -166,4 +166,31 @@
       <id>T1573.002</id>
     </mitre>
   </rule>
+  <rule id="100117" level="7">
+    <decoded_as>vigil-falco</decoded_as>
+    <field name="rule">^Vigil shell spawned in a container$</field>
+    <description>Falco: a shell started inside a container.</description>
+    <group>falco,container,execution</group>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+  <rule id="100118" level="9">
+    <decoded_as>vigil-falco</decoded_as>
+    <field name="rule">^Vigil write below etc$</field>
+    <description>Falco: a file below /etc was opened for writing.</description>
+    <group>falco,filesystem,persistence</group>
+    <mitre>
+      <id>T1543</id>
+    </mitre>
+  </rule>
+  <rule id="100119" level="10">
+    <decoded_as>vigil-falco</decoded_as>
+    <field name="rule">^Vigil read of etc shadow$</field>
+    <description>Falco: /etc/shadow was opened for reading.</description>
+    <group>falco,credential_access</group>
+    <mitre>
+      <id>T1003.008</id>
+    </mitre>
+  </rule>
 </group>

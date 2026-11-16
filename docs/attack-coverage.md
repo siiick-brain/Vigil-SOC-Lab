@@ -29,6 +29,9 @@ Per-window alert counts read from the indexer are in
 | T1568.002 | `100114` | Zeek DNS log (JSON), one NXDOMAIN answer | `zeek_nxdomain_burst` (benign case) | Pass | Logtest only: Zeek logs are replayed, not shipped live |
 | T1568.002 | `100115` | Zeek DNS log, 10 NXDOMAIN answers to one client in 60 seconds | `zeek_nxdomain_burst` | Pass | Logtest only, on records from `network-lab/pcaps/detections.pcap` |
 | T1573.002 | `100116` | Zeek SSL log, TLS server name outside the lab allowlist | `zeek_unexpected_tls_server_name` | Pass | Logtest only, on records from `network-lab/pcaps/detections.pcap` |
+| T1059.004 | `100117` | Falco alert (JSON) forwarded from the Docker host | `falco_shell_in_container` | Pass | Yes, `artifacts/falco/web01-events.json` (7 alerts indexed, most of them healthcheck noise) |
+| T1543 | `100118` | Falco alert (JSON) forwarded from the Docker host | `falco_write_below_etc` | Pass | Yes, `artifacts/falco/web01-events.json` |
+| T1003.008 | `100119` | Falco alert (JSON) forwarded from the Docker host | `falco_read_etc_shadow` | Pass | Yes, `artifacts/falco/web01-events.json` |
 
 Known limits: rule `100107` sees only `truncate` run directly through sudo with an absolute
 `/var/log` path; a truncate inside `sudo /bin/bash -c` or with a relative path is not

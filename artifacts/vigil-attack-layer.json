@@ -39,6 +39,22 @@
       "metadata": [
         {
           "name": "Wazuh rule IDs",
+          "value": "100119"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Falco: /etc/shadow was opened for reading."
+        }
+      ],
+      "score": 10,
+      "techniqueID": "T1003.008"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
           "value": "100109,100110"
         },
         {
@@ -64,6 +80,22 @@
       ],
       "score": 9,
       "techniqueID": "T1053.003"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100117"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Falco: a shell started inside a container."
+        }
+      ],
+      "score": 7,
+      "techniqueID": "T1059.004"
     },
     {
       "comment": "Coverage is lab scope only.",
@@ -176,6 +208,22 @@
       ],
       "score": 9,
       "techniqueID": "T1136.001"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
+          "value": "100118"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Falco: a file below /etc was opened for writing."
+        }
+      ],
+      "score": 9,
+      "techniqueID": "T1543"
     },
     {
       "comment": "Coverage is lab scope only.",

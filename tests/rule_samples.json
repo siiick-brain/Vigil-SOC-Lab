@@ -425,5 +425,72 @@
       "expected_mitre_ids": [],
       "note": "Synthetic: the recorded TLS record with server_name removed (a client that sends no SNI)."
     }
+  },
+  {
+    "name": "falco_shell_in_container",
+    "source": "Positive: recorded web01 event from artifacts/falco/web01-events.json (trigger 2026-11-16T06:11:41+00:00). Benign: the same event with the rule name changed to one that is not a lab rule (synthetic).",
+    "positive": {
+      "events": [
+        "{\"hostname\":\"fa86a2c49c61\",\"output\":\"2026-11-16T06:11:43.411834530+0000: Warning Shell spawned in a container (user=root container=1afc12b04bdc cmdline=sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>\",\"output_fields\":{\"container.id\":\"1afc12b04bdc\",\"container.image.repository\":null,\"container.image.tag\":null,\"container.name\":null,\"evt.time.iso8601\":1794809503411834530,\"k8s.ns.name\":null,\"k8s.pod.name\":null,\"proc.cmdline\":\"sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test\",\"user.name\":\"root\"},\"priority\":\"Warning\",\"rule\":\"Vigil shell spawned in a container\",\"source\":\"syscall\",\"tags\":[\"T1059.004\",\"container\",\"shell\"],\"time\":\"2026-11-16T06:11:43.411834530Z\"}"
+      ],
+      "expected_rule_id": "100117",
+      "expected_level": 7,
+      "expected_mitre_ids": [
+        "T1059.004"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"hostname\":\"fa86a2c49c61\",\"output\":\"2026-11-16T06:11:43.411834530+0000: Warning Shell spawned in a container (user=root container=1afc12b04bdc cmdline=sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>\",\"output_fields\":{\"container.id\":\"1afc12b04bdc\",\"container.image.repository\":null,\"container.image.tag\":null,\"container.name\":null,\"evt.time.iso8601\":1794809503411834530,\"k8s.ns.name\":null,\"k8s.pod.name\":null,\"proc.cmdline\":\"sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test\",\"user.name\":\"root\"},\"priority\":\"Notice\",\"rule\":\"Some other Falco rule\",\"source\":\"syscall\",\"tags\":[],\"time\":\"2026-11-16T06:11:43.411834530Z\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "falco_write_below_etc",
+    "source": "Positive: recorded web01 event from artifacts/falco/web01-events.json (trigger 2026-11-16T06:11:41+00:00). Benign: the same event with the rule name changed to one that is not a lab rule (synthetic).",
+    "positive": {
+      "events": [
+        "{\"hostname\":\"fa86a2c49c61\",\"output\":\"2026-11-16T06:11:43.417848966+0000: Error File below /etc opened for writing (user=root file=/etc/vigil-falco-test command=sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test container=1afc12b04bdc) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>\",\"output_fields\":{\"container.id\":\"1afc12b04bdc\",\"container.image.repository\":null,\"container.image.tag\":null,\"container.name\":null,\"evt.time.iso8601\":1794809503417848966,\"fd.name\":\"/etc/vigil-falco-test\",\"k8s.ns.name\":null,\"k8s.pod.name\":null,\"proc.cmdline\":\"sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test\",\"user.name\":\"root\"},\"priority\":\"Error\",\"rule\":\"Vigil write below etc\",\"source\":\"syscall\",\"tags\":[\"T1543\",\"filesystem\",\"persistence\"],\"time\":\"2026-11-16T06:11:43.417848966Z\"}"
+      ],
+      "expected_rule_id": "100118",
+      "expected_level": 9,
+      "expected_mitre_ids": [
+        "T1543"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"hostname\":\"fa86a2c49c61\",\"output\":\"2026-11-16T06:11:43.417848966+0000: Error File below /etc opened for writing (user=root file=/etc/vigil-falco-test command=sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test container=1afc12b04bdc) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>\",\"output_fields\":{\"container.id\":\"1afc12b04bdc\",\"container.image.repository\":null,\"container.image.tag\":null,\"container.name\":null,\"evt.time.iso8601\":1794809503417848966,\"fd.name\":\"/etc/vigil-falco-test\",\"k8s.ns.name\":null,\"k8s.pod.name\":null,\"proc.cmdline\":\"sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test\",\"user.name\":\"root\"},\"priority\":\"Notice\",\"rule\":\"Some other Falco rule\",\"source\":\"syscall\",\"tags\":[],\"time\":\"2026-11-16T06:11:43.417848966Z\"}"
+      ],
+      "expected_rule_id": "1002",
+      "expected_level": 2,
+      "expected_mitre_ids": []
+    },
+    "benign_note": "The output text keeps the word Error from the original alert, so Wazuh's built-in rule 1002 (level 2) matches; no lab rule does."
+  },
+  {
+    "name": "falco_read_etc_shadow",
+    "source": "Positive: recorded web01 event from artifacts/falco/web01-events.json (trigger 2026-11-16T06:11:41+00:00). Benign: the same event with the rule name changed to one that is not a lab rule (synthetic).",
+    "positive": {
+      "events": [
+        "{\"hostname\":\"fa86a2c49c61\",\"output\":\"2026-11-16T06:11:42.582949685+0000: Warning Read of /etc/shadow (user=root command=head -c 1 /etc/shadow container=1afc12b04bdc) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>\",\"output_fields\":{\"container.id\":\"1afc12b04bdc\",\"container.image.repository\":null,\"container.image.tag\":null,\"container.name\":null,\"evt.time.iso8601\":1794809502582949685,\"k8s.ns.name\":null,\"k8s.pod.name\":null,\"proc.cmdline\":\"head -c 1 /etc/shadow\",\"user.name\":\"root\"},\"priority\":\"Warning\",\"rule\":\"Vigil read of etc shadow\",\"source\":\"syscall\",\"tags\":[\"T1003.008\",\"credential_access\",\"filesystem\"],\"time\":\"2026-11-16T06:11:42.582949685Z\"}"
+      ],
+      "expected_rule_id": "100119",
+      "expected_level": 10,
+      "expected_mitre_ids": [
+        "T1003.008"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"hostname\":\"fa86a2c49c61\",\"output\":\"2026-11-16T06:11:42.582949685+0000: Warning Read of /etc/shadow (user=root command=head -c 1 /etc/shadow container=1afc12b04bdc) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>\",\"output_fields\":{\"container.id\":\"1afc12b04bdc\",\"container.image.repository\":null,\"container.image.tag\":null,\"container.name\":null,\"evt.time.iso8601\":1794809502582949685,\"k8s.ns.name\":null,\"k8s.pod.name\":null,\"proc.cmdline\":\"head -c 1 /etc/shadow\",\"user.name\":\"root\"},\"priority\":\"Notice\",\"rule\":\"Some other Falco rule\",\"source\":\"syscall\",\"tags\":[],\"time\":\"2026-11-16T06:11:42.582949685Z\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
   }
 ]

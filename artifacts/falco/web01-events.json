@@ -1,0 +1,224 @@
+{
+ "trigger_utc": "2026-11-16T06:11:41+00:00",
+ "container_id": "1afc12b04bdc",
+ "raw_event_count": 11,
+ "events": [
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:31.903627171+0000: Warning Shell spawned in a container (user=root container=098cdd098137 cmdline=sh -c pgrep -x rsyslogd >/dev/null && pgrep -x ulogd >/dev/null && iptables -S INPUT >/dev/null) container_id=098cdd098137 container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "098cdd098137",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809491903627171,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c pgrep -x rsyslogd >/dev/null && pgrep -x ulogd >/dev/null && iptables -S INPUT >/dev/null",
+    "user.name": "root"
+   },
+   "priority": "Warning",
+   "rule": "Vigil shell spawned in a container",
+   "source": "syscall",
+   "tags": [
+    "T1059.004",
+    "container",
+    "shell"
+   ],
+   "time": "2026-11-16T06:11:31.903627171Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:34.445995933+0000: Warning Shell spawned in a container (user=root container=29872514d35a cmdline=sh -c pgrep sshd >/dev/null && /var/ossec/bin/wazuh-control status | grep -q 'is running') container_id=29872514d35a container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "29872514d35a",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809494445995933,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c pgrep sshd >/dev/null && /var/ossec/bin/wazuh-control status | grep -q 'is running'",
+    "user.name": "root"
+   },
+   "priority": "Warning",
+   "rule": "Vigil shell spawned in a container",
+   "source": "syscall",
+   "tags": [
+    "T1059.004",
+    "container",
+    "shell"
+   ],
+   "time": "2026-11-16T06:11:34.445995933Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:37.751535864+0000: Warning Shell spawned in a container (user=root container=1afc12b04bdc cmdline=sh -c pgrep sshd >/dev/null && /var/ossec/bin/wazuh-control status | grep -q 'is running') container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "1afc12b04bdc",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809497751535864,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c pgrep sshd >/dev/null && /var/ossec/bin/wazuh-control status | grep -q 'is running'",
+    "user.name": "root"
+   },
+   "priority": "Warning",
+   "rule": "Vigil shell spawned in a container",
+   "source": "syscall",
+   "tags": [
+    "T1059.004",
+    "container",
+    "shell"
+   ],
+   "time": "2026-11-16T06:11:37.751535864Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:42.582949685+0000: Warning Read of /etc/shadow (user=root command=head -c 1 /etc/shadow container=1afc12b04bdc) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "1afc12b04bdc",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809502582949685,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "head -c 1 /etc/shadow",
+    "user.name": "root"
+   },
+   "priority": "Warning",
+   "rule": "Vigil read of etc shadow",
+   "source": "syscall",
+   "tags": [
+    "T1003.008",
+    "credential_access",
+    "filesystem"
+   ],
+   "time": "2026-11-16T06:11:42.582949685Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:43.411834530+0000: Warning Shell spawned in a container (user=root container=1afc12b04bdc cmdline=sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "1afc12b04bdc",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809503411834530,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test",
+    "user.name": "root"
+   },
+   "priority": "Warning",
+   "rule": "Vigil shell spawned in a container",
+   "source": "syscall",
+   "tags": [
+    "T1059.004",
+    "container",
+    "shell"
+   ],
+   "time": "2026-11-16T06:11:43.411834530Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:43.417848966+0000: Error File below /etc opened for writing (user=root file=/etc/vigil-falco-test command=sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test container=1afc12b04bdc) container_id=1afc12b04bdc container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "1afc12b04bdc",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809503417848966,
+    "fd.name": "/etc/vigil-falco-test",
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test",
+    "user.name": "root"
+   },
+   "priority": "Error",
+   "rule": "Vigil write below etc",
+   "source": "syscall",
+   "tags": [
+    "T1543",
+    "filesystem",
+    "persistence"
+   ],
+   "time": "2026-11-16T06:11:43.417848966Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:46.677698812+0000: Warning Shell spawned in a container (user=root container=194b8d8db3cd cmdline=sh -c test -s /var/log/vigil/app.json) container_id=194b8d8db3cd container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "194b8d8db3cd",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809506677698812,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c test -s /var/log/vigil/app.json",
+    "user.name": "root"
+   },
+   "priority": "Warning",
+   "rule": "Vigil shell spawned in a container",
+   "source": "syscall",
+   "tags": [
+    "T1059.004",
+    "container",
+    "shell"
+   ],
+   "time": "2026-11-16T06:11:46.677698812Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:51.371421154+0000: Warning Shell spawned in a container (user=<NA> container=62dd47a68826 cmdline=sh -c status=$(curl --silent --insecure --output /dev/null --write-out '%{http_code}' https://localhost:9200); test \"$status\" = 200 -o \"$status\" = 401) container_id=62dd47a68826 container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "62dd47a68826",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809511371421154,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c status=$(curl --silent --insecure --output /dev/null --write-out '%{http_code}' https://localhost:9200); test \"$status\" = 200 -o \"$status\" = 401",
+    "user.name": "<NA>"
+   },
+   "priority": "Warning",
+   "rule": "Vigil shell spawned in a container",
+   "source": "syscall",
+   "tags": [
+    "T1059.004",
+    "container",
+    "shell"
+   ],
+   "time": "2026-11-16T06:11:51.371421154Z"
+  },
+  {
+   "hostname": "fa86a2c49c61",
+   "output": "2026-11-16T06:11:52.509278909+0000: Warning Shell spawned in a container (user=root container=70a54e810f3e cmdline=sh -c wget -q -O /dev/null http://localhost:8025/livez) container_id=70a54e810f3e container_name=<NA> container_image_repository=<NA> container_image_tag=<NA> k8s_pod_name=<NA> k8s_ns_name=<NA>",
+   "output_fields": {
+    "container.id": "70a54e810f3e",
+    "container.image.repository": null,
+    "container.image.tag": null,
+    "container.name": null,
+    "evt.time.iso8601": 1794809512509278909,
+    "k8s.ns.name": null,
+    "k8s.pod.name": null,
+    "proc.cmdline": "sh -c wget -q -O /dev/null http://localhost:8025/livez",
+    "user.name": "root"
+   },
+   "priority": "Warning",
+   "rule": "Vigil shell spawned in a container",
+   "source": "syscall",
+   "tags": [
+    "T1059.004",
+    "container",
+    "shell"
+   ],
+   "time": "2026-11-16T06:11:52.509278909Z"
+  }
+ ]
+}

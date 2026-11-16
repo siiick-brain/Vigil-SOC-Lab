@@ -1,0 +1,25 @@
+# Lab rules for VIGIL SOC LAB. Load this file on its own (-r falco/vigil_falco_rules.yaml).
+# Falco raises only the first rule that matches an event, so loading the default rules first would let
+# them take these events. The conditions are written out instead of using the default macros.
+
+- rule: Vigil shell spawned in a container
+  desc: A shell process starts inside a container.
+  condition: evt.type in (execve, execveat) and container.id != host and proc.name in (ash, bash, csh, dash, ksh, sh, tcsh, zsh)
+  output: "Shell spawned in a container (user=%user.name container=%container.id cmdline=%proc.cmdline)"
+  priority: WARNING
+  tags: [container, shell, T1059.004]
+
+- rule: Vigil write below etc
+  desc: A process opens a file below /etc for writing (services, cron and startup files live there).
+  condition: evt.type in (open, openat, openat2) and evt.is_open_write = true and fd.typechar = f and fd.num >= 0 and fd.name startswith /etc/
+  output: "File below /etc opened for writing (user=%user.name file=%fd.name command=%proc.cmdline container=%container.id)"
+  priority: ERROR
+  tags: [filesystem, persistence, T1543]
+
+- rule: Vigil read of etc shadow
+  desc: A process opens /etc/shadow for reading.
+  # Programs that read /etc/shadow as part of normal logins are excluded; anything else is suspicious.
+  condition: evt.type in (open, openat, openat2) and evt.is_open_read = true and fd.typechar = f and fd.num >= 0 and fd.name = /etc/shadow and not proc.name in (unix_chkpwd, sshd, cron, sudo, su, login, passwd, chage, chpasswd, useradd, usermod, userdel)
+  output: "Read of /etc/shadow (user=%user.name command=%proc.cmdline container=%container.id)"
+  priority: WARNING
+  tags: [filesystem, credential_access, T1003.008]

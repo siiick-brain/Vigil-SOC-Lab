@@ -533,3 +533,13 @@ def test_zeek_samples_match_expected_rule(wazuh_logtest: WazuhLogtestClient, nam
 def test_tls_record_without_server_name_does_not_alert(wazuh_logtest: WazuhLogtestClient) -> None:
     sample = ZEEK_SAMPLES["zeek_unexpected_tls_server_name"]["benign_no_sni"]
     _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+FALCO_SAMPLES = ["falco_shell_in_container", "falco_write_below_etc", "falco_read_etc_shadow"]
+
+
+@pytest.mark.parametrize("case", ["positive", "benign"])
+@pytest.mark.parametrize("name", FALCO_SAMPLES)
+def test_falco_samples_match_expected_rule(wazuh_logtest: WazuhLogtestClient, name: str, case: str) -> None:
+    sample = next(s for s in SAMPLES if s["name"] == name)[case]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)

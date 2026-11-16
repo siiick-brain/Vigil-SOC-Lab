@@ -280,3 +280,16 @@ def test_api_timeout_handles_comments_and_existing_indent(tmp_path: Path) -> Non
     api.write_text("intervals:\n    other_key: 5\n", encoding="utf-8")
     configure_api_timeout(api, 30)
     assert api.read_text(encoding="utf-8") == "intervals:\n    request_timeout: 30\n    other_key: 5\n"
+
+
+def test_falco_input_is_added_once_as_json(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_falco_input
+
+    conf = tmp_path / "ossec.conf"
+    conf.write_text("<ossec_config>\n</ossec_config>\n", encoding="utf-8")
+    assert configure_falco_input(conf) is True
+    text = conf.read_text(encoding="utf-8")
+    assert "<log_format>json</log_format>" in text
+    assert "<location>/var/ossec/logs/falco/events.json</location>" in text
+    assert configure_falco_input(conf) is False
+    assert conf.read_text(encoding="utf-8") == text
