@@ -1,0 +1,12 @@
+window_start 2026-11-15T00:11:57Z
+START ssh_brute_force
+END ssh_brute_force PASS
+exit 0 simulate.ssh_brute_force --attempts 8
+START ssh_success_after_failures
+END ssh_success_after_failures PASS
+exit 0 simulate.ssh_success_after_failure
+window_end 2026-11-15T00:12:44Z
+START port_scan
+END port_scan PASS
+exit 0 simulate.port_scan --fallback-only
+window_end 2026-11-15T00:13:45Z

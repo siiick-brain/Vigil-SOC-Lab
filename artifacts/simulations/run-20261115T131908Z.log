@@ -1,0 +1,17 @@
+window_start 2026-11-15T13:19:08Z
+START sudo_shell
+END sudo_shell PASS
+exit 0 simulate.sudo_shell
+START new_user
+END new_user PASS
+exit 0 simulate.user_creation
+START cron_modification
+END cron_modification PASS
+exit 0 simulate.cron_modification
+START log_truncation
+END log_truncation PASS
+exit 0 simulate.log_truncation
+START authorized_keys_change
+END authorized_keys_change PASS
+exit 0 simulate.authorized_keys_change
+window_end 2026-11-15T13:20:11Z

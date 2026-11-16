@@ -27,6 +27,8 @@ htmlcov/
 venv/
 *.py[cod]
 *.log
+# Recorded evidence is committed; tests and docs read these files.
+!artifacts/**/*.log
 simulate/.cache/
 
 .orchestrator/
