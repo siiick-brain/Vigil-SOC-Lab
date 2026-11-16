@@ -293,3 +293,16 @@ def test_falco_input_is_added_once_as_json(tmp_path: Path) -> None:
     assert "<location>/var/ossec/logs/falco/events.json</location>" in text
     assert configure_falco_input(conf) is False
     assert conf.read_text(encoding="utf-8") == text
+
+
+def test_nginx_access_log_input_is_added_once(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_falco_input, configure_nginx_input
+
+    conf = tmp_path / "ossec.conf"
+    conf.write_text("<ossec_config>\n</ossec_config>\n", encoding="utf-8")
+    assert configure_nginx_input(conf) is True
+    assert configure_falco_input(conf) is True  # both inputs coexist
+    text = conf.read_text(encoding="utf-8")
+    assert "<location>/var/log/nginx-lab/lab-access.log</location>" in text
+    assert text.count("<!-- vigil-nginx -->") == 1
+    assert configure_nginx_input(conf) is False

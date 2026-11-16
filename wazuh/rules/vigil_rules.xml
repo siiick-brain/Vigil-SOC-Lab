@@ -193,4 +193,36 @@
       <id>T1003.008</id>
     </mitre>
   </rule>
+  <!-- Web rules for the lab nginx access log. They chain from every built-in access log rule
+       that can end up as the match (31100 and its attack and status children), so a built-in
+       match cannot hide them. All three map to T1190 Exploit Public-Facing Application. -->
+  <rule id="100120" level="10">
+    <if_sid>31100, 31101, 31103, 31104, 31105, 31106, 31120, 31122</if_sid>
+    <!-- nginx logs a quote raw or as %27; separators may be spaces, +, %20, %0a, %09 or inline comments. -->
+    <url type="pcre2">(?i)union(%20|%0a|%09|\+|\s|/\*[^*]*\*/|%2f%2a[^%]*%2a%2f)+(all(%20|%0a|\+|\s|/\*[^*]*\*/)+)?select|('|%27)(%20|%0a|\+|\s)*(or|and)(%20|%0a|\+|\s)+('|%27)?\w+('|%27)?(%20|\+|\s)*(=|%3d|like)|\b\d+(%20|%0a|\+|\s)+or(%20|%0a|\+|\s)+\d+(%20|\+|\s)*(=|%3d)|[^a-z](sleep|benchmark|pg_sleep)(%20|\s)*(\(|%28)</url>
+    <description>SQL injection pattern in a request to the lab web app.</description>
+    <group>web,attack,sql_injection</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+  <rule id="100121" level="8">
+    <if_sid>31100, 31101, 31103, 31104, 31105, 31106, 31120, 31122</if_sid>
+    <url type="pcre2">(?i)(%3C|\x3c)(%20|\s)*(script|img|svg|iframe)|javascript(:|%3A)|[^a-z]on(error|load|mouseover|focus|click|toggle)(%20|\s)*(=|%3D)</url>
+    <description>Cross-site scripting pattern in a request to the lab web app.</description>
+    <group>web,attack,xss</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+  <rule id="100122" level="9">
+    <if_sid>31100, 31101, 31103, 31104, 31105, 31106, 31120, 31122</if_sid>
+    <!-- Each dot may be plain, encoded or double encoded. -->
+    <url type="pcre2">(?i)(\.|%2e|%252e)(\.|%2e|%252e)(/|\\|%2f|%5c|%252f|%255c)</url>
+    <description>Path traversal pattern in a request to the lab web app.</description>
+    <group>web,attack,path_traversal</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
 </group>

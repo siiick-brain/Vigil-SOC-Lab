@@ -32,6 +32,9 @@ Per-window alert counts read from the indexer are in
 | T1059.004 | `100117` | Falco alert (JSON) forwarded from the Docker host | `falco_shell_in_container` | Pass | Yes, `artifacts/falco/web01-events.json` (7 alerts indexed, most of them healthcheck noise) |
 | T1543 | `100118` | Falco alert (JSON) forwarded from the Docker host | `falco_write_below_etc` | Pass | Yes, `artifacts/falco/web01-events.json` |
 | T1003.008 | `100119` | Falco alert (JSON) forwarded from the Docker host | `falco_read_etc_shadow` | Pass | Yes, `artifacts/falco/web01-events.json` |
+| T1190 | `100120` | nginx access log (Wazuh web-accesslog decoder) | `web_sql_injection` | Pass | Yes, `artifacts/web/attack-requests-indexer-counts.json` |
+| T1190 | `100121` | nginx access log (Wazuh web-accesslog decoder) | `web_xss` | Pass | Yes, `artifacts/web/attack-requests-indexer-counts.json` |
+| T1190 | `100122` | nginx access log (Wazuh web-accesslog decoder) | `web_path_traversal` | Pass | Yes, `artifacts/web/attack-requests-indexer-counts.json` |
 
 Known limits: rule `100107` sees only `truncate` run directly through sudo with an absolute
 `/var/log` path; a truncate inside `sudo /bin/bash -c` or with a relative path is not

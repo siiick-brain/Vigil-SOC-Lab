@@ -543,3 +543,26 @@ FALCO_SAMPLES = ["falco_shell_in_container", "falco_write_below_etc", "falco_rea
 def test_falco_samples_match_expected_rule(wazuh_logtest: WazuhLogtestClient, name: str, case: str) -> None:
     sample = next(s for s in SAMPLES if s["name"] == name)[case]
     _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+WEB_SAMPLES = ["web_sql_injection", "web_xss", "web_path_traversal"]
+
+
+@pytest.mark.parametrize("case", ["positive", "benign"])
+@pytest.mark.parametrize("name", WEB_SAMPLES)
+def test_web_samples_match_expected_rule(wazuh_logtest: WazuhLogtestClient, name: str, case: str) -> None:
+    sample = next(s for s in SAMPLES if s["name"] == name)[case]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+WEB_REPLAY = json.loads((ROOT / "artifacts" / "web" / "attack-requests-indexer-counts.json").read_text(encoding="utf-8"))
+WEB_REPLAY_LINES = (ROOT / "artifacts" / "web" / "attack-requests.log").read_text(encoding="utf-8").splitlines()
+
+
+@pytest.mark.parametrize("line", WEB_REPLAY_LINES, ids=lambda line: line.split('"')[1][:60])
+def test_every_replayed_web_request_matches_the_live_alert(wazuh_logtest: WazuhLogtestClient, line: str) -> None:
+    # The rule logtest picks must be the rule the live manager raised (or no alert at all).
+    url = line.split('"')[1].split(" ")[1]
+    live = {a["rule"] for a in WEB_REPLAY["alerts"] if a["url"] == url}
+    rule = _evaluate_events(wazuh_logtest, [line])["rule"]
+    assert (rule["id"] in live) if live else int(rule["level"]) < 3, (url, rule["id"], live)

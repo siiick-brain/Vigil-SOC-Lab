@@ -1,0 +1,39 @@
+{
+ "window_start": "2026-11-16T10:39:41Z",
+ "query": {
+  "size": 0,
+  "query": {
+   "bool": {
+    "filter": [
+     {
+      "range": {
+       "timestamp": {
+        "gte": "2026-11-16T10:39:41Z"
+       }
+      }
+     },
+     {
+      "term": {
+       "location": "/var/log/nginx-lab/lab-access.log"
+      }
+     }
+    ]
+   }
+  },
+  "aggs": {
+   "r": {
+    "terms": {
+     "field": "rule.id",
+     "size": 30
+    }
+   }
+  }
+ },
+ "counts": {
+  "31110": 242,
+  "31120": 147,
+  "31101": 31,
+  "31516": 9,
+  "31151": 1
+ }
+}

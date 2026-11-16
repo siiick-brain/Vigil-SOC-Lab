@@ -1,0 +1,88 @@
+{
+ "window_start": "2026-11-16T11:14:00Z",
+ "query": {
+  "size": 0,
+  "query": {
+   "bool": {
+    "filter": [
+     {
+      "range": {
+       "timestamp": {
+        "gte": "2026-11-16T11:14:00Z"
+       }
+      }
+     },
+     {
+      "term": {
+       "data.srcip": "172.30.0.57"
+      }
+     }
+    ]
+   }
+  },
+  "aggs": {
+   "r": {
+    "terms": {
+     "field": "rule.id",
+     "size": 30
+    }
+   }
+  }
+ },
+ "counts": {
+  "100120": 5,
+  "100121": 3,
+  "100122": 3,
+  "31106": 1
+ },
+ "alerts": [
+  {
+   "url": "/ftp/%252e%252e%252fetc%252fpasswd",
+   "rule": "100122"
+  },
+  {
+   "url": "/ftp/.%2E/.%2E/etc/passwd",
+   "rule": "100122"
+  },
+  {
+   "url": "/ftp/..%2F..%2F..%2Fetc%2Fpasswd",
+   "rule": "100122"
+  },
+  {
+   "url": "/rest/products/search?q=%22%20onmouseover=%22alert(1)",
+   "rule": "100121"
+  },
+  {
+   "url": "/rest/products/search?q=%3Cimg%20src=x%20onerror=alert(1)%3E",
+   "rule": "100121"
+  },
+  {
+   "url": "/rest/products/search?q=%3Cscript%3Ealert(1)%3C/script%3E",
+   "rule": "100121"
+  },
+  {
+   "url": "/rest/products/search?q=1%20OR%201=1",
+   "rule": "100120"
+  },
+  {
+   "url": "/rest/products/search?q=apple'%20AND%20sleep(5)--",
+   "rule": "100120"
+  },
+  {
+   "url": "/rest/products/search?q=apple'%20OR%20'a'='a",
+   "rule": "100120"
+  },
+  {
+   "url": "/rest/products/search?q=apple'))%20UNION/**/SELECT%201--",
+   "rule": "100120"
+  },
+  {
+   "url": "/rest/products/search?q=qwert%27))%20UNION%20SELECT%20id,email,password,4,5,6,7,8,9%20FROM%20Users--",
+   "rule": "100120"
+  },
+  {
+   "url": "/rest/products/search?q=select%20apples%20from%20the%20orchard",
+   "rule": "31106"
+  }
+ ]
+}

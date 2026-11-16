@@ -1,0 +1,6 @@
+Isolation check 2026-11-16T11:13:08Z (nc -z, 3 s timeout, pinned netshoot)
+manager 172.30.0.3:55000  from vigil-soc-lab: exit 0  from vigil-soc-web: exit 1
+indexer 172.30.0.4:9200  from vigil-soc-lab: exit 0  from vigil-soc-web: exit 1
+web01 172.30.0.20:22  from vigil-soc-lab: exit 0  from vigil-soc-web: exit 1
+juice-shop vigil-juice-shop:3000  from vigil-soc-web: exit 0
+RESULT: isolated

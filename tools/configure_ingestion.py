@@ -153,17 +153,29 @@ def configure_manager_config(config_path: Path, firewall_ip: str = "172.30.0.30"
 
 FALCO_MARKER = "<!-- vigil-falco -->"
 FALCO_EVENTS = "/var/ossec/logs/falco/events.json"
+NGINX_MARKER = "<!-- vigil-nginx -->"
+NGINX_ACCESS_LOG = "/var/log/nginx-lab/lab-access.log"
+
+
+def _add_localfile(config_path: Path, marker: str, log_format: str, location: str) -> bool:
+    """Append one marked localfile block once. Returns True when the config changed."""
+    content = config_path.read_text(encoding="utf-8")
+    if marker in content:
+        return False
+    block = (f"{marker}\n<ossec_config>\n  <localfile>\n    <log_format>{log_format}</log_format>\n"
+             f"    <location>{location}</location>\n  </localfile>\n</ossec_config>\n")
+    config_path.write_text(f"{content.rstrip()}\n\n{block}", encoding="utf-8")
+    return True
 
 
 def configure_falco_input(config_path: Path) -> bool:
-    """Read forwarded Falco alerts (JSON lines). Returns True when the config changed."""
-    content = config_path.read_text(encoding="utf-8")
-    if FALCO_MARKER in content:
-        return False
-    block = (f"{FALCO_MARKER}\n<ossec_config>\n  <localfile>\n    <log_format>json</log_format>\n"
-             f"    <location>{FALCO_EVENTS}</location>\n  </localfile>\n</ossec_config>\n")
-    config_path.write_text(f"{content.rstrip()}\n\n{block}", encoding="utf-8")
-    return True
+    """Read forwarded Falco alerts (JSON lines)."""
+    return _add_localfile(config_path, FALCO_MARKER, "json", FALCO_EVENTS)
+
+
+def configure_nginx_input(config_path: Path) -> bool:
+    """Read the lab nginx access log (combined format, decoded by Wazuh's web access log decoder)."""
+    return _add_localfile(config_path, NGINX_MARKER, "syslog", NGINX_ACCESS_LOG)
 
 
 def configure_api_timeout(api_config: Path, seconds: int = 30) -> bool:
@@ -323,6 +335,7 @@ def main() -> None:
 
     changed = configure_manager_config(arguments.config, arguments.firewall_ip)
     changed = configure_falco_input(arguments.config) or changed
+    changed = configure_nginx_input(arguments.config) or changed
     status = "added" if changed else "already present"
     print(f"Manager ingestion configuration {status}.")
 

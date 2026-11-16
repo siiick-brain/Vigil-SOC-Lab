@@ -215,6 +215,22 @@
       "metadata": [
         {
           "name": "Wazuh rule IDs",
+          "value": "100120,100121,100122"
+        },
+        {
+          "name": "Detection descriptions",
+          "value": "Cross-site scripting pattern in a request to the lab web app. | Path traversal pattern in a request to the lab web app. | SQL injection pattern in a request to the lab web app."
+        }
+      ],
+      "score": 10,
+      "techniqueID": "T1190"
+    },
+    {
+      "comment": "Coverage is lab scope only.",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "Wazuh rule IDs",
           "value": "100118"
         },
         {

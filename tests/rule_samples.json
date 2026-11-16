@@ -492,5 +492,71 @@
       "expected_level": null,
       "expected_mitre_ids": []
     }
+  },
+  {
+    "name": "web_sql_injection",
+    "source": "Recorded in the lab nginx access log on 2026-11-16 by web-lab/replay_attacks.py (requests from 172.30.0.57); kept in artifacts/web/attack-requests.log",
+    "positive": {
+      "events": [
+        "172.30.0.57 - - [16/Nov/2026:11:06:24 +0000] \"GET /rest/products/search?q=qwert%27))%20UNION%20SELECT%20id,email,password,4,5,6,7,8,9%20FROM%20Users-- HTTP/1.1\" 500 1090 \"-\" \"curl/8.21.0\""
+      ],
+      "expected_rule_id": "100120",
+      "expected_level": 10,
+      "expected_mitre_ids": [
+        "T1190"
+      ]
+    },
+    "benign": {
+      "events": [
+        "172.30.0.57 - - [16/Nov/2026:11:06:26 +0000] \"GET /rest/products/search?q=apple HTTP/1.1\" 200 1617 \"-\" \"curl/8.21.0\""
+      ],
+      "expected_rule_id": "31100",
+      "expected_level": 0,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "web_xss",
+    "source": "Recorded in the lab nginx access log on 2026-11-16 by web-lab/replay_attacks.py (requests from 172.30.0.57); kept in artifacts/web/attack-requests.log",
+    "positive": {
+      "events": [
+        "172.30.0.57 - - [16/Nov/2026:11:06:25 +0000] \"GET /rest/products/search?q=%3Cscript%3Ealert(1)%3C/script%3E HTTP/1.1\" 200 30 \"-\" \"curl/8.21.0\""
+      ],
+      "expected_rule_id": "100121",
+      "expected_level": 8,
+      "expected_mitre_ids": [
+        "T1190"
+      ]
+    },
+    "benign": {
+      "events": [
+        "172.30.0.57 - - [16/Nov/2026:11:06:26 +0000] \"GET /rest/products/search?q=apple HTTP/1.1\" 200 1617 \"-\" \"curl/8.21.0\""
+      ],
+      "expected_rule_id": "31100",
+      "expected_level": 0,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "web_path_traversal",
+    "source": "Recorded in the lab nginx access log on 2026-11-16 by web-lab/replay_attacks.py (requests from 172.30.0.57); kept in artifacts/web/attack-requests.log",
+    "positive": {
+      "events": [
+        "172.30.0.57 - - [16/Nov/2026:11:06:26 +0000] \"GET /ftp/..%2F..%2F..%2Fetc%2Fpasswd HTTP/1.1\" 400 150 \"-\" \"-\""
+      ],
+      "expected_rule_id": "100122",
+      "expected_level": 9,
+      "expected_mitre_ids": [
+        "T1190"
+      ]
+    },
+    "benign": {
+      "events": [
+        "172.30.0.57 - - [16/Nov/2026:11:06:26 +0000] \"GET /rest/products/search?q=apple HTTP/1.1\" 200 1617 \"-\" \"curl/8.21.0\""
+      ],
+      "expected_rule_id": "31100",
+      "expected_level": 0,
+      "expected_mitre_ids": []
+    }
   }
 ]

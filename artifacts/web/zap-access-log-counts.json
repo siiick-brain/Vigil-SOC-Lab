@@ -1,0 +1,31 @@
+{
+ "generated": "2026-11-16T11:08:57Z",
+ "scans": {
+  "baseline": {
+   "window_utc": [
+    "10:37:42",
+    "10:39:31"
+   ],
+   "requests": 95,
+   "lines_with": {
+    "quote": 0,
+    "angle_bracket": 0,
+    "dot_dot": 0,
+    "union_or_select": 0
+   }
+  },
+  "active": {
+   "window_utc": [
+    "10:39:41",
+    "10:51:19"
+   ],
+   "requests": 2465,
+   "lines_with": {
+    "quote": 0,
+    "angle_bracket": 0,
+    "dot_dot": 0,
+    "union_or_select": 1
+   }
+  }
+ }
+}
