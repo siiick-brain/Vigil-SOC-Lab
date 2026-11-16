@@ -1,0 +1,50 @@
+== recorded 2026-11-15T22:50:07+00:00
+== ping through the tunnel
+PING 10.200.0.1 (10.200.0.1) 56(84) bytes of data.
+64 bytes from 10.200.0.1: icmp_seq=1 ttl=64 time=0.705 ms
+64 bytes from 10.200.0.1: icmp_seq=2 ttl=64 time=0.639 ms
+64 bytes from 10.200.0.1: icmp_seq=3 ttl=64 time=42.8 ms
+
+--- 10.200.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2055ms
+rtt min/avg/max/mdev = 0.639/14.715/42.802/19.860 ms
+== wg show (analyst)
+interface: wg0
+  public key: /2H9gQQybCJ70TPfNqfpxd1D2Z3lv/IdR/dvNc4Sfg8=
+  private key: (hidden)
+  listening port: 55823
+
+peer: pTslQM+YZk+7KzK+vidp7cDfnK3vJ24Io12C5Sv9/CM=
+  endpoint: 172.30.0.60:51820
+  allowed ips: 10.100.0.1/32, 10.200.0.0/24
+  latest handshake: 3 seconds ago
+  transfer: 476 B received, 564 B sent
+  persistent keepalive: every 25 seconds
+== split tunnel routes (analyst)
+10.200.0.1 dev wg0 src 10.100.0.2 uid 0 
+    cache
+172.30.0.20 dev eth0 src 172.30.0.61 uid 0 
+    cache
+== interface (analyst)
+3: wg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/none
+== rotated analyst key; ping after rotation
+PING 10.200.0.1 (10.200.0.1) 56(84) bytes of data.
+64 bytes from 10.200.0.1: icmp_seq=1 ttl=64 time=5.44 ms
+64 bytes from 10.200.0.1: icmp_seq=2 ttl=64 time=6.22 ms
+64 bytes from 10.200.0.1: icmp_seq=3 ttl=64 time=0.575 ms
+
+--- 10.200.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 0.575/4.078/6.219/2.497 ms
+== wg show after rotation (gateway)
+interface: wg0
+  public key: pTslQM+YZk+7KzK+vidp7cDfnK3vJ24Io12C5Sv9/CM=
+  private key: (hidden)
+  listening port: 51820
+
+peer: QHIrtVTHICjqOzgbvAYUG5qoloIum2KGfRYy2IQgSis=
+  endpoint: 172.30.0.61:55823
+  allowed ips: 10.100.0.2/32
+  latest handshake: 2 seconds ago
+  transfer: 532 B received, 476 B sent
