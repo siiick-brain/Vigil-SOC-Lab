@@ -55,3 +55,16 @@ def test_style_checker_skips_generated_tool_directories() -> None:
 
     assert result.returncode == 0, result.stdout
     assert "FAIL:" not in result.stdout
+
+
+def test_and_comma_rule_ignores_words_that_end_in_and() -> None:
+    # Words that end in the letters a-n-d before a comma are not the banned list pattern.
+    with tempfile.TemporaryDirectory() as directory:
+        (Path(directory) / "notes.md").write_text("Run the command, then expand, then check the band.\n", encoding="utf-8")
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+             "-File", str(CHECKER), "-Path", directory],
+            check=False, capture_output=True, text=True,
+        )
+
+    assert result.returncode == 0, result.stdout

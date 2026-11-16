@@ -49,7 +49,7 @@ foreach ($file in $files) {
         if ($line.Contains([string]$enDash)) {
             $violations += 'en dash'
         }
-        if ($line -match '(?i)and,') {
+        if ($line -match '(?i)\band,') {
             $violations += 'and,'
         }
         foreach ($violation in $violations) {
