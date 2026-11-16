@@ -15,12 +15,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulate.common import validate_lab_target  # noqa: E402
-from simulate.port_scan import PINNED_NMAP_IMAGE as NMAP  # noqa: E402
+from simulate.common import validate_lab_target
+from simulate.port_scan import PINNED_NMAP_IMAGE as NMAP
+from tools.lab_docker import LAB_NETWORK as NETWORK
+from tools.lab_docker import NETSHOOT
 
-NETSHOOT = "nicolaka/netshoot:v0.16@sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70"
 COREDNS = "coredns/coredns:1.15.0@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26"
-NETWORK = "vigil-soc-lab"
 SERVER_IP, DNS_IP, CLIENT_IP = "172.30.0.50", "172.30.0.53", "172.30.0.51"
 WEB01_IP, FIREWALL_IP = "172.30.0.20", "172.30.0.30"
 OUT = ROOT / "network-lab" / "pcaps"

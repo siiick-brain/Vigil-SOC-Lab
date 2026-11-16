@@ -8,13 +8,17 @@ conversation counts go to artifacts/zeek/tshark-conversations.json for tools/zee
 """
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.lab_docker import NETSHOOT
+
 PCAPS = ROOT / "network-lab" / "pcaps"
 OUT = ROOT / "artifacts" / "zeek"
 ZEEK = "zeek/zeek:9.0.1@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0"
-NETSHOOT = "nicolaka/netshoot:v0.16@sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70"
 LOGS = ("conn", "dns", "ssl", "notice")
 
 

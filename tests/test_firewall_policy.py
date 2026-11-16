@@ -12,10 +12,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from tools.lab_docker import NETSHOOT
+
 ENTRYPOINT = (ROOT / "lab" / "firewall" / "entrypoint.sh").read_text(encoding="utf-8")
 UFW_POLICY = ROOT / "network-lab" / "firewall" / "ufw-policy.txt"
 FIREWALL = "vigil-soc-lab-firewall-1"
-NETSHOOT = "nicolaka/netshoot:v0.16@sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70"
 PROBE_IP = "172.30.0.52"
 
 
@@ -80,7 +81,7 @@ def test_allowed_port_reaches_the_host_and_blocked_port_is_dropped() -> None:
 def test_seventh_rapid_ssh_connection_is_dropped() -> None:
     script = "for i in 1 2 3 4 5 6 7; do nc -zv -w 2 172.30.0.30 22 2>&1; done; true"
     # A fresh source address each run, so recent stamps from an earlier run cannot skew the count.
-    source = f"172.30.0.{random.randint(70, 89)}"
+    source = f"172.30.0.{random.randint(100, 119)}"  # clear of the fixed lab addresses (nginx is .71)
     out = subprocess.run(["docker", "run", "--rm", "--network", "vigil-soc-lab", "--ip", source, NETSHOOT,
                           "sh", "-c", script], capture_output=True, text=True, timeout=120)
     lines = [l.lower() for l in (out.stdout + out.stderr).splitlines() if "172.30.0.30" in l]

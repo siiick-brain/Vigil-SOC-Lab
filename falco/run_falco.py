@@ -9,20 +9,21 @@ localfile entry reads (/var/ossec/logs/falco/events.json).
 """
 import json
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.configure_ingestion import FALCO_EVENTS
+from tools.lab_docker import compose_container, docker
+
 FALCO = "falcosecurity/falco:0.45.2@sha256:1562a643953f938e02f47319b5214d93a235f11f646d60e9b8a516fd5a64698e"
-NAME, MANAGER, WEB01 = "vigil-falco", "vigil-soc-lab-manager-1", "vigil-soc-lab-web01-1"
+NAME = "vigil-falco"
 OUT = ROOT / "artifacts" / "falco" / "web01-events.json"
-FALCO_EVENTS = "/var/ossec/logs/falco/events.json"
-
-
-def docker(*args: str, stdin: str | None = None) -> str:
-    return subprocess.run(["docker", *args], input=stdin, capture_output=True, text=True, check=True).stdout
 
 
 def lab_container_ids() -> set[str]:
@@ -36,8 +37,9 @@ def lab_only(events: list[dict[str, Any]], ids: set[str]) -> list[dict[str, Any]
 
 def main() -> int:
     ids = lab_container_ids()
-    web01 = docker("inspect", WEB01, "--format", "{{.Id}}").strip()[:12]
-    docker("rm", "-f", NAME) if NAME in docker("ps", "-a", "--format", "{{.Names}}") else None
+    manager, web01_id = compose_container("manager"), compose_container("web01")
+    web01 = web01_id[:12]
+    subprocess.run(["docker", "rm", "-f", NAME], capture_output=True, check=False)  # a missing container is fine
     # No network: Falco reads kernel events and writes a local file; it needs nothing else.
     docker("run", "-d", "--name", NAME, "--privileged", "--network", "none", "-v", "/proc:/host/proc:ro",
            "-v", f"{ROOT / 'falco'}:/vigil:ro", FALCO, "falco", "-o", "engine.kind=modern_ebpf",
@@ -46,8 +48,8 @@ def main() -> int:
     try:
         time.sleep(25)  # probe load
         start = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        docker("exec", WEB01, "head", "-c", "1", "/etc/shadow")
-        docker("exec", WEB01, "sh", "-c", "echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test")
+        docker("exec", web01_id, "head", "-c", "1", "/etc/shadow")
+        docker("exec", web01_id, "sh", "-c", "echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test")
         time.sleep(10)
         raw = docker("exec", NAME, "cat", "/tmp/events.json")
         logs = subprocess.run(["docker", "logs", NAME], capture_output=True, text=True).stderr.splitlines()
@@ -61,7 +63,7 @@ def main() -> int:
     (OUT.parent / "falco-startup.log").write_text("\n".join(startup) + "\n", encoding="utf-8")
     lines = "".join(json.dumps(e, separators=(",", ":")) + "\n" for e in events)
     folder = FALCO_EVENTS.rsplit("/", 1)[0]
-    docker("exec", "-i", MANAGER, "sh", "-c",
+    docker("exec", "-i", manager, "sh", "-c",
            f"mkdir -p {folder} && cat >> {FALCO_EVENTS} && chown -R wazuh:wazuh {folder}", stdin=lines)
     print(f"kept {len(events)} lab events of {len(raw.splitlines())}; forwarded to {FALCO_EVENTS}")
     return 0

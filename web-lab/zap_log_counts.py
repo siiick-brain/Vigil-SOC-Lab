@@ -7,12 +7,15 @@ Markers are plain substrings, so this shows what the request lines contained, in
 """
 import json
 import re
-import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.lab_docker import compose_container, docker
+
 WINDOWS = {"baseline": ("10:37:42", "10:39:31"), "active": ("10:39:41", "10:51:19")}
 DAY = "16/Nov/2026"
 MARKERS = {
@@ -25,10 +28,7 @@ STAMP = re.compile(r"\[(\d\d/\w{3}/\d{4}):(\d\d:\d\d:\d\d) ")
 
 
 def log_lines() -> list[str]:
-    compose = ["docker", "compose", "--env-file", ".env", "-f", str(ROOT / "lab" / "compose.yml")]
-    nginx = subprocess.run([*compose, "ps", "-q", "nginx"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    return subprocess.run(["docker", "exec", nginx, "cat", "/var/log/nginx/lab/lab-access.log"],
-                          capture_output=True, text=True, check=True).stdout.splitlines()
+    return docker("exec", compose_container("nginx"), "cat", "/var/log/nginx/lab/lab-access.log").splitlines()
 
 
 def count(lines: list[str]) -> dict:

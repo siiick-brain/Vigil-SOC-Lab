@@ -9,20 +9,18 @@ The only accepted target is http://vigil-nginx.
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-sys.path.insert(0, str(HERE))
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from zap_scan import NETWORK, TARGET, check_target
+from tools.lab_docker import LAB_NETWORK as NETWORK
+from tools.lab_docker import LAB_NGINX as TARGET
+from tools.lab_docker import NETSHOOT, check_target, compose_container, docker
 
-NETSHOOT = "nicolaka/netshoot:v0.16@sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70"
 CLIENT_IP = "172.30.0.57"
 LOG = "/var/log/nginx/lab/lab-access.log"
 OUT = ROOT / "artifacts" / "web"
@@ -46,15 +44,8 @@ REQUESTS = [
 ]
 
 
-def docker(*args: str) -> str:
-    return subprocess.run(["docker", *args], capture_output=True, text=True, check=True).stdout
-
-
 def nginx_log() -> list[str]:
-    container = docker("compose", "--env-file", ".env", "-f", str(ROOT / "lab" / "compose.yml"), "ps", "-q", "nginx").strip()
-    if not container:
-        raise RuntimeError("the lab nginx container is not running")
-    return docker("exec", container, "cat", LOG).splitlines()
+    return docker("exec", compose_container("nginx"), "cat", LOG).splitlines()
 
 
 def replay() -> list[str]:

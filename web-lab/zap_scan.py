@@ -9,25 +9,20 @@ Reports go to artifacts/web/.
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.lab_docker import LAB_NETWORK as NETWORK
+from tools.lab_docker import LAB_NGINX as TARGET
+from tools.lab_docker import check_target
+
 ZAP = "zaproxy/zap-stable:20261026@sha256:030d3df57735dacbb83464854758e674dd9ad01d79d12a129a8e58b1fd384238"
-NETWORK = "vigil-soc-lab"
-TARGET = "http://vigil-nginx"
 OUT = ROOT / "artifacts" / "web"
 
 
-def check_target(url: str) -> str:
-    """Refuse anything but the lab nginx: no other host, scheme, port, path or credentials."""
-    parts = urlsplit(url)
-    if (parts.scheme, parts.netloc, parts.path, parts.query) != ("http", "vigil-nginx", "", ""):
-        raise ValueError(f"refusing {url}: target is outside the lab (only {TARGET} is allowed)")
-    return url
-
-
-def scan(kind: str, target: str = TARGET) -> int:
-    target = check_target(target)
+def scan(kind: str) -> int:
+    target = check_target(TARGET)
     OUT.mkdir(parents=True, exist_ok=True)
     script = {"baseline": "zap-baseline.py", "active": "zap-full-scan.py"}[kind]
     args = ["docker", "run", "--rm", "--network", NETWORK, "-v", f"{OUT}:/zap/wrk", ZAP, script,

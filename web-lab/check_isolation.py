@@ -12,8 +12,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NETSHOOT = "nicolaka/netshoot:v0.16@sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70"
-LAB, WEB = "vigil-soc-lab", "vigil-soc-web"
+sys.path.insert(0, str(ROOT))
+
+from tools.lab_docker import LAB_NETWORK as LAB
+from tools.lab_docker import NETSHOOT, compose_container
+
+WEB = "vigil-soc-web"
 TARGETS = [("manager", 55000), ("indexer", 9200), ("web01", 22)]
 
 
@@ -22,9 +26,8 @@ def run(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 def lab_ip(service: str) -> str:
-    compose = ["docker", "compose", "--env-file", ".env", "-f", str(ROOT / "lab" / "compose.yml")]
-    cid = subprocess.run([*compose, "ps", "-q", service], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    networks = json.loads(run("docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", cid).stdout)
+    networks = json.loads(run("docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}",
+                              compose_container(service)).stdout)
     return next(n["IPAddress"] for name, n in networks.items() if name == LAB)
 
 
