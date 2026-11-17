@@ -136,6 +136,8 @@ class WazuhLogtestClient:
 def wazuh_logtest() -> WazuhLogtestClient:
     password = _read_api_password()
     if not password:
+        if os.environ.get("VIGIL_REQUIRE_LOGTEST"):  # set by scripts/ci-rule-tests.sh: skipping would hide a broken job
+            pytest.fail("VIGIL_REQUIRE_LOGTEST is set but no Wazuh API password is available")
         pytest.skip("Set WAZUH_API_PASSWORD or create the local ignored .env file")
     return WazuhLogtestClient(
         os.environ.get("WAZUH_API_URL", "https://127.0.0.1:55000"),

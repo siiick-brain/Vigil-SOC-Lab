@@ -11,7 +11,7 @@
 
 - rule: Vigil write below etc
   desc: A process opens a file below /etc for writing (services, cron and startup files live there).
-  condition: evt.type in (open, openat, openat2) and evt.is_open_write = true and fd.typechar = f and fd.num >= 0 and fd.name startswith /etc/
+  condition: evt.type in (open, openat, openat2) and evt.is_open_write = true and fd.typechar = f and fd.num >= 0 and fd.name startswith /etc/  # yamllint disable-line rule:line-length
   output: "File below /etc opened for writing (user=%user.name file=%fd.name command=%proc.cmdline container=%container.id)"
   priority: ERROR
   tags: [filesystem, persistence, T1543]
@@ -19,7 +19,7 @@
 - rule: Vigil read of etc shadow
   desc: A process opens /etc/shadow for reading.
   # Programs that read /etc/shadow as part of normal logins are excluded; anything else is suspicious.
-  condition: evt.type in (open, openat, openat2) and evt.is_open_read = true and fd.typechar = f and fd.num >= 0 and fd.name = /etc/shadow and not proc.name in (unix_chkpwd, sshd, cron, sudo, su, login, passwd, chage, chpasswd, useradd, usermod, userdel)
+  condition: evt.type in (open, openat, openat2) and evt.is_open_read = true and fd.typechar = f and fd.num >= 0 and fd.name = /etc/shadow and not proc.name in (unix_chkpwd, sshd, cron, sudo, su, login, passwd, chage, chpasswd, useradd, usermod, userdel)  # yamllint disable-line rule:line-length
   output: "Read of /etc/shadow (user=%user.name command=%proc.cmdline container=%container.id)"
   priority: WARNING
   tags: [filesystem, credential_access, T1003.008]

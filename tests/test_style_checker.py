@@ -1,10 +1,17 @@
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER = ROOT / "scripts" / "check-style.ps1"
 
+# PowerShell 7 (pwsh) on Linux runners, Windows PowerShell or pwsh on Windows.
+POWERSHELL = shutil.which("pwsh") or shutil.which("powershell.exe") or "powershell.exe"
+pytestmark = pytest.mark.skipif(not (shutil.which("pwsh") or shutil.which("powershell.exe")),
+                                reason="needs PowerShell")
 
 def test_style_checker_enforces_prose_rules_and_skips_fenced_code() -> None:
     with tempfile.TemporaryDirectory() as directory:
@@ -19,7 +26,7 @@ def test_style_checker_enforces_prose_rules_and_skips_fenced_code() -> None:
         )
         result = subprocess.run(
             [
-                "powershell.exe",
+                POWERSHELL,
                 "-NoProfile",
                 "-ExecutionPolicy",
                 "Bypass",
@@ -47,7 +54,7 @@ def test_style_checker_skips_generated_tool_directories() -> None:
             (root / generated / "report.md").write_text("Generated — text\n", encoding="utf-8")
         (root / "doc.md").write_text("Clean prose.\n", encoding="utf-8")
         result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+            [POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass",
              "-File", str(CHECKER), "-Path", directory],
             check=False, capture_output=True, text=True,
         )
@@ -61,7 +68,7 @@ def test_and_comma_rule_ignores_words_that_end_in_and() -> None:
     with tempfile.TemporaryDirectory() as directory:
         (Path(directory) / "notes.md").write_text("Run the command, then expand, then check the band.\n", encoding="utf-8")
         result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+            [POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass",
              "-File", str(CHECKER), "-Path", directory],
             check=False, capture_output=True, text=True,
         )

@@ -101,7 +101,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "status=$$(curl --silent --insecure --output /dev/null --write-out '%{http_code}' https://localhost:9200); test \"$$status\" = 200 -o \"$$status\" = 401",
+          "status=$$(curl --silent --insecure --output /dev/null --write-out '%{http_code}' https://localhost:9200); test \"$$status\" = 200 -o \"$$status\" = 401",  # yamllint disable-line rule:line-length
         ]
       interval: 30s
       timeout: 10s
@@ -256,7 +256,7 @@ services:
           - vigil-juice-shop
     healthcheck:
       # Distroless image: node is not on PATH.
-      test: ["CMD", "/nodejs/bin/node", "-e", "require('http').get('http://localhost:3000', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      test: ["CMD", "/nodejs/bin/node", "-e", "require('http').get('http://localhost:3000', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]  # yamllint disable-line rule:line-length
       interval: 30s
       timeout: 10s
       retries: 5

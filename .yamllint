@@ -1,0 +1,17 @@
+extends: default
+ignore: |
+  .orchestrator/
+  graphify-out/
+  private/
+  .venv/
+  .claude/
+rules:
+  # Git normalises line endings (.gitattributes); Windows checkouts show CRLF.
+  new-lines: disable
+  document-start: disable
+  line-length:
+    max: 140
+  truthy:
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1

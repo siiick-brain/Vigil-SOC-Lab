@@ -1,0 +1,27 @@
+# Each exception names its file and the reason the container runs as root.
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - "network-lab/wireguard/Dockerfile"
+    statement: >-
+      The WireGuard peers configure network interfaces and keys, which needs root and NET_ADMIN.
+      The containers run only during the tunnel demo on the internal lab network.
+  - id: DS-0002
+    paths:
+      - "lab/endpoints/web01/Dockerfile"
+      - "lab/endpoints/db01/Dockerfile"
+    statement: >-
+      The endpoints run sshd, rsyslog and the Wazuh agent, which need root. Lab users log in as
+      labuser, whose sudo rights are limited to four exact commands (lab/endpoints/sudoers-labuser).
+  - id: DS-0002
+    paths:
+      - "lab/firewall/Dockerfile"
+    statement: >-
+      The firewall container programs iptables and runs ulogd, which needs root and NET_ADMIN.
+  - id: DS-0002
+    paths:
+      - "lab/app/Dockerfile"
+    expired_at: 2027-03-01
+    statement: >-
+      Planned: run the app as a non-root user. The existing app-logs volume is owned by root, so the
+      switch needs the volume recreated, which deletes the recorded application logs.

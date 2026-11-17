@@ -7,3 +7,4 @@
 Dockerfile text eol=lf
 *.ps1 text eol=crlf
 *.pcap binary
+scripts/hooks/* text eol=lf

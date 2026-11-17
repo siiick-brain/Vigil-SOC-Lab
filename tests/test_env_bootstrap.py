@@ -3,6 +3,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = ROOT / "scripts" / "init-env.ps1"
 REQUIRED_KEYS = {
@@ -15,13 +17,17 @@ REQUIRED_KEYS = {
     "DB01_SSH_PASSWORD",
 }
 
+# PowerShell 7 (pwsh) on Linux runners, Windows PowerShell or pwsh on Windows.
+POWERSHELL = shutil.which("pwsh") or shutil.which("powershell.exe") or "powershell.exe"
+pytestmark = pytest.mark.skipif(not (shutil.which("pwsh") or shutil.which("powershell.exe")),
+                                reason="needs PowerShell")
 
 def test_env_bootstrap_creates_unique_passwords_without_printing_them() -> None:
     with tempfile.TemporaryDirectory() as directory:
         env_file = Path(directory) / ".env"
         result = subprocess.run(
             [
-                "powershell.exe",
+                POWERSHELL,
                 "-NoProfile",
                 "-ExecutionPolicy",
                 "Bypass",
@@ -56,7 +62,7 @@ def test_env_bootstrap_does_not_overwrite_existing_credentials() -> None:
         env_file.write_text("KEEP=existing\n", encoding="utf-8")
         result = subprocess.run(
             [
-                "powershell.exe",
+                POWERSHELL,
                 "-NoProfile",
                 "-ExecutionPolicy",
                 "Bypass",
@@ -84,7 +90,7 @@ def test_env_bootstrap_defaults_to_the_repository_root() -> None:
         shutil.copyfile(BOOTSTRAP, script_copy)
         result = subprocess.run(
             [
-                "powershell.exe",
+                POWERSHELL,
                 "-NoProfile",
                 "-ExecutionPolicy",
                 "Bypass",
