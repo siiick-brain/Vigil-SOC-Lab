@@ -30,6 +30,12 @@ Terminal images are listed in [images/README.md](images/README.md).
 
 ## Taken by hand: Wireshark
 
+| Image | Shows |
+| --- | --- |
+| [wireshark-tcp-handshake](images/wireshark-tcp-handshake.png) | Frames 1 to 3: SYN, SYN ACK, ACK, with the SYN flag expanded |
+| [wireshark-dns](images/wireshark-dns.png) | Frame 4: NXDOMAIN answer, reply code No such name (3) |
+| [wireshark-tls-clienthello](images/wireshark-tls-clienthello.png) | Frame 4: TLS 1.3 Client Hello with server_name `server.vigil.test` |
+
 These three need the Wireshark GUI. Open each file from the repository so the title bar shows only
 the file name, keep the window at about 1440 by 900 and save the PNG under `docs/images/` (under
 500 KB). Then run `python scripts/images_index.py` and `scripts/check-readme-images.ps1`.

@@ -86,8 +86,8 @@ needs at least 8 GB of memory. See [lab setup](docs/lab.md).
 | Check | Result | Date (UTC) | Evidence |
 | --- | --- | --- | --- |
 | End-to-end: simulation, indexed alert, Slack and Jira mocks | 8 of 8 scenarios passed | 2026-11-17 | [docs/e2e-results.md](docs/e2e-results.md) |
-| Full test suite with the lab up (before the item 20 tests were added) | 444 passed | 2026-11-16 | `python -m pytest -q` |
-| Suite as CI sees it (no lab, no `.env`) | 397 passed, 65 skipped; coverage 86 percent (floor 85) | 2026-11-17 | `coverage run -m pytest`, `coverage report` |
+| Full test suite with the lab up | 539 passed, 0 failed | 2026-11-17 | `python -m pytest -q` |
+| Suite as CI sees it (fresh clone, no lab, no `.env`) | 474 passed, 65 skipped, 0 failed; coverage 86 percent of library code (floor 85; the five browser and Docker capture drivers are excluded, see `pyproject.toml`) | 2026-11-17 | `coverage run -m pytest`, `coverage report` |
 | Rule tests against the manager container alone | 61 passed | 2026-11-17 | `sh scripts/ci-rule-tests.sh` |
 | Lint and types | ruff clean; mypy strict clean on `tools/` | 2026-11-17 | `pyproject.toml` |
 | Hunts over the end-to-end window | 5 of 6 hunts found activity; root SSH login found none (sshd refuses root) | 2026-11-17 | `artifacts/hunts/` |

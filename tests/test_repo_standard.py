@@ -69,4 +69,4 @@ def test_notices_name_the_seclists_commit_the_fetch_script_pins() -> None:
 
 def test_readme_shows_no_badge_for_a_workflow_that_has_not_run() -> None:
     # Badges only for workflows that ran; none has run before the first push.
-    assert "badge.svg" not in README
+    assert not re.search(r"(?i)badge\.svg|shields\.io|/badge/", README)

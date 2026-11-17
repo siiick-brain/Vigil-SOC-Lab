@@ -79,9 +79,9 @@ Made by: Steps in docs/screenshots.md
 
 | Image | Status |
 | --- | --- |
-| wireshark-tcp-handshake.png | Missing |
-| wireshark-dns.png | Missing |
-| wireshark-tls-clienthello.png | Missing |
+| [wireshark-tcp-handshake.png](wireshark-tcp-handshake.png) | Present |
+| [wireshark-dns.png](wireshark-dns.png) | Present |
+| [wireshark-tls-clienthello.png](wireshark-tls-clienthello.png) | Present |
 
 ## Media
 

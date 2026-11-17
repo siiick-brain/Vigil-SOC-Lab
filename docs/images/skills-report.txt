@@ -14,14 +14,14 @@ $ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-skills.ps1
 13. Pass         TCP/IP, DNS and TLS
 14. Pass         WireGuard
 15. Pass         ufw and iptables
-16. Not verified Wireshark analysis
+16. Pass         Wireshark analysis
 17. Pass         Linux auth log analysis
-18. Fail         Python scripting
+18. Pass         Python scripting
 19. Pass         Zeek, Falco and web attack detection
 20. Pass         Lab safety
 21. Pass         Hygiene
 22. Pass         Agent skill evidence
 23. Pass         Images
-Wrote artifacts/skills-report.md and docs/skills-evidence.md: 1 Fail
+Wrote artifacts/skills-report.md and docs/skills-evidence.md: 0 Fail
 exit code 0
-captured 2026-11-17 13:49:28 UTC
+captured 2026-11-17 23:49:46 UTC
