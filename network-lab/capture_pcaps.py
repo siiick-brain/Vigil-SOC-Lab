@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 from simulate.common import validate_lab_target
 from simulate.port_scan import PINNED_NMAP_IMAGE as NMAP
 from tools.lab_docker import LAB_NETWORK as NETWORK
-from tools.lab_docker import NETSHOOT
+from tools.lab_docker import NETSHOOT, simulator_args
 
 COREDNS = "coredns/coredns:1.15.0@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26"
 SERVER_IP, DNS_IP, CLIENT_IP = "172.30.0.50", "172.30.0.53", "172.30.0.51"
@@ -45,12 +45,13 @@ def check_targets(addresses: list[str]) -> None:
         validate_lab_target(address)
 
 
-def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["docker", *args], capture_output=True, text=True, check=check)
+def docker(*args: str, check: bool = True, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["docker", *args], capture_output=True, text=True, check=check, env=env)
 
 
-def client(*command: str, image: str = NETSHOOT, extra: tuple[str, ...] = ()) -> None:
-    docker("run", "--rm", "--network", NETWORK, "--ip", CLIENT_IP, *extra, image, *command)
+def client(*command: str, image: str = NETSHOOT, extra: tuple[str, ...] = (),
+           env: dict[str, str] | None = None) -> None:
+    docker("run", "--rm", "--network", NETWORK, "--ip", CLIENT_IP, *extra, image, *command, env=env)
 
 
 def capture(name: str, namespace: str, bpf: str, traffic, limit: int = 300) -> Path:
@@ -109,8 +110,9 @@ def tls13_handshake() -> None:
 
 
 def ssh_failures() -> None:
+    mounts, env = simulator_args()  # repository without .env; the SSH password passed by name
     client("simulate.ssh_brute_force", "--attempts", "3", image="vigil-lab/simulator:0.1.0",
-           extra=("-v", f"{ROOT}:/repo:ro"))
+           extra=tuple(mounts), env=env)
 
 
 def port_scan() -> None:

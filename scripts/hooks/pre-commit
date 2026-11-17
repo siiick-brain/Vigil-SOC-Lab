@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Scan the staged changes for secrets before every commit (project-local: core.hooksPath=scripts/hooks).
+# Fails closed: a commit is refused when gitleaks finds a secret or is not installed.
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+    printf '%s\n' 'Commit rejected: gitleaks is not installed, so the staged changes cannot be scanned for secrets.' >&2
+    exit 1
+fi
+if ! gitleaks git --pre-commit --staged --redact --no-banner .; then
+    printf '%s\n' 'Commit rejected: gitleaks found a secret in the staged changes (values redacted above).' >&2
+    exit 1
+fi

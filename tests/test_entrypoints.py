@@ -162,3 +162,17 @@ def test_slack_main_reads_an_alert_file(tmp_path: Path, monkeypatch: pytest.Monk
     with patch.object(sys, "argv", ["custom_slack", str(alert_file)]):
         assert custom_slack.main() == 0
     assert json.loads(capsys.readouterr().out)["status"] == "mock_delivered"
+
+
+@pytest.mark.parametrize(("configured", "expected"), [("", "Task"), ("Incident", "Incident")])
+def test_jira_issue_type_comes_from_the_environment(monkeypatch: pytest.MonkeyPatch, configured: str,
+                                                    expected: str) -> None:
+    from wazuh.integrations import custom_jira
+
+    monkeypatch.setenv("JIRA_ISSUE_TYPE", configured)
+    client = custom_jira.JiraClient("https://jira.invalid", "lab@lab.example", "lab-only-fake", "SEC")
+    with patch.object(custom_jira, "urlopen") as urlopen:
+        urlopen.return_value.__enter__.return_value.read.return_value = b'{"key": "SEC-1"}'
+        client.create_issue("summary", "description", ["vigil-soc-lab"])
+    sent = json.loads(urlopen.call_args.args[0].data)
+    assert sent["fields"]["issuetype"] == {"name": expected}

@@ -98,7 +98,9 @@ class JiraClient:
                         }
                     ],
                 },
-                "issuetype": {"name": "Incident"},
+                # A new Jira Software project has Task, Story, Bug and Epic; "Incident" exists only in
+                # Jira Service Management projects. Set JIRA_ISSUE_TYPE to match the target project.
+                "issuetype": {"name": os.environ.get("JIRA_ISSUE_TYPE", "").strip() or "Task"},
                 "labels": labels,
             }
         }

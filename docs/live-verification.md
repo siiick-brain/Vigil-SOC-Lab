@@ -1,8 +1,10 @@
 # Live integration verification
 
-- Date: 2026-11-15
-- Status: Not verified
-- Reason: missing in .env: SLACK_WEBHOOK_URL, JIRA_URL, JIRA_USER, JIRA_API_TOKEN
+- Date: 2026-11-17
+- Status: Verified
+- Rule: 100100 on web01
+- Slack: delivered
+- Jira: created SCRUM-9
 - CI runs the integration tests against mocks (INTEGRATION_MODE=mock). This file is the only live check.
 
 ## Procedure

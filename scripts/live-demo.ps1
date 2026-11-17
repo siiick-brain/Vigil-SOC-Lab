@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
 $required = @('SLACK_WEBHOOK_URL', 'JIRA_URL', 'JIRA_USER', 'JIRA_API_TOKEN')
-$managed = $required + @('JIRA_PROJECT_KEY', 'INDEXER_PASSWORD', 'INTEGRATION_MODE', 'PYTHONPATH')
+$managed = $required + @('JIRA_PROJECT_KEY', 'JIRA_ISSUE_TYPE', 'INDEXER_PASSWORD', 'WEB01_SSH_PASSWORD', 'INTEGRATION_MODE', 'PYTHONPATH')
 $procedure = @(
     '',
     '## Procedure',
@@ -76,7 +76,7 @@ try {
     # Replace any earlier result before contacting anything, so a crash cannot leave an old Verified behind.
     Write-Report @("- Date: $date", '- Status: Failed', '- Reason: the run did not finish')
 
-    foreach ($name in $required + @('JIRA_PROJECT_KEY', 'INDEXER_PASSWORD')) {
+    foreach ($name in $required + @('JIRA_PROJECT_KEY', 'JIRA_ISSUE_TYPE', 'INDEXER_PASSWORD', 'WEB01_SSH_PASSWORD')) {
         if ($loaded.ContainsKey($name)) { Set-Item -Path "Env:$name" -Value $loaded[$name] }
     }
     $env:INTEGRATION_MODE = 'real'
@@ -94,7 +94,12 @@ try {
         if (-not (Test-ExitZero $before.Exit)) { throw 'could not read the newest alert id before the simulation' }
         $beforeId = ($before.Output -split "`n")[-1].Trim()
 
-        $simulation = @('run', '--rm', '--network', 'vigil-soc-lab', '-v', "${root}:/repo:ro",
+        # The simulator gets only its own code (the same mounts as tools/lab_docker.simulator_args), so
+        # .env, saved logins and .git stay outside it; its SSH password is passed by name.
+        $simulation = @('run', '--rm', '--network', 'vigil-soc-lab',
+            '-v', "$(Join-Path $root 'simulate'):/repo/simulate:ro",
+            '-v', "$(Join-Path $root 'scripts/fetch_wordlist.py'):/repo/scripts/fetch_wordlist.py:ro",
+            '-e', 'WEB01_SSH_PASSWORD',
             'vigil-lab/simulator:0.1.0', 'simulate.ssh_brute_force', '--attempts', '8')
         if ($DockerScript) {
             $sim = Invoke-Python (@($DockerScript) + $simulation)

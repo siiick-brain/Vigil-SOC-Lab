@@ -3,7 +3,8 @@
 Work that would extend the lab beyond its current scope, in rough order of value. Nothing here is
 started.
 
-1. Verify real Slack and Jira delivery with test credentials (`scripts/live-demo.ps1`).
+1. Route alerts from the manager itself if outbound access is ever allowed; today the router runs from
+   `scripts/live-demo.ps1` and `scripts/e2e.ps1` (live delivery was verified once on 2026-11-17).
 2. Add simulations for the two rules without one: root SSH login (100102, needs a lab-only sshd
    setting) and a user added to the sudo group (100105).
 3. Ship Zeek logs live to the manager instead of replaying them, so 100114 to 100116 can raise alerts.

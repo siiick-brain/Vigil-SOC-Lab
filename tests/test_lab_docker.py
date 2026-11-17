@@ -33,3 +33,14 @@ def test_check_target_refuses_everything_but_the_lab_nginx(bad: str) -> None:
     assert lab_docker.check_target(lab_docker.LAB_NGINX) == "http://vigil-nginx"
     with pytest.raises(ValueError, match="outside the lab"):
         lab_docker.check_target(bad)
+
+
+def test_simulator_gets_only_its_code_and_the_ssh_password_by_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("WEB01_SSH_PASSWORD", "lab-only-fake")
+    args, env = lab_docker.simulator_args()
+    mounts = [args[i + 1] for i, a in enumerate(args) if a == "-v"]
+    targets = sorted(m.rsplit(":", 2)[1] for m in mounts)
+    assert targets == ["/repo/scripts/fetch_wordlist.py", "/repo/simulate"]
+    assert all(m.endswith(":ro") for m in mounts)
+    assert args[args.index("-e") + 1] == "WEB01_SSH_PASSWORD" and "lab-only-fake" not in " ".join(args)
+    assert env["WEB01_SSH_PASSWORD"] == "lab-only-fake"

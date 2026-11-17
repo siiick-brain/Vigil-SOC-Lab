@@ -68,4 +68,4 @@ listed only as places the exercise ideas came from.
 | Hypothesis | [HypothesisWorks/hypothesis](https://github.com/HypothesisWorks/hypothesis) | MPL-2.0 | Property tests for the auth log analyzer |
 | PyYAML | [yaml/pyyaml](https://github.com/yaml/pyyaml) | MIT | Reading compose files and hunts in tests |
 | Ruff | [astral-sh/ruff](https://github.com/astral-sh/ruff) | MIT | Linting |
-| gitleaks | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | MIT | Secret scan of staged changes, run by hand before each commit (no hook enforces it) |
+| gitleaks | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | MIT | Secret scan of staged changes in the pre-commit hook and of the full history in CI |

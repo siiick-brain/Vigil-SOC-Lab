@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.indexer_client import DEFAULT_INDEXER_URL, read_indexer_password, search_alerts
-from tools.lab_docker import LAB_NETWORK
+from tools.lab_docker import LAB_NETWORK, simulator_args
 
 ROOT = Path(__file__).resolve().parents[1]
 SIMULATOR = "vigil-lab/simulator:0.1.0"
@@ -146,9 +146,10 @@ def wait_for_new_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule:
 
 
 def run_simulation(scenario: Scenario) -> int:
-    command = ["docker", "run", "--rm", "--network", LAB_NETWORK, "--ip", SIMULATOR_IP,
-               "-v", f"{ROOT}:/repo:ro", SIMULATOR, f"simulate.{scenario.module}", *scenario.args]
-    return subprocess.run(command, capture_output=True, text=True, check=False).returncode
+    mounts, env = simulator_args()  # repository without .env; the SSH password passed by name
+    command = ["docker", "run", "--rm", "--network", LAB_NETWORK, "--ip", SIMULATOR_IP, *mounts,
+               SIMULATOR, f"simulate.{scenario.module}", *scenario.args]
+    return subprocess.run(command, capture_output=True, text=True, env=env, check=False).returncode
 
 
 def route(alert: dict[str, Any], mock_url: str, state_dir: Path) -> dict[str, Any]:
