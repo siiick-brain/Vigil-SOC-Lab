@@ -1,8 +1,17 @@
 # Roadmap
 
-This roadmap tracks the requested project work. Items beyond the current checkpoint remain planned.
+Work that would extend the lab beyond its current scope, in rough order of value. Nothing here is
+started.
 
-1. Complete the Wazuh stack and confirm both agents are active.
-2. Add normalized log ingestion and manager-tested detections.
-3. Add safe simulations, tuning evidence, hunts and incident response artifacts.
-4. Continue after checkpoint 9 with the remaining requested integrations.
+1. Verify real Slack and Jira delivery with test credentials (`scripts/live-demo.ps1`).
+2. Add simulations for the two rules without one: root SSH login (100102, needs a lab-only sshd
+   setting) and a user added to the sudo group (100105).
+3. Ship Zeek logs live to the manager instead of replaying them, so 100114 to 100116 can raise alerts.
+4. Close the zero trust gaps in [zero-trust.md](zero-trust.md): a restore test, a read-only indexer
+   user for the tools, a pinned lab certificate authority, separate endpoint networks and host
+   firewalls on the endpoints.
+5. Run the app container as a non-root user (needs the `app-logs` volume recreated; the Trivy
+   exception expires on 2027-03-01).
+6. Rerun the ZAP scans against the isolated Juice Shop and add request body logging to see the
+   injection probes the access log cannot show.
+7. Lock Marp's dependencies for the slide render in CI (only the top package is pinned today).

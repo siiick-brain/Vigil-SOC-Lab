@@ -1,109 +1,134 @@
 # Vigil SOC Lab
 
-Vigil SOC Lab is a local defensive security lab for testing Wazuh detections against synthetic activity.
+A one-PC security operations lab built on Wazuh. Lab endpoints, a firewall, a web app and a JSON
+application send logs to a Wazuh manager. Custom rules mapped to MITRE ATT&CK raise alerts.
+Simulations, hunts, incident response material and Slack and Jira routing are tested against them.
+Everything runs on an isolated Docker network with synthetic data.
 
-## Problem
-
-Security monitoring is easier to learn when logs, detections and response steps can be tested together. This repository builds an isolated Docker lab for that work. Simulations use fictional data and lab containers only. The project is for learning and is not a production SOC.
+This is a learning lab. It is not a production SOC, has no real users and makes no compliance claim.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Web[Ubuntu web01]
-    DB[Rocky Linux db01]
-    Firewall[Lab firewall]
-    App[JSON application]
+    subgraph lab["vigil-soc-lab 172.30.0.0/24 (internal)"]
+        Web[web01 Ubuntu + agent]
+        DB[db01 Rocky + agent]
+        FW[firewall iptables]
+        App[JSON app]
+        Mail[Mailpit]
+        Sim[simulator]
+        Nginx[nginx]
+    end
+    subgraph web["vigil-soc-web 172.30.1.0/24 (internal)"]
+        Juice[Juice Shop]
+    end
     Manager[Wazuh manager]
     Indexer[Wazuh indexer]
-    Dashboard[Wazuh dashboard]
-    Web -->|Agent logs| Manager
-    DB -->|Agent logs| Manager
-    Firewall -->|iptables over rsyslog| Manager
-    App -->|Shared-volume JSON| Manager
-    Manager -->|Alerts| Indexer
-    Dashboard -->|Search and review| Indexer
-    Dashboard -->|Agent API| Manager
+    Dash[Wazuh dashboard]
+    Router[router.py]
+    Sim -->|SSH, scans| Web
+    Sim -->|scan| FW
+    Web -->|agent| Manager
+    DB -->|agent| Manager
+    FW -->|syslog| Manager
+    App -->|JSON volume| Manager
+    Nginx -->|access log volume| Manager
+    Nginx --> Juice
+    Manager -->|alerts| Indexer
+    Dash --> Indexer
+    Indexer -.->|read by scripts/e2e.ps1, not wired into the manager| Router
+    Router -->|Slack, Jira or mocks| Out[(notifications)]
 ```
 
-Endpoints, the application and firewall run on the internal `172.30.0.0/24` Docker network. The manager, indexer and dashboard also use the `172.31.0.0/24` bridge with masquerading disabled. Published ports bind to `127.0.0.1`.
+Published ports bind to `127.0.0.1` only: manager 1514, 1515, 514 and 55000, indexer 9200, dashboard 8443, Mailpit 8025
+and nginx 8080. The manager, indexer, dashboard, Mailpit and nginx also join a host-access bridge with IP
+masquerading turned off, so their ports can be published. Zeek and Falco run as short-lived containers: Zeek reads the committed pcaps offline
+and Falco watches lab containers with no network. See [lab isolation](docs/adr/0004-lab-isolation.md).
+
+### Data flow
+
+```mermaid
+flowchart LR
+    Log[log line or event] --> Decoder[decoder] --> Rule[rule 1001xx] --> Alert[alert] --> Index[indexer]
+    Index -.->|e2e and live-demo scripts| Route[router.py] --> Slack[Slack message]
+    Route --> Jira[Jira ticket, deduplicated]
+```
 
 ## Quick start
 
-1. Generate private credentials:
-
-   ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/init-env.ps1
-   ```
-
+1. Generate credentials into the ignored `.env`:
+   `powershell -ExecutionPolicy Bypass -File scripts/init-env.ps1`
 2. Set the WSL kernel value and generate certificates:
-
-   ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/set-wsl-sysctl.ps1
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/generate-certs.ps1
-   ```
-
+   `scripts/set-wsl-sysctl.ps1`, then `scripts/generate-certs.ps1`
 3. Start the lab:
+   `docker compose --env-file .env --file lab/compose.yml up --build --detach`
+4. Build the simulator image: `docker build -t vigil-lab/simulator:0.1.0 lab/simulator`
+5. Run the end-to-end check: `powershell -ExecutionPolicy Bypass -File scripts/e2e.ps1`
 
-   ```powershell
-   docker compose --env-file .env --file lab/compose.yml up --build --detach
-   ```
+Docker Desktop with the WSL 2 backend needs at least 8 GB of memory. See [lab setup](docs/lab.md).
 
-Docker Desktop with the WSL 2 backend needs at least 8 GB of memory. See [lab setup](docs/lab.md) before starting.
+## Results from real runs
 
-## Results
+| Check | Result | Date (UTC) | Evidence |
+| --- | --- | --- | --- |
+| End-to-end: simulation, indexed alert, Slack and Jira mocks | 8 of 8 scenarios passed | 2026-11-17 | [docs/e2e-results.md](docs/e2e-results.md) |
+| Full test suite with the lab up (before the item 20 tests were added) | 444 passed | 2026-11-16 | `python -m pytest -q` |
+| Suite as CI sees it (no lab, no `.env`) | 397 passed, 65 skipped; coverage 86 percent (floor 85) | 2026-11-17 | `coverage run -m pytest`, `coverage report` |
+| Rule tests against the manager container alone | 61 passed | 2026-11-17 | `sh scripts/ci-rule-tests.sh` |
+| Lint and types | ruff clean; mypy strict clean on `tools/` | 2026-11-17 | `pyproject.toml` |
+| Hunts over the end-to-end window | 5 of 6 hunts found activity; root SSH login found none (sshd refuses root) | 2026-11-17 | `artifacts/hunts/` |
+| Web attack detection | 11 of 11 attack requests raised rules 100120 to 100122; none of the 3 benign requests raised a lab rule | 2026-11-16 | [docs/web-detection.md](docs/web-detection.md) |
+| Juice Shop isolation | Manager, indexer and web01 unreachable from its network; reachable from the lab network | 2026-11-16 | `artifacts/web/isolation-check.txt` |
+| Falco runtime rules | Shell, write below /etc and shadow read raised 100117 to 100119 | 2026-11-16 | [docs/falco.md](docs/falco.md) |
+| Zeek over lab pcaps | Counts cross-checked with tshark; DNS and TLS rules pass logtest | 2026-11-16 | [docs/network/zeek.md](docs/network/zeek.md) |
+| Alert tuning | App healthcheck noise from 5 alerts per 5 minutes to 0 | 2026-11-01 | [docs/tuning.md](docs/tuning.md) |
+| Phishing exercise | Training mail delivered to the local Mailpit only; non-lab hosts refused | 2026-11-14 | [docs/phishing-sim.md](docs/phishing-sim.md) |
 
-| Check | Result | Evidence |
-|---|---|---|
-| Rule sample tests | 28 passed across 14 rules | `python -m pytest -q tests/test_rules.py` |
-| Wazuh rule validation | Passed | `wazuh-analysisd -t` passed with rules `100100` through `100113`. |
-| App source normalization | Verified | The live `vigil-app-json` event decoded `srcip` and matched rule `100112` at level 3. |
-| ATT&CK mapping | 2 passed | The coverage matrix lists all 14 rules and the generated Navigator JSON contains 10 techniques. |
-| Safe sample replay | 8 passed | `python simulate/run_all.py` replayed fixed samples through local Wazuh logtest without contacting endpoints. |
-| Prose style check | Passed with 0 warnings | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check-style.ps1 -Path .` |
-| Compose configuration | Passed | `docker compose --env-file .env --file lab/compose.yml config --quiet` |
-| Certificate verification | Passed | OpenSSL verified the manager, indexer, dashboard and admin certificates on fresh test volumes. |
-| WSL kernel setting | Passed | `vm.max_map_count` returned `262144`. |
-| Wazuh API, indexer and dashboard | Verified | Authenticated requests returned HTTP 200 on ports `55000`, `9200` and `8443`. |
-| Agent enrollment | Verified | `agent_control -lc` showed `web01` and `db01` as active. |
-| Host access network | Verified | Docker reported `172.31.0.0/24`, masquerading disabled and loopback-only published ports. |
-| Log ingestion | Verified | The live manager archived 3 app events, 4 SSH authentication events and 2 firewall events. SSH events came from both endpoints. |
+## Verified and not verified
 
-## Verification status
+Of the 23 custom rules (`100100` to `100122`), 16 raised alerts in the live lab, 3 are checked only
+through logtest replay and 4 are not verified. The per-rule status is in the
+[ATT&CK coverage matrix](docs/attack-coverage.md).
 
-Configuration tests verify pinned Wazuh images, resource limits, healthchecks, loopback-only ports and the internal network. The runtime checks above apply to this local run only.
+| Item | Status | Reason |
+| --- | --- | --- |
+| Rules 100114 to 100116 (Zeek) | Logtest only | Zeek logs are replayed, not shipped live |
+| Rule 100102 (root SSH login) | Not verified | sshd refuses root logins in the lab |
+| Rule 100105 (user added to sudo) | Not verified | No simulation adds a user to the sudo group |
+| Rules 100111 and 100113 (application failures) | Not verified | No application failure sequence was indexed |
+| Real Slack and Jira delivery | Not verified | No credentials in `.env`; see [live verification](docs/live-verification.md) |
+| GitHub Actions workflow | Not verified | Every job's command passed locally; the workflow runs after the first push |
 
-## Security controls and limits
+## Limits
 
-- Container images are pinned by version and registry digest.
-- Credentials are generated into ignored `.env` and are not printed by the generator.
-- Certificates are held in service-scoped Docker volumes outside the repository. The temporary CA private key is not persisted.
-- Endpoints, the application and simulations use the internal lab network. Central Wazuh services also join a separate no-masquerade bridge for host access. Simulations must validate targets against the internal lab subnet.
-- The lab uses synthetic data and no real users. It is not a production SOC and makes no compliance claim.
+- Live alerts are not sent to Slack or Jira automatically. The manager has no integration block;
+  the router runs only from `scripts/e2e.ps1` (against mocks) and `scripts/live-demo.ps1`.
+- Lab scale: one Docker host, two endpoints and synthetic traffic. Detection rates here say nothing
+  about a real network.
+- Access log detection sees only request lines; payloads in request bodies need a WAF or
+  application logs ([docs/web-detection.md](docs/web-detection.md)).
+- Four lab containers run as root by necessity and one is planned to change (`.trivyignore.yaml`).
+- Zero trust gaps are listed in [docs/zero-trust.md](docs/zero-trust.md), including no restore test.
+- A clean scan or a passing test suite does not prove the lab is secure.
 
 ## Project layout
 
 | Path | Purpose |
-|---|---|
-| `lab/` | Compose stack, Wazuh configuration and Linux endpoints |
-| `wazuh/decoders/` | Custom application and firewall decoders |
-| `wazuh/rules/` | Custom Wazuh detection rules |
-| `tools/` | Configuration and lab setup helpers |
-| `simulate/` | Fixed log sample replay through local Wazuh logtest |
-| `scripts/` | Credential, certificate and WSL setup scripts |
-| `tests/` | Stack, ingestion and setup checks |
-| `docs/` | Setup guidance, normalization, safety rules and decisions |
-| `private/` | Ignored planning and work evidence |
-
-The remaining project areas are added as their checkpoint work is completed.
+| --- | --- |
+| `lab/` | Compose stack, endpoints, firewall and app |
+| `wazuh/` | Decoders, rules and the Slack and Jira integration |
+| `simulate/` | Attack simulations that refuse targets outside the lab subnet |
+| `tools/` | Hunts, timeline, analyzers, reports and the end-to-end runner |
+| `network-lab/`, `falco/`, `web-lab/` | Network, runtime and web detection labs |
+| `ir/`, `risk/`, `policies/`, `awareness/`, `phishing-sim/` | Response, risk, policy and training material |
+| `docs/` | Guides, decisions and results ([index](docs/README.md)) |
+| `artifacts/` | Recorded evidence that the docs and tests cite |
 
 ## Roadmap
 
-1. Add lab-safe simulations, tuning and hypothesis-driven hunts.
-2. Build auth log analysis with generated fixtures and tests.
-3. Add the incident response protocol, playbooks and timeline evidence.
-4. Continue with the remaining project items after checkpoint 9.
+See [docs/roadmap.md](docs/roadmap.md).
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Third-party sources and licences are in [docs/references.md](docs/references.md).
