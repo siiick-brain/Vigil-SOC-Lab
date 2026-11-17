@@ -1,0 +1,30 @@
+$ python -m tools.alert_volume_report --minutes 1440 --output simulate/.cache/volume.json
+Window: 2026-11-16T13:40:54Z to 2026-11-17T13:40:54Z
+Total alerts: 448
+Rule 100100: 7
+Rule 100101: 12
+Rule 100103: 3
+Rule 100104: 2
+Rule 100106: 2
+Rule 100107: 2
+Rule 100108: 2
+Rule 100109: 228
+Rule 100110: 30
+Rule 19003: 1
+Rule 19014: 1
+Rule 502: 2
+Rule 503: 4
+Rule 504: 2
+Rule 5402: 4
+Rule 550: 12
+Rule 5501: 22
+Rule 5502: 22
+Rule 5503: 41
+Rule 5551: 5
+Rule 5715: 1
+Rule 5760: 39
+Rule 5901: 2
+Rule 5903: 2
+Saved report to simulate\.cache\volume.json
+exit code 0
+captured 2026-11-17 13:40:54 UTC

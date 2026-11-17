@@ -1,0 +1,55 @@
+$ python scripts/show.py wireguard
+wrote artifacts\network\wireguard-run.txt
+== recorded 2026-11-17T13:40:56+00:00
+== ping through the tunnel
+PING 10.200.0.1 (10.200.0.1) 56(84) bytes of data.
+64 bytes from 10.200.0.1: icmp_seq=1 ttl=64 time=1.50 ms
+64 bytes from 10.200.0.1: icmp_seq=2 ttl=64 time=0.444 ms
+64 bytes from 10.200.0.1: icmp_seq=3 ttl=64 time=0.638 ms
+
+--- 10.200.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2028ms
+rtt min/avg/max/mdev = 0.444/0.859/1.495/0.456 ms
+== wg show (analyst)
+interface: wg0
+  public key: WGIJUfoU...
+  private key: (hidden)
+  listening port: 49422
+
+peer: 6i9s7SQq...
+  endpoint: 172.30.0.60:51820
+  allowed ips: 10.100.0.1/32, 10.200.0.0/24
+  latest handshake: 2 seconds ago
+  transfer: 476 B received, 564 B sent
+  persistent keepalive: every 25 seconds
+== split tunnel routes (analyst)
+10.200.0.1 dev wg0 src 10.100.0.2 uid 0 
+    cache
+172.30.0.20 dev eth0 src 172.30.0.61 uid 0 
+    cache
+== interface (analyst)
+3: wg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/none
+== rotated analyst key; ping after rotation
+PING 10.200.0.1 (10.200.0.1) 56(84) bytes of data.
+64 bytes from 10.200.0.1: icmp_seq=1 ttl=64 time=1.44 ms
+64 bytes from 10.200.0.1: icmp_seq=2 ttl=64 time=0.585 ms
+64 bytes from 10.200.0.1: icmp_seq=3 ttl=64 time=0.463 ms
+
+--- 10.200.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2022ms
+rtt min/avg/max/mdev = 0.463/0.828/1.438/0.433 ms
+== wg show after rotation (gateway)
+interface: wg0
+  public key: 6i9s7SQq...
+  private key: (hidden)
+  listening port: 51820
+
+peer: 0nCXY/EJ...
+  endpoint: 172.30.0.61:49422
+  allowed ips: 10.100.0.2/32
+  latest handshake: 2 seconds ago
+  transfer: 532 B received, 476 B sent
+
+exit code 0
+captured 2026-11-17 13:41:09 UTC

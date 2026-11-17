@@ -1,0 +1,28 @@
+$ python -m tools.eml_analyzer phishing-sim/emails/01-password-expiry.eml
+[
+  {
+    "file": "01-password-expiry.eml",
+    "subject": "[TRAINING] Security Awareness: Spot the Phishing Email",
+    "from": "IT Support <it-support@examplecorp.example>",
+    "reply_to": "",
+    "authentication": {
+      "spf": "none",
+      "dkim": "none",
+      "dmarc": "none"
+    },
+    "received_ips": [],
+    "reply_to_mismatch": false,
+    "urls_defanged": [
+      "http[://]resetpw[.]examplecorp-portal[.]example/change"
+    ],
+    "attachments": [],
+    "indicators": [
+      "SPF result: none",
+      "DKIM result: none",
+      "DMARC result: none",
+      "1 URL(s) found in body"
+    ]
+  }
+]
+exit code 0
+captured 2026-11-17 13:40:55 UTC

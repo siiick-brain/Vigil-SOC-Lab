@@ -1,0 +1,11 @@
+$ python scripts/show.py tshark tls13-handshake tls
+    4   0.012447  172.30.0.51 → 172.30.0.50  TLSv1.3 1543 Client Hello (SNI=server.vigil.test)
+    6   0.031038  172.30.0.50 → 172.30.0.51  TLSv1.3 1926 Server Hello, Change Cipher Spec, Application Data, Application Data, Application Data, Application Data
+    8   0.033925  172.30.0.51 → 172.30.0.50  TLSv1.3 146 Change Cipher Spec, Application Data
+    9   0.034362  172.30.0.50 → 172.30.0.51  TLSv1.3 321 Application Data
+   10   0.034435  172.30.0.51 → 172.30.0.50  TLSv1.3 89 Application Data
+   11   0.034553  172.30.0.50 → 172.30.0.51  TLSv1.3 321 Application Data
+   12   0.034667  172.30.0.50 → 172.30.0.51  TLSv1.3 90 Application Data
+   14   0.036965  172.30.0.51 → 172.30.0.50  TLSv1.3 90 Application Data
+exit code 0
+captured 2026-11-17 13:41:22 UTC

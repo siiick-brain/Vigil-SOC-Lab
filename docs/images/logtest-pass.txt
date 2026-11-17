@@ -1,0 +1,5 @@
+$ python -m pytest -q -p no:cacheprovider tests/test_rules.py -k "web_samples or zeek_samples or falco_samples"
+................                                                         [100%]
+16 passed, 45 deselected in 33.72s
+exit code 0
+captured 2026-11-17 13:40:44 UTC

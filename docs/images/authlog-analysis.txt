@@ -1,0 +1,46 @@
+$ python scripts/show.py authlog
+Generated synthetic fixtures: simulate\.cache\fixtures\auth.log and simulate\.cache\fixtures\secure
+Analysis completed: 16 events analyzed.
+# Authentication log analysis report
+
+## Event summary
+
+- Total events parsed: 16
+- Unique source addresses: 4
+- Unique users: 7
+
+| Event type | Count |
+|---|---|
+| sshd_accepted | 5 |
+| sudo | 2 |
+| su | 1 |
+| useradd | 1 |
+| sshd_failed | 7 |
+
+## Detections and findings
+
+- Brute force incidents: 1
+- Success after failures: 1
+- New source addresses: 3
+- Off-hours logins: 1
+
+### Brute force detections
+
+| Source IP | Failures | Window (minutes) | Last timestamp |
+|---|---|---|---|
+| 172.30.0.80 | 5 | 10 | 2026-11-02T11:00:09+00:00 |
+
+### Success after failures
+
+| Source IP | User | Prior failures | Timestamp |
+|---|---|---|---|
+| 172.30.0.82 | vigiltest | 2 | 2026-11-02T12:10:05+00:00 |
+
+### Off-hours logins
+
+| Source IP | User | Timestamp |
+|---|---|---|
+| 172.30.0.20 | labuser | 2026-11-01T03:15:00+00:00 |
+
+exit code 0
+captured 2026-11-17 13:40:47 UTC

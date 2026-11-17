@@ -1,0 +1,9 @@
+$ python -m tools.hunt --minutes 1440 --output-dir simulate/.cache/hunts
+ssh-auth-failures: 7 matching alert(s)
+ssh-success-after-failures: 12 matching alert(s)
+root-ssh-login: 0 matching alert(s)
+local-account-changes: 2 matching alert(s)
+persistence-file-changes: 4 matching alert(s)
+firewall-reconnaissance: 30 matching alert(s)
+exit code 0
+captured 2026-11-17 13:40:52 UTC

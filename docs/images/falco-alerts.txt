@@ -1,0 +1,13 @@
+$ python scripts/show.py falco
+trigger 2026-11-16T06:11:41+00:00  raw events 11  kept 9
+2026-11-16T06:11:31  Warning  Vigil shell spawned in a container
+2026-11-16T06:11:34  Warning  Vigil shell spawned in a container
+2026-11-16T06:11:37  Warning  Vigil shell spawned in a container
+2026-11-16T06:11:42  Warning  Vigil read of etc shadow
+2026-11-16T06:11:43  Warning  Vigil shell spawned in a container
+2026-11-16T06:11:43  Error    Vigil write below etc
+2026-11-16T06:11:46  Warning  Vigil shell spawned in a container
+2026-11-16T06:11:51  Warning  Vigil shell spawned in a container
+2026-11-16T06:11:52  Warning  Vigil shell spawned in a container
+exit code 0
+captured 2026-11-17 13:41:28 UTC

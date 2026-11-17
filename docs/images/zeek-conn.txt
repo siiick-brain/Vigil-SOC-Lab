@@ -1,0 +1,5 @@
+$ python scripts/show.py zeek-conn
+ts  id.orig_h  id.orig_p  id.resp_h  id.resp_p  proto  conn_state  history
+1794780694.408047  172.30.0.51  54802  172.30.0.50  9000  tcp  SF  ShADaFf
+exit code 0
+captured 2026-11-17 13:41:27 UTC

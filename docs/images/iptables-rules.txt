@@ -1,0 +1,14 @@
+$ docker exec vigil-soc-lab-firewall-1 iptables -S
+-P INPUT DROP
+-P FORWARD DROP
+-P OUTPUT ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m recent --set --name ssh --mask 255.255.255.255 --rsource
+-A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 30 --hitcount 6 --name ssh --mask 255.255.255.255 --rsource -m limit --limit 30/min --limit-burst 30 -j NFLOG --nflog-prefix "action=DROP"
+-A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 30 --hitcount 6 --name ssh --mask 255.255.255.255 --rsource -j DROP
+-A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m limit --limit 6/min -j NFLOG --nflog-prefix "action=ALLOW"
+-A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+-A INPUT -m limit --limit 30/min --limit-burst 30 -j NFLOG --nflog-prefix "action=DROP"
+exit code 0
+captured 2026-11-17 13:41:10 UTC
