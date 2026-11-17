@@ -57,7 +57,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install yamllint==1.38.0
-      - run: python -m yamllint .
+      - run: git ls-files -z '*.yml' '*.yaml' '.yamllint' | xargs -0 python -m yamllint
       - name: xmllint on rules and decoders
         run: |
           sudo apt-get install --yes --no-install-recommends libxml2-utils

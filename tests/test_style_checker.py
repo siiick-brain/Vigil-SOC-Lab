@@ -46,10 +46,12 @@ def test_style_checker_enforces_prose_rules_and_skips_fenced_code() -> None:
     assert "warning.md:2" not in result.stdout
 
 
-def test_style_checker_skips_generated_tool_directories() -> None:
+def test_style_checker_skips_folders_that_git_ignores() -> None:
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        for generated in ("graphify-out", ".venv", "node_modules", ".claude"):
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        (root / ".gitignore").write_text("tool-output/\n.venv/\n", encoding="utf-8")
+        for generated in ("tool-output", ".venv"):
             (root / generated).mkdir()
             (root / generated / "report.md").write_text("Generated — text\n", encoding="utf-8")
         (root / "doc.md").write_text("Clean prose.\n", encoding="utf-8")

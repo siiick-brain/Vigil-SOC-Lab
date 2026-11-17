@@ -1,10 +1,8 @@
 extends: default
+# CI lints the tracked YAML files only (git ls-files), so local tool folders need no entries here.
 ignore: |
-  .orchestrator/
-  graphify-out/
   private/
   .venv/
-  .claude/
 rules:
   # Git normalises line endings (.gitattributes); Windows checkouts show CRLF.
   new-lines: disable

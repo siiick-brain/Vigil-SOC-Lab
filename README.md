@@ -1,17 +1,20 @@
 # Vigil SOC Lab
 
-A one-PC security operations lab built on Wazuh. Lab endpoints, a firewall, a web app and a JSON
-application send logs to a Wazuh manager. Custom rules mapped to MITRE ATT&CK raise alerts.
-Simulations, hunts, incident response material and Slack and Jira routing are tested against them.
-Everything runs on an isolated Docker network with synthetic data.
-
-This is a learning lab. It is not a production SOC, has no real users and makes no compliance claim.
+A one-PC security operations lab on Wazuh with ATT&CK-mapped detections, safe simulations, hunts,
+incident response and tested Slack and Jira routing.
 
 ![Explainer of the detection pipeline: log, decoder, rule, alert, ticket](docs/media/explainer.gif)
 
 An explainer drawn from the lab's real component names, not a recording of a running system
 ([MP4](docs/media/explainer.mp4), source in `docs/media/explainer/`, rendered with HyperFrames 0.9.6
 in Docker mode).
+
+## Problem
+
+Detection skills are hard to practise without logs, attacks and a response process that fit together.
+This lab puts endpoints, a firewall, a web app and a JSON application on an isolated Docker network,
+sends their logs to Wazuh and tests custom rules against simulated attacks with synthetic data. It is a
+learning lab: not a production SOC, with no real users and no compliance claim.
 
 ## Architecture
 
@@ -63,16 +66,19 @@ flowchart LR
 
 ## Quick start
 
-1. Generate credentials into the ignored `.env`:
-   `powershell -ExecutionPolicy Bypass -File scripts/init-env.ps1`
-2. Set the WSL kernel value and generate certificates:
-   `scripts/set-wsl-sysctl.ps1`, then `scripts/generate-certs.ps1`
-3. Start the lab:
-   `docker compose --env-file .env --file lab/compose.yml up --build --detach`
-4. Build the simulator image: `docker build -t vigil-lab/simulator:0.1.0 lab/simulator`
-5. Run the end-to-end check: `powershell -ExecutionPolicy Bypass -File scripts/e2e.ps1`
+Once per machine, set the kernel value the indexer needs:
+`powershell -ExecutionPolicy Bypass -File scripts/set-wsl-sysctl.ps1`. Then:
 
-Docker Desktop with the WSL 2 backend needs at least 8 GB of memory. See [lab setup](docs/lab.md).
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/init-env.ps1        # credentials into the ignored .env
+powershell -ExecutionPolicy Bypass -File scripts/generate-certs.ps1  # lab certificates
+docker compose --env-file .env --file lab/compose.yml up --build --detach
+```
+
+To check the whole pipeline, build the simulator with
+`docker build -t vigil-lab/simulator:0.1.0 lab/simulator` and run
+`powershell -ExecutionPolicy Bypass -File scripts/e2e.ps1`. Docker Desktop with the WSL 2 backend
+needs at least 8 GB of memory. See [lab setup](docs/lab.md).
 
 ## Results from real runs
 
@@ -89,6 +95,7 @@ Docker Desktop with the WSL 2 backend needs at least 8 GB of memory. See [lab se
 | Falco runtime rules | Shell, write below /etc and shadow read raised 100117 to 100119 | 2026-11-16 | [docs/falco.md](docs/falco.md) |
 | Zeek over lab pcaps | Counts cross-checked with tshark; DNS and TLS rules pass logtest | 2026-11-16 | [docs/network/zeek.md](docs/network/zeek.md) |
 | Alert tuning | App healthcheck noise from 5 alerts per 5 minutes to 0 | 2026-11-01 | [docs/tuning.md](docs/tuning.md) |
+| Real Slack and Jira delivery | One rule 100100 alert posted to Slack and opened Jira ticket SCRUM-9 | 2026-11-17 | [docs/live-verification.md](docs/live-verification.md) |
 | Phishing exercise | Training mail delivered to the local Mailpit only; non-lab hosts refused | 2026-11-14 | [docs/phishing-sim.md](docs/phishing-sim.md) |
 
 ## Verified and not verified
@@ -103,10 +110,20 @@ through logtest replay and 4 are not verified. The per-rule status is in the
 | Rule 100102 (root SSH login) | Not verified | sshd refuses root logins in the lab |
 | Rule 100105 (user added to sudo) | Not verified | No simulation adds a user to the sudo group |
 | Rules 100111 and 100113 (application failures) | Not verified | No application failure sequence was indexed |
-| Real Slack and Jira delivery | Not verified | No credentials in `.env`; see [live verification](docs/live-verification.md) |
 | GitHub Actions workflow | Not verified | Every job's command passed locally; the workflow runs after the first push |
 
-## Limits
+## Security controls and limits
+
+Controls:
+
+- Published ports bind to 127.0.0.1; endpoints and Juice Shop sit on internal Docker networks with no
+  route out ([ADR 0004](docs/adr/0004-lab-isolation.md), [zero trust](docs/zero-trust.md)).
+- Every simulation and the phishing sender refuse a target outside the lab subnet; tests prove it.
+- Secrets live only in the ignored `.env`; the simulator mounts only its own code; a pre-commit hook and
+  CI scan for secrets with gitleaks.
+- Container images and GitHub Actions are pinned by digest and commit SHA.
+
+Limits:
 
 - Live alerts are not sent to Slack or Jira automatically. The manager has no integration block;
   the router runs only from `scripts/e2e.ps1` (against mocks) and `scripts/live-demo.ps1`.

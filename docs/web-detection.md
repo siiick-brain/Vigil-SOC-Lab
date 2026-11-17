@@ -29,7 +29,7 @@ Wazuh reads rule files without decoding XML entities, so the patterns use `\x3c`
 lookbehind (`(?<!...)` would need a raw `<`).
 
 Gaps: payloads in POST bodies and JSON API calls never reach the access log. Encodings beyond double
-encoding, comments that contain `*`, and SQL keywords without these shapes are not covered.
+encoding, comments that contain `*` and SQL keywords without these shapes are not covered.
 The rules drop the earlier `SELECT ... FROM` pattern because plain search text such as
 `select apples from the orchard` matched it.
 

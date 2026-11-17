@@ -9,7 +9,8 @@
 | [Log normalization](normalization.md) | How endpoint, firewall and application logs are decoded |
 | [End-to-end results](e2e-results.md) | Latest `scripts/e2e.ps1` run: simulations, alerts, Slack and Jira mocks |
 | [Live verification](live-verification.md) | Real Slack and Jira delivery status |
-| [Screenshots](screenshots.md) | Planned terminal and dashboard screenshots (item 23) |
+| [Screenshots](screenshots.md) | Lab pages and Wireshark steps |
+| [Image index](images/README.md) | Every expected image, Present or Missing, with the command that makes it |
 
 ## Detection
 
@@ -43,6 +44,8 @@
 | [Zero trust](zero-trust.md) | Principles mapped to lab controls, with gaps |
 | [References](references.md) | Every source with its link and licence |
 | [Roadmap](roadmap.md) | Work beyond the current scope |
+| [Repository metadata](repo-metadata.md) | One-line description and topics for the repository page |
+| [Skills evidence](skills-evidence.md) | The final skills gate: each skill with its status and proof |
 
 Other material lives next to its subject: `ir/` (protocol, playbooks, templates and an exercise),
 `risk/`, `policies/`, `awareness/` and `phishing-sim/`.

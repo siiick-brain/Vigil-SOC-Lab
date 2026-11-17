@@ -21,7 +21,7 @@ for commit in $(git rev-list "$range"); do
     echo "FAIL $short: title is not in the conventional format: $title"
     status=1
   fi
-  if git log -1 --format='%B' "$commit" | grep -Eiq '^(co-authored-by|generated[- ]by|signed-off-by: .*(bot|claude|copilot))'; then
+  if git log -1 --format='%B' "$commit" | grep -Eiq '^(co-authored-by|generated[- ](by|with)|signed-off-by: .*(bot|noreply))'; then
     echo "FAIL $short: message carries a co-author, bot or tool trailer"
     status=1
   fi

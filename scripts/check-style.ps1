@@ -16,13 +16,24 @@ if (-not (Test-Path -LiteralPath $Path)) {
 
 $targets = Get-Item -LiteralPath $Path
 if ($targets.PSIsContainer) {
-    # Generated tool output is not project prose.
-    $skipDirs = @('.git', '.claude', 'graphify-out', '.venv', 'venv', 'node_modules', '.pytest_cache', '.hypothesis', '.mypy_cache', '.ruff_cache')
+    # Skip what git ignores (local tool output, caches and virtual environments) and .git itself.
+    $base = (Resolve-Path -LiteralPath $Path).Path
+    $ignored = @()
+    Push-Location -LiteralPath $base
+    try {
+        $ignored = @(git ls-files --others --ignored --exclude-standard --directory 2>$null)
+    }
+    catch {
+        $ignored = @()
+    }
+    Pop-Location
     $files = Get-ChildItem -LiteralPath $Path -Recurse -File |
         Where-Object { $_.Extension -in @('.md', '.yml', '.yaml', '.txt') } |
         Where-Object {
-            $parts = $_.FullName.Substring((Resolve-Path -LiteralPath $Path).Path.Length).Split([char[]]@('\', '/'))
-            -not ($parts | Where-Object { $_ -in $skipDirs })
+            $relative = $_.FullName.Substring($base.Length).TrimStart('\', '/').Replace('\', '/')
+            $skip = $relative.StartsWith('.git/')
+            foreach ($entry in $ignored) { if ($entry -and $relative.StartsWith($entry)) { $skip = $true; break } }
+            -not $skip
         }
 }
 else {
