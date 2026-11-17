@@ -7,6 +7,12 @@ Everything runs on an isolated Docker network with synthetic data.
 
 This is a learning lab. It is not a production SOC, has no real users and makes no compliance claim.
 
+![Explainer of the detection pipeline: log, decoder, rule, alert, ticket](docs/media/explainer.gif)
+
+An explainer drawn from the lab's real component names, not a recording of a running system
+([MP4](docs/media/explainer.mp4), source in `docs/media/explainer/`, rendered with HyperFrames 0.9.6
+in Docker mode).
+
 ## Architecture
 
 ```mermaid

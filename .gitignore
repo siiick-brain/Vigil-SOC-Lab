@@ -37,3 +37,6 @@ graphify-out/
 .hypothesis/
 network-lab/wireguard/keys/
 *.key
+
+# HyperFrames working files
+docs/media/explainer/.hyperframes/
