@@ -1,0 +1,169 @@
+{
+ "started": "2026-11-17T00:54:37Z",
+ "outcomes": [
+  {
+   "scenario": "ssh_brute_force",
+   "rule": "100100",
+   "started": "2026-11-17T00:54:07.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "qlL_5qEBLiRnz41--lq_",
+   "alert_time": "2026-11-17T00:54:55.009+0000",
+   "slack_received": true,
+   "jira_key": "SEC-1",
+   "error": null,
+   "passed": true
+  },
+  {
+   "scenario": "ssh_success_after_failure",
+   "rule": "100101",
+   "started": "2026-11-17T00:54:34.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "ulIA56EBLiRnz41-UFqy",
+   "alert_time": "2026-11-17T00:55:17.277+0000",
+   "slack_received": true,
+   "jira_key": "SEC-2",
+   "error": null,
+   "passed": true
+  },
+  {
+   "scenario": "sudo_shell",
+   "rule": "100103",
+   "started": "2026-11-17T00:54:54.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "vlIA56EBLiRnz41-i1p6",
+   "alert_time": "2026-11-17T00:55:29.033+0000",
+   "slack_received": true,
+   "jira_key": "SEC-3",
+   "error": null,
+   "passed": true
+  },
+  {
+   "scenario": "user_creation",
+   "rule": "100104",
+   "started": "2026-11-17T00:55:08.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "ylIA56EBLiRnz41-xloC",
+   "alert_time": "2026-11-17T00:55:41.096+0000",
+   "slack_received": true,
+   "jira_key": "SEC-4",
+   "error": null,
+   "passed": true
+  },
+  {
+   "scenario": "cron_modification",
+   "rule": "100106",
+   "started": "2026-11-17T00:55:28.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "0VIB56EBLiRnz41-J1p-",
+   "alert_time": "2026-11-17T00:56:05.117+0000",
+   "slack_received": true,
+   "jira_key": "SEC-5",
+   "error": null,
+   "passed": true
+  },
+  {
+   "scenario": "log_truncation",
+   "rule": "100107",
+   "started": "2026-11-17T00:55:51.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "01IB56EBLiRnz41-Yloe",
+   "alert_time": "2026-11-17T00:56:25.131+0000",
+   "slack_received": true,
+   "jira_key": "SEC-6",
+   "error": null,
+   "passed": true
+  },
+  {
+   "scenario": "authorized_keys_change",
+   "rule": "100108",
+   "started": "2026-11-17T00:56:05.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "2FIB56EBLiRnz41-nFqr",
+   "alert_time": "2026-11-17T00:56:38.307+0000",
+   "slack_received": true,
+   "jira_key": "SEC-7",
+   "error": null,
+   "passed": true
+  },
+  {
+   "scenario": "port_scan",
+   "rule": "100110",
+   "started": "2026-11-17T00:56:19.000+0000",
+   "simulation_exit": 0,
+   "alert_id": "4lIB56EBLiRnz41-11pw",
+   "alert_time": "2026-11-17T00:56:54.168+0000",
+   "slack_received": true,
+   "jira_key": "SEC-8",
+   "error": null,
+   "passed": true
+  }
+ ],
+ "slack_messages": 8,
+ "jira_issues": [
+  {
+   "key": "SEC-1",
+   "summary": "[Vigil Level 10] Rule 100100: Repeated SSH authentication failures from one source address.",
+   "labels": [
+    "vigil-84388266e00f986f",
+    "vigil-soc-lab"
+   ]
+  },
+  {
+   "key": "SEC-2",
+   "summary": "[Vigil Level 12] Rule 100101: SSH login succeeds after failures from the same source address.",
+   "labels": [
+    "vigil-6e8785512485a4ba",
+    "vigil-soc-lab"
+   ]
+  },
+  {
+   "key": "SEC-3",
+   "summary": "[Vigil Level 10] Rule 100103: Sudo used to start a shell as another user.",
+   "labels": [
+    "vigil-40f08c3907fe252c",
+    "vigil-soc-lab"
+   ]
+  },
+  {
+   "key": "SEC-4",
+   "summary": "[Vigil Level 9] Rule 100104: New local user account created on a monitored endpoint.",
+   "labels": [
+    "vigil-62c811b65b1daf0c",
+    "vigil-soc-lab"
+   ]
+  },
+  {
+   "key": "SEC-5",
+   "summary": "[Vigil Level 9] Rule 100106: User cron table was replaced.",
+   "labels": [
+    "vigil-2dcde63e60c878a2",
+    "vigil-soc-lab"
+   ]
+  },
+  {
+   "key": "SEC-6",
+   "summary": "[Vigil Level 10] Rule 100107: Sudo used to truncate a file under /var/log.",
+   "labels": [
+    "vigil-c188dd1e938e71a3",
+    "vigil-soc-lab"
+   ]
+  },
+  {
+   "key": "SEC-7",
+   "summary": "[Vigil Level 9] Rule 100108: SSH authorized_keys file was changed.",
+   "labels": [
+    "vigil-c5cea749175e11f3",
+    "vigil-soc-lab"
+   ]
+  },
+  {
+   "key": "SEC-8",
+   "summary": "[Vigil Level 12] Rule 100110: Several blocked connections from one source indicate a port scan.",
+   "labels": [
+    "vigil-3418bf24847a021a",
+    "vigil-soc-lab"
+   ]
+  }
+ ],
+ "jira_comments": 0
+}

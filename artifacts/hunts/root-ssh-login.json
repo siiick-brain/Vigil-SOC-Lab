@@ -9,6 +9,6 @@
   "hunt_id": "root-ssh-login",
   "hypothesis": "A root SSH login may bypass expected named-account administration.",
   "result_count": 0,
-  "window_end": "2026-11-01T20:58:06Z",
-  "window_start": "2026-11-01T18:58:06Z"
+  "window_end": "2026-11-17T00:50:26Z",
+  "window_start": "2026-11-16T23:20:26Z"
 }

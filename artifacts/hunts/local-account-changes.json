@@ -4,12 +4,22 @@
     "T1098"
   ],
   "data": "Wazuh account creation and user modification alerts.",
-  "events": [],
+  "events": [
+    {
+      "agent": "web01",
+      "description": "New local user account created on a monitored endpoint.",
+      "level": 9,
+      "rule_id": "100104",
+      "source_address": null,
+      "timestamp": "2026-11-17T00:43:22.511+0000",
+      "user": "vigil_intruder"
+    }
+  ],
   "expected_benign_pattern": "Approved account provisioning may create or elevate a user.",
-  "finding": "No matching alerts were indexed in this window.",
+  "finding": "1 matching alert(s) require analyst review.",
   "hunt_id": "local-account-changes",
   "hypothesis": "New accounts or sudo group changes may create unauthorized privileged access.",
-  "result_count": 0,
-  "window_end": "2026-11-01T20:58:06Z",
-  "window_start": "2026-11-01T18:58:06Z"
+  "result_count": 1,
+  "window_end": "2026-11-17T00:50:26Z",
+  "window_start": "2026-11-16T23:20:26Z"
 }

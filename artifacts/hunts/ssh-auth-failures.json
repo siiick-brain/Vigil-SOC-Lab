@@ -3,12 +3,31 @@
     "T1110.001"
   ],
   "data": "Wazuh SSH authentication alerts from web01 and db01.",
-  "events": [],
+  "events": [
+    {
+      "agent": "web01",
+      "description": "Repeated SSH authentication failures from one source address.",
+      "level": 10,
+      "rule_id": "100100",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:41:46.175+0000",
+      "user": "labuser"
+    },
+    {
+      "agent": "web01",
+      "description": "Repeated SSH authentication failures from one source address.",
+      "level": 10,
+      "rule_id": "100100",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:42:30.285+0000",
+      "user": "labuser"
+    }
+  ],
   "expected_benign_pattern": "A user may mistype a password during a short maintenance session.",
-  "finding": "No matching alerts were indexed in this window.",
+  "finding": "2 matching alert(s) require analyst review.",
   "hunt_id": "ssh-auth-failures",
   "hypothesis": "Repeated SSH failures from one source may indicate credential guessing.",
-  "result_count": 0,
-  "window_end": "2026-11-01T20:58:06Z",
-  "window_start": "2026-11-01T18:58:06Z"
+  "result_count": 2,
+  "window_end": "2026-11-17T00:50:26Z",
+  "window_start": "2026-11-16T23:20:26Z"
 }

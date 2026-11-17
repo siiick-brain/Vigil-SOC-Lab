@@ -3,12 +3,31 @@
     "T1046"
   ],
   "data": "Wazuh alerts decoded from lab firewall logs.",
-  "events": [],
+  "events": [
+    {
+      "agent": "wazuh.manager",
+      "description": "Several blocked connections from one source indicate a port scan.",
+      "level": 12,
+      "rule_id": "100110",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:44:46.396+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Several blocked connections from one source indicate a port scan.",
+      "level": 12,
+      "rule_id": "100110",
+      "source_address": "172.30.0.52",
+      "timestamp": "2026-11-17T00:46:43.416+0000",
+      "user": null
+    }
+  ],
   "expected_benign_pattern": "A service check may produce a small number of blocked connection attempts.",
-  "finding": "No matching alerts were indexed in this window.",
+  "finding": "2 matching alert(s) require analyst review.",
   "hunt_id": "firewall-reconnaissance",
   "hypothesis": "A burst of blocked connections may indicate network reconnaissance.",
-  "result_count": 0,
-  "window_end": "2026-11-01T20:58:06Z",
-  "window_start": "2026-11-01T18:58:06Z"
+  "result_count": 2,
+  "window_end": "2026-11-17T00:50:26Z",
+  "window_start": "2026-11-16T23:20:26Z"
 }

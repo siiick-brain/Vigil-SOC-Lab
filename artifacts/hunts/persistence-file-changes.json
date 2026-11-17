@@ -4,12 +4,31 @@
     "T1098.004"
   ],
   "data": "Wazuh cron and endpoint audit alerts.",
-  "events": [],
+  "events": [
+    {
+      "agent": "web01",
+      "description": "User cron table was replaced.",
+      "level": 9,
+      "rule_id": "100106",
+      "source_address": null,
+      "timestamp": "2026-11-17T00:43:46.418+0000",
+      "user": null
+    },
+    {
+      "agent": "web01",
+      "description": "SSH authorized_keys file was changed.",
+      "level": 9,
+      "rule_id": "100108",
+      "source_address": null,
+      "timestamp": "2026-11-17T00:44:30.498+0000",
+      "user": null
+    }
+  ],
   "expected_benign_pattern": "A scheduled maintenance change may update a cron entry or SSH key.",
-  "finding": "No matching alerts were indexed in this window.",
+  "finding": "2 matching alert(s) require analyst review.",
   "hunt_id": "persistence-file-changes",
   "hypothesis": "Cron or authorized_keys changes may establish persistence.",
-  "result_count": 0,
-  "window_end": "2026-11-01T20:58:06Z",
-  "window_start": "2026-11-01T18:58:06Z"
+  "result_count": 2,
+  "window_end": "2026-11-17T00:50:26Z",
+  "window_start": "2026-11-16T23:20:26Z"
 }

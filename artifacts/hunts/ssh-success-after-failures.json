@@ -4,12 +4,67 @@
     "T1078"
   ],
   "data": "Wazuh SSH authentication alerts with source address and account.",
-  "events": [],
+  "events": [
+    {
+      "agent": "web01",
+      "description": "SSH login succeeds after failures from the same source address.",
+      "level": 12,
+      "rule_id": "100101",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:42:34.561+0000",
+      "user": "labuser"
+    },
+    {
+      "agent": "web01",
+      "description": "SSH login succeeds after failures from the same source address.",
+      "level": 12,
+      "rule_id": "100101",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:42:54.361+0000",
+      "user": "labuser"
+    },
+    {
+      "agent": "web01",
+      "description": "SSH login succeeds after failures from the same source address.",
+      "level": 12,
+      "rule_id": "100101",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:43:22.421+0000",
+      "user": "labuser"
+    },
+    {
+      "agent": "web01",
+      "description": "SSH login succeeds after failures from the same source address.",
+      "level": 12,
+      "rule_id": "100101",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:43:46.366+0000",
+      "user": "labuser"
+    },
+    {
+      "agent": "web01",
+      "description": "SSH login succeeds after failures from the same source address.",
+      "level": 12,
+      "rule_id": "100101",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:44:08.372+0000",
+      "user": "labuser"
+    },
+    {
+      "agent": "web01",
+      "description": "SSH login succeeds after failures from the same source address.",
+      "level": 12,
+      "rule_id": "100101",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-11-17T00:44:30.400+0000",
+      "user": "labuser"
+    }
+  ],
   "expected_benign_pattern": "A user may retry credentials before a valid login.",
-  "finding": "No matching alerts were indexed in this window.",
+  "finding": "6 matching alert(s) require analyst review.",
   "hunt_id": "ssh-success-after-failures",
   "hypothesis": "An SSH success following repeated failures may indicate account compromise.",
-  "result_count": 0,
-  "window_end": "2026-11-01T20:58:06Z",
-  "window_start": "2026-11-01T18:58:06Z"
+  "result_count": 6,
+  "window_end": "2026-11-17T00:50:26Z",
+  "window_start": "2026-11-16T23:20:26Z"
 }
