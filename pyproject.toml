@@ -41,6 +41,10 @@ addopts = "-p no:cacheprovider"
 # Library code only. The Docker driver scripts (network-lab, web-lab, falco/run_falco.py) need the
 # running lab and are checked by their live runs and recorded artifacts instead.
 source = ["tools", "wazuh", "simulate", "phishing-sim", "scripts"]
+# Browser and Docker capture drivers need a browser, the running lab or a login; their live runs and
+# the images in docs/images are their evidence (the privacy and rerun logic is tested in terminal_shot).
+omit = ["scripts/capture_web.py", "scripts/capture_integrations.py", "scripts/capture_github.py",
+        "scripts/save_login.py", "scripts/show.py"]
 
 [tool.coverage.report]
 fail_under = 85
