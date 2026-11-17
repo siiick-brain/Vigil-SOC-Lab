@@ -9,7 +9,7 @@ that is fetched, rendered or shown by the project.
 - Source: <https://github.com/danielmiessler/SecLists>
 - Licence: MIT Licence
 - Copyright: (c) 2024 Daniel Miessler
-- Usage: `scripts/fetch_wordlist.py` retrieves a small top-100 credential sample from commit `e0f77d612e6bf5f71092ef2e5ea364653835f8e5` for local SSH brute force detection testing. The list is not committed.
+- Usage: `scripts/fetch_wordlist.py` retrieves a small top-100 credential sample from commit `913b327317496d062bcc7cace524aaad8a693be2` for local SSH brute force detection testing. The list is not committed.
 
 ## Wazuh
 

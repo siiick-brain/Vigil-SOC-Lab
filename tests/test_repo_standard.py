@@ -57,3 +57,16 @@ def test_repo_metadata_has_a_one_line_description_and_topics() -> None:
     assert description and "\n" not in description and len(description) <= 350
     topics = re.findall(r"`([a-z0-9-]+)`", meta.split("Topics:", 1)[1])
     assert 5 <= len(topics) <= 20
+
+
+def test_notices_name_the_seclists_commit_the_fetch_script_pins() -> None:
+    script = (ROOT / "scripts" / "fetch_wordlist.py").read_text(encoding="utf-8")
+    pinned = re.search(r'SECLISTS_COMMIT = "([0-9a-f]{40})"', script)
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    assert pinned and pinned.group(1) in notices
+    assert set(re.findall(r"[0-9a-f]{40}", notices)) == {pinned.group(1)}
+
+
+def test_readme_shows_no_badge_for_a_workflow_that_has_not_run() -> None:
+    # Badges only for workflows that ran; none has run before the first push.
+    assert "badge.svg" not in README

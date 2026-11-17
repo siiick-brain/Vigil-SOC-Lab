@@ -8,8 +8,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Isolated Wazuh 4.14.9 lab: manager, indexer and dashboard, Ubuntu and Rocky endpoints with agents,
   an iptables firewall, a JSON application and Mailpit, with ports on 127.0.0.1 only.
-- 23 custom rules (`100100` to `100122`) mapped to ATT&CK, each with recorded positive and benign
-  samples, a coverage matrix and a Navigator layer.
+- 23 custom rules (`100100` to `100122`) mapped to ATT&CK, 22 recorded sample sets with positive and
+  benign events (100114 is covered inside the 100115 burst sample), a coverage matrix and a Navigator layer.
 - Attack simulations that refuse targets outside the lab subnet, alert tuning with recorded counts,
   six hunts and an end-to-end run from simulation to Slack and Jira mocks (`scripts/e2e.ps1`).
 - Incident response protocol, three playbooks, checklists, templates and an exercise built from real

@@ -10,6 +10,7 @@ lab report Not verified with the cause when it is down.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -42,13 +43,19 @@ def run(*args: str, timeout: int = 1800) -> subprocess.CompletedProcess[str]:
     )
 
 
-def pytest(*paths: str, keyword: str = "") -> tuple[bool, str]:
+def pytest(*paths: str, keyword: str = "", env: dict[str, str] | None = None) -> tuple[bool, str]:
+    """Run tests; they count only when they passed and none was skipped (a skip proves nothing)."""
     args = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *paths]
     if keyword:
         args += ["-k", keyword]
-    proc = run(*args)
+    proc = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=1800, check=False,
+                          encoding="utf-8", errors="replace", env={**os.environ, **(env or {})})
     summary = next((line for line in reversed(proc.stdout.splitlines()) if " in " in line), "no summary")
-    return proc.returncode == 0 and "passed" in summary, summary.strip("= ")
+    return proc.returncode == 0 and "passed" in summary and "skipped" not in summary, summary.strip("= ")
+
+
+def powershell() -> str:
+    return shutil.which("pwsh") or shutil.which("powershell") or "powershell"
 
 
 def lab_up() -> bool:
@@ -119,6 +126,7 @@ def ingestion() -> tuple[str, str, str]:
     ok, summary = pytest(
         "tests/test_rules.py",
         keyword="ssh_brute_force or firewall_probe or application or zeek or falco or web_samples",
+        env={"VIGIL_REQUIRE_LOGTEST": "1"},  # fail instead of skipping when the API cannot be used
     )
     return (
         (PASS if ok else FAIL),
@@ -184,7 +192,7 @@ def tuning() -> tuple[str, str, str]:
         else False
     )
     detail = (
-        f"doc says {stated.group(1)} to {stated.group(2)}; artifacts hold {total(before)} to {total(after)}"
+        f"doc says {stated.group(1)} to {stated.group(2)}; recorded counts {total(before)} to {total(after)}"
         if stated
         else "before and after counts not found in docs/tuning.md"
     )
@@ -200,7 +208,7 @@ def hunting() -> tuple[str, str, str]:
     found = sum(r.get("result_count", 0) > 0 for r in results.values())
     return (
         (PASS if ok else FAIL),
-        f"{len(ids)} hunts, results for {len(ids) - len(missing)}; {found} found activity",
+        f"{len(ids)} hunts, recorded results for {len(ids) - len(missing)}; {found} found activity",
         "hunts/hypotheses.json, artifacts/hunts/",
     )
 
@@ -234,7 +242,9 @@ def routing() -> tuple[str, str, str]:
     ok, summary = pytest("tests/test_integrations.py")
     live = (ROOT / "docs" / "live-verification.md").read_text(encoding="utf-8")
     dated = re.search(r"- Date: (\d{4}-\d{2}-\d{2})\n- Status: (\w[\w ]*)", live)
-    status = PASS if ok and dated else FAIL
+    # The live result decides the status: Verified is Pass, Not verified stays Not verified.
+    live_status = {"Verified": PASS, "Not verified": NOT_VERIFIED}.get(dated.group(2).strip() if dated else "", FAIL)
+    status = FAIL if not ok else live_status
     return (
         status,
         f"mock tests {summary}; live result {dated.group(2)} on {dated.group(1)}"
@@ -335,7 +345,7 @@ def wireguard() -> tuple[str, str, str]:
     ok = bool(handshake) and ping
     return (
         (PASS if ok else FAIL),
-        f"handshake {handshake.group(1) if handshake else 'missing'}; ping through the tunnel "
+        f"recorded run: handshake {handshake.group(1) if handshake else 'missing'}; ping through the tunnel "
         f"{'0% loss' if ping else 'not recorded'}",
         "artifacts/network/wireguard-run.txt",
     )
@@ -403,7 +413,8 @@ def python_quality() -> tuple[str, str, str]:
     ok = ruff.returncode == 0 and mypy.returncode == 0 and cov.returncode == 0 and percent >= 85
     return (
         (PASS if ok else FAIL),
-        f"ruff exit {ruff.returncode}; mypy exit {mypy.returncode}; pytest exit "
+        f"library scope, capture drivers excluded (72% with them on 2026-11-17); ruff exit {ruff.returncode}; "
+        f"mypy exit {mypy.returncode}; pytest exit "
         f"{cov.returncode}; coverage {percent}% (floor 85)",
         "pyproject.toml",
     )
@@ -418,7 +429,7 @@ def zeek_falco_web() -> tuple[str, str, str]:
     ok = zeek.returncode == 0 and len(falco_rules) >= 3 and len(web_rules) == 3
     return (
         (PASS if ok else FAIL),
-        f"Zeek counts match tshark: {zeek.returncode == 0}; Falco rules seen "
+        f"Zeek counts match tshark (rerun): {zeek.returncode == 0}; Falco rules in the recorded run "
         f"{len(falco_rules)}; Juice Shop rules raised {sorted(web_rules)}",
         "artifacts/zeek/, artifacts/falco/web01-events.json, artifacts/web/",
     )
@@ -438,11 +449,14 @@ def hygiene() -> tuple[str, str, str]:
     # in git: local tool folders, private notes, keys and .env.
     tooling = run("git", "ls-files", "--cached", "--ignored", "--exclude-standard").stdout.split()
     tooling += [f for f in tracked if f.endswith((".key", ".pem")) or f == ".env"]
+    # Works in any clone, without local ignore rules: editor and tool folders are hidden top-level
+    # folders, and the only hidden folder the project tracks is .github.
+    tooling += [f for f in tracked if f.startswith(".") and "/" in f and not f.startswith(".github/")]
     leaks = (
         run("gitleaks", "git", "--no-banner", "--redact", "--log-opts=--all", ".") if shutil.which("gitleaks") else None
     )
     style = run(
-        "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/check-style.ps1", "-Path", "."
+        powershell(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/check-style.ps1", "-Path", "."
     )
     claims = [
         f
@@ -490,11 +504,15 @@ def agent_evidence() -> tuple[str, str, str]:
     ]
     if not (ROOT / "private").is_dir():
         return NOT_VERIFIED, "private/ is not in this checkout (it is ignored by git)", "private/"
-    return (PASS if not empty else FAIL), f"missing or empty: {empty or 'none'}", "private/ (ignored by git)"
+    return (
+        (PASS if not empty else FAIL),
+        f"owner-held evidence, not in git (a clone shows Not verified); missing or empty: {empty or 'none'}",
+        "private/ (ignored by git)",
+    )
 
 
 def images() -> tuple[str, str, str]:
-    proc = run("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/check-readme-images.ps1")
+    proc = run(powershell(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/check-readme-images.ps1")
     return (
         (PASS if proc.returncode == 0 else FAIL),
         proc.stdout.strip().splitlines()[-1] if proc.stdout else "no output",

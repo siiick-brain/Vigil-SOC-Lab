@@ -66,8 +66,9 @@ flowchart LR
 
 ## Quick start
 
-Once per machine, set the kernel value the indexer needs:
-`powershell -ExecutionPolicy Bypass -File scripts/set-wsl-sysctl.ps1`. Then:
+On Windows with Docker Desktop (WSL 2 backend), once per machine, set the kernel value the indexer
+needs with `powershell -ExecutionPolicy Bypass -File scripts/set-wsl-sysctl.ps1` and turn on the
+commit hooks with `git config core.hooksPath scripts/hooks`. Then, in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/init-env.ps1        # credentials into the ignored .env
@@ -119,8 +120,8 @@ Controls:
 - Published ports bind to 127.0.0.1; endpoints and Juice Shop sit on internal Docker networks with no
   route out ([ADR 0004](docs/adr/0004-lab-isolation.md), [zero trust](docs/zero-trust.md)).
 - Every simulation and the phishing sender refuse a target outside the lab subnet; tests prove it.
-- Secrets live only in the ignored `.env`; the simulator mounts only its own code; a pre-commit hook and
-  CI scan for secrets with gitleaks.
+- Secrets live only in the ignored `.env`; the simulator mounts only its own code; CI scans the full
+  history with gitleaks; the pre-commit hook scans staged changes once `core.hooksPath` is set.
 - Container images and GitHub Actions are pinned by digest and commit SHA.
 
 Limits:

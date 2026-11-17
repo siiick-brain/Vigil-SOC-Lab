@@ -89,7 +89,53 @@ def test_test_backed_checks_report_pass_or_not_verified_without_the_lab() -> Non
         results = {check.__name__: check() for check in (
             gate.incident_response, gate.routing, gate.risk, gate.auth_logs, gate.lab_safety, gate.agent_evidence,
             gate.detection_engineering, gate.phishing, gate.firewall)}
-    for name in ("incident_response", "routing", "risk", "auth_logs", "lab_safety", "agent_evidence"):
+    for name in ("incident_response", "routing", "risk", "auth_logs", "lab_safety"):
         assert results[name][0] == gate.PASS, (name, results[name][1])
+    # private/ is ignored by git: present on the owner's machine, absent in a clone or CI.
+    expected = gate.PASS if (gate.ROOT / "private").is_dir() else gate.NOT_VERIFIED
+    assert results["agent_evidence"][0] == expected
     for name in ("detection_engineering", "phishing", "firewall"):  # live parts need the lab
         assert results[name][0] == gate.NOT_VERIFIED, (name, results[name][1])
+
+
+def test_routing_follows_the_live_status(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    live = tmp_path / "docs" / "live-verification.md"
+    with patch.object(gate, "ROOT", tmp_path), patch.object(gate, "pytest", return_value=(True, "20 passed")):
+        for written, expected in (("Verified", gate.PASS), ("Not verified", gate.NOT_VERIFIED), ("Failed", gate.FAIL)):
+            live.write_text(f"""# Live
+
+- Date: 2026-11-17
+- Status: {written}
+""", encoding="utf-8")
+            assert gate.routing()[0] == expected, written
+
+
+def test_a_skipped_test_never_counts_as_a_pass(tmp_path: Path) -> None:
+    (tmp_path / "test_skip.py").write_text('''import pytest
+
+
+def test_ok():
+    pass
+
+
+@pytest.mark.skip
+def test_skipped():
+    pass
+''', encoding="utf-8")
+    ok, summary = gate.pytest(str(tmp_path / "test_skip.py"))
+    assert not ok and "skipped" in summary
+
+
+def test_hygiene_flags_a_tracked_hidden_tool_folder() -> None:
+    tracked = " ".join(["README.md", ".github/workflows/ci.yml", ".toolcache/settings.json"])
+    real_run = gate.run
+
+    def fake_run(*args: str, timeout: int = 1800) -> object:
+        if args[:2] == ("git", "ls-files") and len(args) == 2:
+            return type("P", (), {"stdout": tracked, "returncode": 0})()
+        return real_run(*args, timeout=timeout)
+
+    with patch.object(gate, "run", side_effect=fake_run):
+        status, detail, _ = gate.hygiene()
+    assert status == gate.FAIL and ".toolcache/settings.json" in detail
