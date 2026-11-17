@@ -2,10 +2,9 @@ import ipaddress
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-
 
 LAB_NETWORK = ipaddress.ip_network("172.30.0.0/24")
 ALLOWED_OUTCOMES = {"success", "failure", "blocked"}
@@ -27,7 +26,7 @@ def build_event(
         raise ValueError("outcome must be success, failure or blocked")
 
     return {
-        "timestamp": timestamp or datetime.now(timezone.utc).isoformat(
+        "timestamp": timestamp or datetime.now(UTC).isoformat(
             timespec="seconds"
         ).replace("+00:00", "Z"),
         "srcip": str(address),

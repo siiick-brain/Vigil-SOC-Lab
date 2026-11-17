@@ -1,12 +1,12 @@
 import argparse
 import json
 import re
-import sys
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from datetime import datetime, time, timezone
+from datetime import UTC, datetime, time
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any
 
 MONTHS = {
     "Jan": 1,
@@ -82,7 +82,7 @@ def parse_timestamp(
         hour,
         minute,
         second,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 
@@ -336,7 +336,8 @@ def render_markdown_report(analysis: dict[str, Any]) -> str:
         )
         for item in detections["brute_force"]:
             lines.append(
-                f"| {item['source_ip']} | {item['failure_count']} | {item['window_minutes']} | {item['last_timestamp']} |"
+                f"| {item['source_ip']} | {item['failure_count']} | {item['window_minutes']} "
+                f"| {item['last_timestamp']} |"
             )
         lines.append("")
 

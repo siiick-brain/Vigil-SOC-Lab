@@ -7,7 +7,6 @@ from typing import Any
 from wazuh.integrations.custom_jira import route_to_jira
 from wazuh.integrations.custom_slack import send_alert
 
-
 REAL_MODE_VARIABLES = ("SLACK_WEBHOOK_URL", "JIRA_URL", "JIRA_USER", "JIRA_API_TOKEN")
 
 

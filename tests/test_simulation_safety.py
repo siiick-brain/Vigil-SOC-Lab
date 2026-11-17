@@ -1,23 +1,22 @@
 import ipaddress
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import simulate.authorized_keys_change as sim_auth_keys
 import simulate.common as sim_common
+import simulate.cron_modification as sim_cron
+import simulate.log_truncation as sim_log_trunc
+import simulate.port_scan as sim_scan
 import simulate.ssh_brute_force as sim_brute_force
 import simulate.ssh_success_after_failure as sim_ssh_success
 import simulate.sudo_shell as sim_sudo
 import simulate.user_creation as sim_useradd
-import simulate.cron_modification as sim_cron
-import simulate.log_truncation as sim_log_trunc
-import simulate.authorized_keys_change as sim_auth_keys
-import simulate.port_scan as sim_scan
-
 
 EXTERNAL_TARGETS = (
     "8.8.8.8",

@@ -9,7 +9,6 @@ from tools.configure_ingestion import (
     configure_running_manager,
 )
 
-
 DEFAULT_CONFIG = """<ossec_config>
   <global><alerts_log>yes</alerts_log></global>
 </ossec_config>

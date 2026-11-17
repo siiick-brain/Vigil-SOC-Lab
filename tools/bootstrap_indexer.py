@@ -2,7 +2,6 @@ import os
 import subprocess
 from pathlib import Path
 
-
 INDEXER_CONFIG = "/usr/share/wazuh-indexer/config"
 SECURITY_ADMIN = (
     "/usr/share/wazuh-indexer/plugins/opensearch-security/tools/securityadmin.sh"
@@ -167,7 +166,7 @@ ln -s "$config_dir" /etc/wazuh-indexer
 config_link_created=1
 printf 'indexer_username: admin\\nindexer_password: %s\\nindexer_username: kibanaserver\\nindexer_password: %s\\n' "$INDEXER_PASSWORD" "$DASHBOARD_SERVICE_PASSWORD" > "$password_file"
 {PASSWORD_TOOL} -f "$password_file" -c {INDEXER_CONFIG}/certs/admin.pem -k {INDEXER_CONFIG}/certs/admin-key.pem -v
-"""
+"""  # noqa: E501 (shell script kept verbatim)
     _run(
         [
             "docker",

@@ -41,7 +41,7 @@ def _run(tmp_path: Path, env_text: str, router_output: dict | None = None, route
         args += ["-AlertPath", str(alert)]
     if not real_router:
         args += ["-RouterScript", str(router)]
-    proc = subprocess.run(args + (extra or []), capture_output=True, text=True, cwd=ROOT, timeout=180)
+    proc = subprocess.run(args + (extra or []), capture_output=True, text=True, cwd=ROOT, timeout=180, check=False)
     return proc, out.read_text(encoding="utf-8-sig") if out.exists() else ""
 
 

@@ -16,7 +16,7 @@ def compute_dedupe_hash(alert: dict[str, Any]) -> str:
     agent = alert.get("agent", {})
     agent_name = agent.get("name", "central") if isinstance(agent, dict) else str(agent)
     srcip = alert.get("data", {}).get("srcip", "0.0.0.0")
-    digest = hashlib.sha256(f"{rule_id}|{agent_name}|{srcip}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(f"{rule_id}|{agent_name}|{srcip}".encode()).hexdigest()
     return f"vigil-{digest[:16]}"
 
 

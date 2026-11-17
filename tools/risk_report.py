@@ -1,8 +1,8 @@
 import argparse
 import csv
-import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CSV = ROOT / "risk" / "register.csv"
@@ -51,13 +51,13 @@ def build_heatmap(
     impact_key: str = "Residual_Impact",
 ) -> dict[int, dict[int, list[str]]]:
     matrix: dict[int, dict[int, list[str]]] = {
-        l: {i: [] for i in range(1, 6)} for l in range(1, 6)
+        likelihood: {i: [] for i in range(1, 6)} for likelihood in range(1, 6)
     }
     for e in entries:
-        l = int(e[likelihood_key])
+        likelihood = int(e[likelihood_key])
         i = int(e[impact_key])
-        if 1 <= l <= 5 and 1 <= i <= 5:
-            matrix[l][i].append(e["Risk_ID"])
+        if 1 <= likelihood <= 5 and 1 <= i <= 5:
+            matrix[likelihood][i].append(e["Risk_ID"])
     return matrix
 
 
@@ -66,10 +66,10 @@ def render_heatmap_table(matrix: dict[int, dict[int, list[str]]]) -> list[str]:
         "| Likelihood \\ Impact | 1 (Insignificant) | 2 (Minor) | 3 (Moderate) | 4 (Major) | 5 (Catastrophic) |",
         "|---|---|---|---|---|---|",
     ]
-    for l in range(5, 0, -1):
-        row = [f"**{l}**"]
+    for likelihood in range(5, 0, -1):
+        row = [f"**{likelihood}**"]
         for i in range(1, 6):
-            items = matrix[l][i]
+            items = matrix[likelihood][i]
             cell = ", ".join(items) if items else "-"
             row.append(cell)
         lines.append("| " + " | ".join(row) + " |")

@@ -1,9 +1,8 @@
 import json
-import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -13,7 +12,6 @@ sys.path.insert(0, str(ROOT))
 import wazuh.integrations.custom_jira as jira_integration
 import wazuh.integrations.custom_slack as slack_integration
 import wazuh.integrations.router as integration_router
-
 
 SAMPLE_ALERT = {
     "timestamp": "2026-11-02T10:00:00Z",
@@ -114,7 +112,7 @@ def test_jira_comments_on_repeat_ticket(monkeypatch) -> None:
 def test_jira_enforces_hourly_action_cap_from_local_state(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("INTEGRATION_MODE", "mock")
     state = tmp_path / "cap.json"
-    hour = datetime(2026, 11, 2, 10, 5, tzinfo=timezone.utc)
+    hour = datetime(2026, 11, 2, 10, 5, tzinfo=UTC)
     mock_client = MagicMock()
     mock_client.search_issues.return_value = [{"key": "SEC-101"}]
     mock_client.add_comment.return_value = {"id": "1"}
@@ -128,7 +126,7 @@ def test_jira_enforces_hourly_action_cap_from_local_state(monkeypatch, tmp_path)
     assert res["action"] == "rate_capped" and res["cap"] == 3
     assert mock_client.add_comment.call_count == 3
 
-    next_hour = datetime(2026, 11, 2, 11, 0, tzinfo=timezone.utc)
+    next_hour = datetime(2026, 11, 2, 11, 0, tzinfo=UTC)
     res = jira_integration.route_to_jira(
         SAMPLE_ALERT, client=mock_client, hourly_cap=3, state_path=state, now=next_hour)
     assert res["action"] == "commented"

@@ -15,7 +15,6 @@ No real email addresses appear in this file.
 
 import argparse
 import os
-import re
 import smtplib
 import socket
 import sys

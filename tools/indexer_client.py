@@ -7,7 +7,6 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-
 DEFAULT_INDEXER_URL = "https://127.0.0.1:9200"
 ALERT_INDEX_PATTERN = "wazuh-alerts-4.x-*"
 

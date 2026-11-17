@@ -3,7 +3,6 @@ import os
 import subprocess
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_FILE = ROOT / "lab" / "compose.yml"
 FAKE_ENV = {

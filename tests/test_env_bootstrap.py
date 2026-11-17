@@ -3,7 +3,6 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 BOOTSTRAP = ROOT / "scripts" / "init-env.ps1"
 REQUIRED_KEYS = {

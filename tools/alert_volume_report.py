@@ -1,6 +1,6 @@
 import argparse
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -10,8 +10,8 @@ if __package__:
         read_indexer_password,
         search_alerts,
     )
-else:
-    from indexer_client import (
+else:  # run as a script from tools/
+    from indexer_client import (  # type: ignore[import-not-found,no-redef]
         DEFAULT_INDEXER_URL,
         read_indexer_password,
         search_alerts,
@@ -92,7 +92,7 @@ def main() -> None:
     else:
         if args.minutes < 1:
             parser.error("--minutes must be at least 1")
-        end = datetime.now(timezone.utc)
+        end = datetime.now(UTC)
         start = end - timedelta(minutes=args.minutes)
         start_time = start.isoformat(timespec="seconds").replace("+00:00", "Z")
         end_time = end.isoformat(timespec="seconds").replace("+00:00", "Z")

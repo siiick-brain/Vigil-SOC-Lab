@@ -4,8 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from tools.bootstrap_indexer import bootstrap_indexer
-from tools.bootstrap_indexer import _run
+from tools.bootstrap_indexer import _run, bootstrap_indexer
 
 
 def write_env(root: Path) -> None:

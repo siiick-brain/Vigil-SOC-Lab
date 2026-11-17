@@ -1,0 +1,48 @@
+[project]
+name = "vigil-soc-lab"
+version = "0.1.0"
+description = "One-PC lab SOC built on Wazuh: detections, simulations and response material"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [".orchestrator", "graphify-out", "private"]
+# The manager runs the integrations with its bundled Python 3.10 (checked in scripts/ci-rule-tests.sh).
+per-file-target-version = { "wazuh/integrations/*.py" = "py310" }
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, pyupgrade, bugbear and subprocess check= discipline.
+select = ["E", "F", "W", "I", "UP", "B", "PLW1510"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts outside a package put the repository root on sys.path before importing project modules.
+"{network-lab,web-lab,falco,scripts,simulate}/**/*.py" = ["E402"]
+# Tests hold recorded log lines and samples that are compared byte for byte; they stay on one line.
+"tests/**/*.py" = ["E402", "E501"]
+
+[tool.mypy]
+files = ["tools"]
+strict = true
+# tools/ is a namespace package imported from the repository root.
+explicit_package_bases = true
+mypy_path = "."
+python_version = "3.12"
+
+[[tool.mypy.overrides]]
+module = ["yaml"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.coverage.run]
+# Library code only. The Docker driver scripts (network-lab, web-lab, falco/run_falco.py) need the
+# running lab and are checked by their live runs and recorded artifacts instead.
+source = ["tools", "wazuh", "simulate", "phishing-sim", "scripts"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true

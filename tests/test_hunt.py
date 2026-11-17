@@ -5,7 +5,6 @@ from pathlib import Path
 
 import tools.hunt as hunt
 
-
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FIELDS = {
     "id",

@@ -1,12 +1,7 @@
 """Tests for the EML analyzer tool."""
 
-import json
-import os
 import sys
-import textwrap
 from pathlib import Path
-
-import pytest
 
 REPO_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(REPO_ROOT))
@@ -14,7 +9,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from tools.eml_analyzer import (
     analyze_eml,
     parse_auth_results,
-    parse_received_chain,
     parse_reply_to_mismatch,
     parse_urls,
 )

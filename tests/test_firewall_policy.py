@@ -21,7 +21,7 @@ PROBE_IP = "172.30.0.52"
 
 
 def _policy() -> list[str]:
-    return [l.strip() for l in UFW_POLICY.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+    return [line.strip() for line in UFW_POLICY.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
 
 
 def test_ufw_policy_matches_the_iptables_rules() -> None:
@@ -36,20 +36,20 @@ def test_ufw_policy_matches_the_iptables_rules() -> None:
 
 
 def test_ssh_is_rate_limited_not_only_its_log() -> None:
-    lines = [l for l in ENTRYPOINT.replace("\\\n", " ").splitlines() if "--dport 22" in l]
-    set_at = next(i for i, l in enumerate(lines) if "--name ssh --set" in l)
-    drop_at = next(i for i, l in enumerate(lines) if "--update" in l and "--hitcount 6" in l and l.rstrip().endswith("-j DROP"))
-    accept_at = next(i for i, l in enumerate(lines) if l.rstrip().endswith("-j ACCEPT"))
+    lines = [line for line in ENTRYPOINT.replace("\\\n", " ").splitlines() if "--dport 22" in line]
+    set_at = next(i for i, line in enumerate(lines) if "--name ssh --set" in line)
+    drop_at = next(i for i, line in enumerate(lines) if "--update" in line and "--hitcount 6" in line and line.rstrip().endswith("-j DROP"))
+    accept_at = next(i for i, line in enumerate(lines) if line.rstrip().endswith("-j ACCEPT"))
     # Regression: the limit applied only to the log rule and every SSH connection was accepted.
     assert set_at < drop_at < accept_at
-    over_limit_log = next(l for l in lines if "--hitcount 6" in l and "NFLOG" in l)
+    over_limit_log = next(line for line in lines if "--hitcount 6" in line and "NFLOG" in line)
     assert "-m limit" in over_limit_log  # a flood must not write one log line per attempt
 
 
 def _lab_running() -> bool:
     if not shutil.which("docker"):
         return False
-    probe = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", FIREWALL], capture_output=True, text=True)
+    probe = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", FIREWALL], capture_output=True, text=True, check=False)
     return probe.stdout.strip() == "true"
 
 
@@ -60,13 +60,13 @@ def _nc(port: int) -> str:
     out = subprocess.run(
         ["docker", "run", "--rm", "--network", "vigil-soc-lab", "--ip", PROBE_IP, NETSHOOT,
          "sh", "-c", f"nc -zv -w 3 172.30.0.30 {port} 2>&1; true"],
-        capture_output=True, text=True, timeout=60)
+        capture_output=True, text=True, timeout=60, check=False)
     return out.stdout + out.stderr
 
 
 @live
 def test_live_rules_match_the_policy() -> None:
-    rules = subprocess.run(["docker", "exec", FIREWALL, "iptables", "-S"], capture_output=True, text=True).stdout
+    rules = subprocess.run(["docker", "exec", FIREWALL, "iptables", "-S"], capture_output=True, text=True, check=False).stdout
     assert "-P INPUT DROP" in rules and "-P FORWARD DROP" in rules
     assert re.search(r"--hitcount 6 .*-j DROP", rules) and 'action=DROP' in rules
 
@@ -83,9 +83,9 @@ def test_seventh_rapid_ssh_connection_is_dropped() -> None:
     # A fresh source address each run, so recent stamps from an earlier run cannot skew the count.
     source = f"172.30.0.{random.randint(100, 119)}"  # clear of the fixed lab addresses (nginx is .71)
     out = subprocess.run(["docker", "run", "--rm", "--network", "vigil-soc-lab", "--ip", source, NETSHOOT,
-                          "sh", "-c", script], capture_output=True, text=True, timeout=120)
-    lines = [l.lower() for l in (out.stdout + out.stderr).splitlines() if "172.30.0.30" in l]
-    assert sum("refused" in l for l in lines) == 5
+                          "sh", "-c", script], capture_output=True, text=True, timeout=120, check=False)
+    lines = [line.lower() for line in (out.stdout + out.stderr).splitlines() if "172.30.0.30" in line]
+    assert sum("refused" in line for line in lines) == 5
     assert "timed out" in lines[-1]
 
 
@@ -94,8 +94,8 @@ def test_wazuh_indexes_the_blocked_probe() -> None:
     from tools.fetch_latest_alert import newest
 
     password = os.environ.get("INDEXER_PASSWORD") or next(
-        (l.split("=", 1)[1].strip() for l in (ROOT / ".env").read_text(encoding="utf-8").splitlines()
-         if l.startswith("INDEXER_PASSWORD=")), "")
+        (line.split("=", 1)[1].strip() for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines()
+         if line.startswith("INDEXER_PASSWORD=")), "")
     if not password:
         pytest.skip("INDEXER_PASSWORD is not available")
     before = newest(password, "100109", PROBE_IP)

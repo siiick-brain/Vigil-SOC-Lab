@@ -8,6 +8,7 @@ import json
 import struct
 import sys
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,7 @@ MAGICS = {b"\xd4\xc3\xb2\xa1": "<", b"\xa1\xb2\xc3\xd4": ">", b"\x4d\x3c\xb2\xa1
 FIN, SYN, RST, ACK = 0x01, 0x02, 0x04, 0x10
 
 
-def _packets(data: bytes, name: str):
+def _packets(data: bytes, name: str) -> Iterator[bytes]:
     endian = MAGICS.get(data[:4])
     if endian is None or len(data) < 24:
         raise ValueError(f"{name} is not a pcap file")
@@ -73,9 +74,9 @@ def summarize(path: Path) -> dict[str, Any]:
 
 def summarize_bytes(data: bytes, name: str = "<bytes>") -> dict[str, Any]:
     addresses: set[str] = set()
-    tcp = {"syn": 0, "syn_ack": 0, "fin": 0, "rst": 0, "retransmitted_segments": 0}
+    tcp: dict[str, Any] = {"syn": 0, "syn_ack": 0, "fin": 0, "rst": 0, "retransmitted_segments": 0}
     syn_by_port: Counter[int] = Counter()
-    seen: Counter[tuple] = Counter()
+    seen: Counter[tuple[Any, ...]] = Counter()
     dns: dict[str, Any] = {"queries": 0, "rcodes": [], "names": []}
     tls: dict[str, Any] = {"client_hello": 0, "server_hello": 0, "tls13": False}
     count = 0

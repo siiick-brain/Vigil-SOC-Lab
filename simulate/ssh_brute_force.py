@@ -48,7 +48,8 @@ def run(
         except (common.paramiko.SSHException, OSError) as err:
             return common.finish(SCENARIO, valid_ip, False, f"stopped after {failures} failures: {type(err).__name__}")
         else:
-            return common.finish(SCENARIO, valid_ip, False, "a list password was accepted; change the endpoint password")
+            return common.finish(SCENARIO, valid_ip, False,
+                                 "a list password was accepted; change the endpoint password")
         finally:
             client.close()
     ok = failures == len(passwords) and failures > 0

@@ -21,7 +21,8 @@ delegates to the Python integration:
 # Called by Wazuh with args: <alert_file> <api_key> <hook_url> <alert_id> <rule_id> <agent> <all_fields>
 set -e
 . /run/secrets/vigil-integration-env
-exec python3 /var/ossec/integrations/router.py "$@"
+# Wazuh's bundled Python 3.10; the image's python3 is 3.9 and cannot import the integration.
+exec /var/ossec/framework/python/bin/python3 /var/ossec/integrations/router.py "$@"
 ```
 
 The file `/run/secrets/vigil-integration-env` is a Docker secret mounted read-only

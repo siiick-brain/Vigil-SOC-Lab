@@ -123,7 +123,7 @@ def detections() -> None:
     names = " ".join(f"host{i}.nxtest.vigil.test" for i in range(1, 13))
     docker("exec", OBSERVER, "sh", "-c",
            f"for n in {names}; do dig +tries=1 +time=1 @{DNS_IP} $n A > /dev/null; done; "
-           f"echo | openssl s_client -connect {SERVER_IP}:8443 -tls1_3 -servername {UNEXPECTED_SNI} > /dev/null 2>&1; true")
+           f"echo | openssl s_client -connect {SERVER_IP}:8443 -tls1_3 -servername {UNEXPECTED_SNI} > /dev/null 2>&1; true")  # noqa: E501 (verbatim command or sample)
 
 
 # name -> (namespace container, capture filter, traffic)
@@ -150,7 +150,8 @@ def main(names: list[str]) -> int:
         corefile.write_text(COREFILE, encoding="utf-8")
         (Path(tmp) / "db.vigil.test").write_text(ZONE, encoding="utf-8")
         docker("rm", "-f", SERVER, DNS, OBSERVER, check=False)
-        docker("run", "-d", "--name", OBSERVER, "--network", NETWORK, "--ip", OBSERVER_IP, NETSHOOT, "sleep", "infinity")
+        docker("run", "-d", "--name", OBSERVER, "--network", NETWORK, "--ip", OBSERVER_IP, NETSHOOT,
+               "sleep", "infinity")
         docker("run", "-d", "--name", SERVER, "--network", NETWORK, "--ip", SERVER_IP, "--cap-add", "NET_ADMIN",
                NETSHOOT, "sleep", "infinity")
         docker("run", "-d", "--name", DNS, "--network", NETWORK, "--ip", DNS_IP, "-v", f"{tmp}:/etc/coredns:ro",

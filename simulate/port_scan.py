@@ -2,12 +2,9 @@ import argparse
 import errno
 import socket
 import subprocess
-import sys
-from pathlib import Path
 
 from simulate.common import (
     DEFAULT_FIREWALL_IP,
-    DEFAULT_WEB01_IP,
     SimulationResult,
     marker_end,
     marker_start,
@@ -17,7 +14,7 @@ from simulate.common import (
 SCENARIO = "port_scan"
 DEFAULT_PORTS = (21, 22, 80, 443, 3306, 5432, 8080, 9200, 9999)
 # nmap 7.98-r2 (published 2026-01-29), pinned by digest.
-PINNED_NMAP_IMAGE = "instrumentisto/nmap:7.98-r2@sha256:96f6ed194519b62421a1a1c57809e65a7f94d2aa1c8c25676f247e5e148c0827"
+PINNED_NMAP_IMAGE = "instrumentisto/nmap:7.98-r2@sha256:96f6ed194519b62421a1a1c57809e65a7f94d2aa1c8c25676f247e5e148c0827"  # noqa: E501 (verbatim command or sample)
 
 
 def run_socket_scan(target_ip: str, ports: tuple[int, ...] = DEFAULT_PORTS) -> int:

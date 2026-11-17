@@ -20,12 +20,12 @@ def generate_fixtures(
     auth_lines = [
         # Normal baseline morning logins (Monday Nov 2, 2026)
         "Nov  2 09:00:15 web01 sshd[1001]: Accepted publickey for labuser from 172.30.0.20 port 41234 ssh2",
-        "Nov  2 09:05:22 web01 sudo:  labuser : TTY=pts/0 ; PWD=/home/labuser ; USER=root ; COMMAND=/usr/bin/apt update",
+        "Nov  2 09:05:22 web01 sudo:  labuser : TTY=pts/0 ; PWD=/home/labuser ; USER=root ; COMMAND=/usr/bin/apt update",  # noqa: E501 (verbatim command or sample)
         "Nov  2 09:30:00 web01 sshd[1010]: Accepted password for analyst from 172.30.0.20 port 41236 ssh2",
         # Benign su session
         "Nov  2 10:15:40 web01 su: (to root) labuser on pts/0",
         # New local user addition
-        "Nov  2 10:30:12 web01 useradd[1105]: new user: name=deployer, UID=1003, GID=1003, home=/home/deployer, shell=/bin/bash",
+        "Nov  2 10:30:12 web01 useradd[1105]: new user: name=deployer, UID=1003, GID=1003, home=/home/deployer, shell=/bin/bash",  # noqa: E501 (verbatim command or sample)
         # SSH brute force attack (5 failures in rapid succession)
         "Nov  2 11:00:01 web01 sshd[1201]: Failed password for invalid user admin from 172.30.0.80 port 55101 ssh2",
         "Nov  2 11:00:03 web01 sshd[1202]: Failed password for invalid user root from 172.30.0.80 port 55102 ssh2",
@@ -47,7 +47,7 @@ def generate_fixtures(
     secure_lines = [
         # RHEL / Rocky secure log format
         "Nov  2 09:00:10 db01 sshd[2001]: Accepted publickey for dba from 172.30.0.21 port 39101 ssh2",
-        "Nov  2 09:12:00 db01 sudo:  dba : TTY=pts/0 ; PWD=/var/lib ; USER=root ; COMMAND=/usr/bin/systemctl status postgresql",
+        "Nov  2 09:12:00 db01 sudo:  dba : TTY=pts/0 ; PWD=/var/lib ; USER=root ; COMMAND=/usr/bin/systemctl status postgresql",  # noqa: E501 (verbatim command or sample)
         "Nov  2 11:15:01 db01 sshd[2101]: Failed password for invalid user guest from 172.30.0.80 port 57101 ssh2",
         "Nov  2 11:15:03 db01 sshd[2102]: Failed password for invalid user guest from 172.30.0.80 port 57102 ssh2",
         "Nov  2 11:15:05 db01 sshd[2103]: Failed password for invalid user guest from 172.30.0.80 port 57103 ssh2",

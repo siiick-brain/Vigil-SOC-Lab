@@ -3,7 +3,6 @@ import os
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 PLAYBOOK_MAP = {
@@ -94,8 +93,10 @@ def send_alert(alert: dict[str, Any]) -> dict[str, Any]:
             with urlopen(req, timeout=10) as resp:
                 body = resp.read().decode("utf-8")
                 return {"status": "delivered", "response": body}
-        except (URLError, TimeoutError, OSError) as err:
-            raise RuntimeError(f"Slack delivery failed: {err}") from None
+        except OSError as err:  # URLError and TimeoutError are subclasses
+            # The webhook URL is a secret; keep it out of the error even when the reason quotes it.
+            reason = str(err).replace(webhook_url, "[webhook]")
+            raise RuntimeError(f"Slack delivery failed: {reason}") from None
 
     # Mock mode for CI and test isolation
     payload = build_slack_blocks(alert)

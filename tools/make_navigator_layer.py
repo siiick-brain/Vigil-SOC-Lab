@@ -4,7 +4,6 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 RULES_PATH = ROOT / "wazuh" / "rules" / "vigil_rules.xml"
 DEFAULT_OUTPUT = ROOT / "artifacts" / "vigil-attack-layer.json"

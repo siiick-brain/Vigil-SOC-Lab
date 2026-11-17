@@ -2,7 +2,6 @@ from types import SimpleNamespace
 
 import simulate.run_all as run_all
 
-
 EXPECTED_CASES = (
     "ssh_brute_force",
     "ssh_success_after_failures",

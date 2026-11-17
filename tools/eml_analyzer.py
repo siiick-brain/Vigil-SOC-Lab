@@ -21,7 +21,7 @@ import json
 import re
 import sys
 from pathlib import Path
-
+from typing import Any
 
 # Patterns
 _AUTH_RESULT_RE = re.compile(
@@ -40,7 +40,7 @@ def _defang(url: str) -> str:
     return url.replace(".", "[.]").replace("://", "[://]")
 
 
-def parse_auth_results(msg: email.message.Message) -> dict:
+def parse_auth_results(msg: email.message.Message) -> dict[str, Any]:
     """Extract SPF, DKIM and DMARC verdicts from Authentication-Results headers."""
     results = {"spf": "none", "dkim": "none", "dmarc": "none"}
     for header_value in msg.get_all("Authentication-Results") or []:
@@ -86,7 +86,7 @@ def parse_urls(msg: email.message.Message) -> list[str]:
             continue
         try:
             body = part.get_payload(decode=True)
-            if body is None:
+            if not isinstance(body, bytes):
                 continue
             text = body.decode("utf-8", errors="replace")
         except Exception:
@@ -96,7 +96,7 @@ def parse_urls(msg: email.message.Message) -> list[str]:
     return urls
 
 
-def parse_attachment_hashes(msg: email.message.Message) -> list[dict]:
+def parse_attachment_hashes(msg: email.message.Message) -> list[dict[str, Any]]:
     """Return SHA-256 hashes of attachment payloads."""
     hashes = []
     for part in msg.walk():
@@ -105,14 +105,14 @@ def parse_attachment_hashes(msg: email.message.Message) -> list[dict]:
             continue
         filename = part.get_filename() or "unnamed"
         payload = part.get_payload(decode=True)
-        if payload is None:
+        if not isinstance(payload, bytes):
             continue
         sha256 = hashlib.sha256(payload).hexdigest()
         hashes.append({"filename": filename, "sha256": sha256, "size_bytes": len(payload)})
     return hashes
 
 
-def analyze_eml(path: Path) -> dict:
+def analyze_eml(path: Path) -> dict[str, Any]:
     """Parse one .eml file and return a report dict."""
     raw = path.read_bytes()
     msg = email.message_from_bytes(raw, policy=email.policy.compat32)
@@ -151,7 +151,7 @@ def analyze_eml(path: Path) -> dict:
     }
 
 
-def analyze_paths(paths: list[Path]) -> list[dict]:
+def analyze_paths(paths: list[Path]) -> list[dict[str, Any]]:
     """Analyze a list of .eml file paths and return reports."""
     reports = []
     for path in paths:

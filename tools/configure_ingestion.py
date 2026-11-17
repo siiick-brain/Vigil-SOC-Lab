@@ -4,7 +4,6 @@ import re
 import subprocess
 from pathlib import Path
 
-
 LAB_NETWORK = ipaddress.ip_network("172.30.0.0/24")
 CONFIG_MARKER = "<!-- vigil-ingestion -->"
 
@@ -197,7 +196,10 @@ def configure_api_timeout(api_config: Path, seconds: int = 30) -> bool:
         while end < len(lines) and (lines[end].startswith((" ", "\t")) or lines[end].strip() == ""):
             end += 1
         children = [i for i in range(start + 1, end) if lines[i].strip()]
-        indent = re.match(r"^\s*", lines[children[0]]).group(0) if children else "  "
+        indent = "  "
+        if children:
+            first = lines[children[0]]
+            indent = first[: len(first) - len(first.lstrip())]
         wanted = f"{indent}request_timeout: {seconds}"
         timeout_line = re.compile(r"^\s+request_timeout:\s*(\d+)\s*(#.*)?$")
         current = next((i for i in children if timeout_line.match(lines[i])), None)

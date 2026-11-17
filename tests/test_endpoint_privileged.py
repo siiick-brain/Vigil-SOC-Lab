@@ -21,7 +21,7 @@ def test_both_endpoints_install_sudo_and_cron() -> None:
 
 
 def test_sudoers_grants_only_the_simulation_commands_to_labuser() -> None:
-    lines = [l for l in SUDOERS.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
+    lines = [line for line in SUDOERS.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
     assert len(lines) == 1
     user, rest = lines[0].split(None, 1)
     assert user == "labuser"

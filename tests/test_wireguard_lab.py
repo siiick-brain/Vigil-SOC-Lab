@@ -16,7 +16,7 @@ KEY = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{42}[AEIMQUYcgkosw480]=")  # a
 
 def test_key_directory_is_ignored_by_git() -> None:
     result = subprocess.run(["git", "check-ignore", "network-lab/wireguard/keys/gateway.key"], cwd=ROOT,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, check=False)
     assert result.returncode == 0
 
 
@@ -67,7 +67,7 @@ def test_gen_keys_refuses_the_template_directory(tmp_path) -> None:
     if not shutil.which("sh"):
         import pytest
         pytest.skip("needs a POSIX shell")
-    result = subprocess.run(["sh", str(WG / "gen-keys.sh"), str(WG)], capture_output=True, text=True)
+    result = subprocess.run(["sh", str(WG / "gen-keys.sh"), str(WG)], capture_output=True, text=True, check=False)
     assert result.returncode != 0 and "keys" in result.stderr
     assert "PLACEHOLDER" in (WG / "gateway.conf").read_text(encoding="utf-8")
 
@@ -80,7 +80,7 @@ def test_recorded_run_shows_handshake_ping_split_routes_and_rotation() -> None:
     assert "10.200.0.1 dev wg0" in run and "172.30.0.20 dev eth0" in run
     assert "mtu 1420" in run and "== rotated" in run
     # wg prints "private key: (hidden)"; any other value would be a leak.
-    assert all(l.strip() == "private key: (hidden)" for l in run.splitlines() if "private key" in l.lower())
+    assert all(line.strip() == "private key: (hidden)" for line in run.splitlines() if "private key" in line.lower())
     # No full-length key at all: public keys are shortened so secret scanners stay quiet.
     assert not KEY.search(run)
     assert re.search(r"public key: [A-Za-z0-9+/]{8}\.\.\.", run)

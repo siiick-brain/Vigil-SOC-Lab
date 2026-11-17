@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,7 +29,8 @@ OUT = ROOT / "artifacts" / "network" / "wireguard-run.txt"
 
 
 def sh(container: str, command: str) -> str:
-    result = subprocess.run(["docker", "exec", container, "sh", "-c", command], capture_output=True, text=True)
+    result = subprocess.run(["docker", "exec", container, "sh", "-c", command],
+                            capture_output=True, text=True, check=False)
     if result.returncode != 0:
         raise RuntimeError(f"{container}: {command.split()[0]} failed: {result.stderr.strip()}")
     return result.stdout.strip()
@@ -51,8 +52,8 @@ def new_key(container: str) -> str:
 def main() -> int:
     for address in (GATEWAY_IP, ANALYST_IP):
         validate_lab_target(address)
-    log = [f"== recorded {datetime.now(timezone.utc).isoformat(timespec='seconds')}"]
-    subprocess.run(["docker", "rm", "-f", GATEWAY, ANALYST], capture_output=True)
+    log = [f"== recorded {datetime.now(UTC).isoformat(timespec='seconds')}"]
+    subprocess.run(["docker", "rm", "-f", GATEWAY, ANALYST], capture_output=True, check=False)
     try:
         for name, ip in ((GATEWAY, GATEWAY_IP), (ANALYST, ANALYST_IP)):
             subprocess.run(["docker", "run", "-d", "--name", name, "--network", NETWORK, "--ip", ip,
@@ -60,9 +61,9 @@ def main() -> int:
         gw_pub, an_pub = new_key(GATEWAY), new_key(ANALYST)
         # Gateway: tunnel address plus a protected network on a dummy interface behind it.
         sh(GATEWAY, "ip link add wg0 type wireguard && "
-                    f"wg set wg0 private-key /tmp/wg.key listen-port 51820 peer {an_pub} allowed-ips {ANALYST_TUNNEL_IP}/32 && "
+                    f"wg set wg0 private-key /tmp/wg.key listen-port 51820 peer {an_pub} allowed-ips {ANALYST_TUNNEL_IP}/32 && "  # noqa: E501 (verbatim command or sample)
                     f"ip addr add {GATEWAY_TUNNEL_IP}/24 dev wg0 && ip link set wg0 mtu 1420 up && "
-                    f"ip link add dummy0 type dummy && ip addr add {PROTECTED_IP}/24 dev dummy0 && ip link set dummy0 up")
+                    f"ip link add dummy0 type dummy && ip addr add {PROTECTED_IP}/24 dev dummy0 && ip link set dummy0 up")  # noqa: E501 (verbatim command or sample)
         # Analyst: split tunnel. Only the gateway tunnel address and the protected network use wg0.
         sh(ANALYST, "ip link add wg0 type wireguard && "
                     f"wg set wg0 private-key /tmp/wg.key peer {gw_pub} endpoint {GATEWAY_IP}:51820 "
@@ -86,7 +87,7 @@ def main() -> int:
         if old_pub in sh(GATEWAY, "wg show wg0 peers"):
             raise RuntimeError("old analyst key is still a gateway peer after rotation")
     finally:
-        subprocess.run(["docker", "rm", "-f", GATEWAY, ANALYST], capture_output=True)
+        subprocess.run(["docker", "rm", "-f", GATEWAY, ANALYST], capture_output=True, check=False)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(shorten_keys("\n".join(log)) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")

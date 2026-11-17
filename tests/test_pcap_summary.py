@@ -75,8 +75,9 @@ def test_malformed_server_hello_is_counted_but_not_fatal() -> None:
 
 def test_ethernet_padding_is_not_counted_as_tcp_data() -> None:
     import struct as st
-    from tools.pcap_summary import summarize as _summarize  # noqa: F401
+
     from tools import pcap_summary
+    from tools.pcap_summary import summarize as _summarize  # noqa: F401
 
     # A 54-byte ACK padded to the 60-byte Ethernet minimum must not look like 6 bytes of data.
     eth = b"\x00" * 12 + b"\x08\x00"

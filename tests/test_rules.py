@@ -11,7 +11,6 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = json.loads((ROOT / "tests" / "rule_samples.json").read_text(encoding="utf-8"))
 ALLOWED_API_HOSTS = {"localhost", "manager", "wazuh.manager"}

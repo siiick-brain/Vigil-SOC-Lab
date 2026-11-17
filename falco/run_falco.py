@@ -11,7 +11,7 @@ import json
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -47,12 +47,12 @@ def main() -> int:
            "-o", "file_output.filename=/tmp/events.json", "-o", "stdout_output.enabled=false")
     try:
         time.sleep(25)  # probe load
-        start = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        start = datetime.now(UTC).isoformat(timespec="seconds")
         docker("exec", web01_id, "head", "-c", "1", "/etc/shadow")
         docker("exec", web01_id, "sh", "-c", "echo vigil > /etc/vigil-falco-test; rm -f /etc/vigil-falco-test")
         time.sleep(10)
         raw = docker("exec", NAME, "cat", "/tmp/events.json")
-        logs = subprocess.run(["docker", "logs", NAME], capture_output=True, text=True).stderr.splitlines()
+        logs = subprocess.run(["docker", "logs", NAME], capture_output=True, text=True, check=False).stderr.splitlines()
         startup = [line for line in logs if "modern" in line.lower() or "TOCTOU" in line]
     finally:
         docker("rm", "-f", NAME)

@@ -1,6 +1,5 @@
 """Tests for phishing-sim/send_training.py SMTP host validation."""
 
-import os
 import sys
 from pathlib import Path
 from unittest import mock
@@ -11,7 +10,6 @@ REPO_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(REPO_ROOT / "phishing-sim"))
 
 from send_training import (
-    LAB_SMTP_HOSTS,
     send_training_emails,
     validate_smtp_host,
 )
@@ -108,7 +106,10 @@ class TestSendTrainingEmails:
         mock_smtp_cls.__exit__ = mock.MagicMock(return_value=False)
 
         # Simulate lab DNS: inside the lab network vigil-mailpit resolves to Mailpit.
-        with mock.patch("send_training._resolve_host", return_value="172.30.0.40"),                 mock.patch("send_training.smtplib.SMTP") as mock_smtp:
+        with (
+            mock.patch("send_training._resolve_host", return_value="172.30.0.40"),
+            mock.patch("send_training.smtplib.SMTP") as mock_smtp,
+        ):
             mock_smtp.return_value.__enter__ = mock.MagicMock(return_value=mock_conn)
             mock_smtp.return_value.__exit__ = mock.MagicMock(return_value=False)
             mock_conn.sendmail.return_value = {}

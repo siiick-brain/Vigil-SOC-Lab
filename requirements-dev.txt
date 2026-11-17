@@ -1,0 +1,8 @@
+# Development and CI tools, pinned to the versions the suite was verified with.
+pytest==8.3.2
+hypothesis==6.170.1
+PyYAML==6.0.2
+coverage==7.16.2
+ruff==0.17.2
+mypy==1.11.2
+paramiko==5.0.1
