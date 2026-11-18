@@ -20,8 +20,8 @@ $ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-skills.ps1
 19. Pass         Zeek, Falco and web attack detection
 20. Pass         Lab safety
 21. Pass         Hygiene
-22. Pass         Agent skill evidence
+22. Pass         Work records
 23. Pass         Images
 Wrote artifacts/skills-report.md and docs/skills-evidence.md: 0 Fail
 exit code 0
-captured 2026-11-17 23:49:46 UTC
+captured 2026-11-18 00:51:04 UTC

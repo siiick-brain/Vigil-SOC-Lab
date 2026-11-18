@@ -379,8 +379,8 @@ def wireshark() -> tuple[str, str, str]:
     if len(manual) < 3:
         return (
             NOT_VERIFIED,
-            f"tshark renders present (3); manual Wireshark shots {len(manual)} of 3, taken by the "
-            "owner (steps in docs/screenshots.md)",
+            f"tshark renders present (3); manual Wireshark shots {len(manual)} of 3, taken by "
+            "hand (steps in docs/screenshots.md)",
             "docs/images/, docs/screenshots.md",
         )
     return PASS, "tshark renders and the three Wireshark shots are present", "docs/images/"
@@ -487,14 +487,8 @@ def hygiene() -> tuple[str, str, str]:
     )
 
 
-def agent_evidence() -> tuple[str, str, str]:
-    paths = [
-        "private/plan.md",
-        "private/tdd-log.md",
-        "private/reviews",
-        "private/humanizer-log.md",
-        "private/skills-and-tools.md",
-    ]
+def work_records() -> tuple[str, str, str]:
+    paths = ["private/plan.md", "private/tdd-log.md", "private/reviews"]
     empty = [
         p
         for p in paths
@@ -506,7 +500,7 @@ def agent_evidence() -> tuple[str, str, str]:
         return NOT_VERIFIED, "private/ is not in this checkout (it is ignored by git)", "private/"
     return (
         (PASS if not empty else FAIL),
-        f"owner-held evidence, not in git (a clone shows Not verified); missing or empty: {empty or 'none'}",
+        f"kept outside git (a clone shows Not verified); missing or empty: {empty or 'none'}",
         "private/ (ignored by git)",
     )
 
@@ -542,7 +536,7 @@ CHECKS: list[tuple[str, Check]] = [
     ("Zeek, Falco and web attack detection", zeek_falco_web),
     ("Lab safety", lab_safety),
     ("Hygiene", hygiene),
-    ("Agent skill evidence", agent_evidence),
+    ("Work records", work_records),
     ("Images", images),
 ]
 

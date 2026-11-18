@@ -87,13 +87,13 @@ def test_live_checks_say_not_verified_when_the_lab_is_down() -> None:
 def test_test_backed_checks_report_pass_or_not_verified_without_the_lab() -> None:
     with patch.object(gate, "lab_up", return_value=False):
         results = {check.__name__: check() for check in (
-            gate.incident_response, gate.routing, gate.risk, gate.auth_logs, gate.lab_safety, gate.agent_evidence,
+            gate.incident_response, gate.routing, gate.risk, gate.auth_logs, gate.lab_safety, gate.work_records,
             gate.detection_engineering, gate.phishing, gate.firewall)}
     for name in ("incident_response", "routing", "risk", "auth_logs", "lab_safety"):
         assert results[name][0] == gate.PASS, (name, results[name][1])
-    # private/ is ignored by git: present on the owner's machine, absent in a clone or CI.
+    # private/ is ignored by git: present on this machine, absent in a clone or CI.
     expected = gate.PASS if (gate.ROOT / "private").is_dir() else gate.NOT_VERIFIED
-    assert results["agent_evidence"][0] == expected
+    assert results["work_records"][0] == expected
     for name in ("detection_engineering", "phishing", "firewall"):  # live parts need the lab
         assert results[name][0] == gate.NOT_VERIFIED, (name, results[name][1])
 

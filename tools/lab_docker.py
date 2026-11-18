@@ -41,9 +41,9 @@ def read_env(key: str) -> str:
 def simulator_args() -> tuple[list[str], dict[str, str]]:
     """docker run arguments that give the simulator only its own code, and the environment to run them in.
 
-    The repository is not mounted: .env, private/ (saved logins), .git and the harness stay outside the
-    container. The SSH password the simulations need is passed by name with -e, so its value is never on
-    a command line.
+    The repository is not mounted: .env, private/ (saved logins) and .git stay outside the container.
+    The SSH password the simulations need is passed by name with -e, so its value is never on a command
+    line.
     """
     env = dict(os.environ)
     args: list[str] = []

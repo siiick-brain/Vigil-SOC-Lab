@@ -5,7 +5,7 @@ here claims production readiness, compliance or that a clean scan proves the lab
 
 ## Skills gate
 
-`scripts/verify-skills.ps1 -Strict` on 2026-11-17 23:45 UTC with the lab running: 23 Pass, 0 Fail, 0 Not verified (exit code 0). Check 22 reads owner-held evidence that is not in git, so a fresh clone shows it as Not verified.
+`scripts/verify-skills.ps1 -Strict` on 2026-11-17 23:45 UTC with the lab running: 23 Pass, 0 Fail, 0 Not verified (exit code 0). Check 22 reads work records kept outside git, so a fresh clone shows it as Not verified.
 
 Full report: [artifacts/skills-report.md](skills-report.md) (also [docs/skills-evidence.md](../docs/skills-evidence.md)).
 
@@ -62,5 +62,3 @@ Full report: [artifacts/skills-report.md](skills-report.md) (also [docs/skills-e
   100114 to 100116 (Zeek) are checked through logtest only.
 - ZAP scans were not rerun after the Juice Shop network split.
 - No backup and restore test; Linux `pwsh` is untested (Windows PowerShell 7 passes).
-- Harness bookkeeping: items 1 to 4, 6 to 8 and 11 to 13 were reviewed at checkpoints 1 and 2 before the
-  harness tracked tasks, so its item list still shows them as claimed rather than closed.

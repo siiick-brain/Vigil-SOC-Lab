@@ -16,7 +16,7 @@ Use mocks in CI and opt into real services only through explicit local configura
 
 CI can test routing logic without contacting real Slack or Jira services. Live delivery remains a separate local verification and must be reported with its date.
 
-## Amendment (2026-11-17, item 20)
+## Amendment (2026-11-17)
 
 `scripts/e2e.ps1` runs the router in real mode against a local mock of the Slack webhook and the
 Jira REST API on `127.0.0.1`. That exercises the real HTTP calls, including Jira search before

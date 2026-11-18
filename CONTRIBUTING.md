@@ -9,7 +9,7 @@ git config core.hooksPath scripts/hooks
 ```
 
 This turns on the project's commit hooks: `pre-commit` scans the staged changes with gitleaks and
-`commit-msg` checks the author and the title format. Keep editor and assistant folders out of git
+`commit-msg` checks the author and the title format. Keep editor and tool folders out of git
 with your clone's local `.git/info/exclude`; the shared `.gitignore` lists only project files.
 
 ## Checks

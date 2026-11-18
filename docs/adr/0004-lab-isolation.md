@@ -16,7 +16,7 @@ Use an internal Docker network with an explicit subnet for endpoints, the applic
 
 Simulations can reach lab containers without using public targets. Host access to the dashboard and services is limited to loopback port bindings. The subnets must be checked for host conflicts before the stack starts. No simulation may capture real network traffic.
 
-## Amendment (2026-11-16, item 18)
+## Amendment (2026-11-16)
 
 The deliberately vulnerable Juice Shop runs on a third internal network, `vigil-soc-web`
 (`172.30.1.0/24`), shared only with nginx, so its server-side request forgery challenges cannot
