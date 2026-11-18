@@ -1,3 +1,3 @@
-# Commit 8f54885 recorded the WireGuard public key of a throwaway lab container (destroyed after
+# Commit 28e8112 recorded the WireGuard public key of a throwaway lab container (destroyed after
 # the run). Public keys are not secrets. Later runs shorten keys to 8 characters.
-8f54885b974af1940e8637ad175fa19e56c5e1f6:artifacts/network/wireguard-run.txt:generic-api-key:42
+28e8112084a018e7b47e5b39aa5abc8e6bda5c7d:artifacts/network/wireguard-run.txt:generic-api-key:42
