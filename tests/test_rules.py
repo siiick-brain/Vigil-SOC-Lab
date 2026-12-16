@@ -569,7 +569,7 @@ def test_every_replayed_web_request_matches_the_live_alert(wazuh_logtest: WazuhL
     assert (rule["id"] in live) if live else int(rule["level"]) < 3, (url, rule["id"], live)
 
 
-# Cowrie honeypot (rules 100123 to 100130). Samples recorded from the lab honeypot; see their source notes.
+# Cowrie honeypot (rules 100123 to 100131). Samples recorded from the lab honeypot; see their source notes.
 HONEYPOT_SAMPLES = [s["name"] for s in SAMPLES if s["name"].startswith("honeypot_")]
 
 
@@ -609,6 +609,16 @@ def test_honeypot_download_in_another_session_stays_uncorrelated(wazuh_logtest: 
     _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
 
 
+def test_honeypot_command_in_another_session_after_a_download_stays_uncorrelated(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    # The mirror rule 100131 (download matched before the command) keeps the same session boundary.
+    sample = _honeypot("honeypot_download_matched_before_command")["benign"]
+    download, command = (json.loads(e) for e in sample["events"])
+    assert command["session"] != download["session"]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
 def _evaluate_with_pause(client: WazuhLogtestClient, before: list[str], pause: float, after: list[str]) -> dict[str, Any]:
     """Wazuh correlates on the time it processes events, not their timestamps, so the window is real time."""
     import time
@@ -638,3 +648,10 @@ def test_honeypot_download_after_the_correlation_window_stays_uncorrelated(wazuh
     command, download = _honeypot("honeypot_transfer_then_download")["positive"]["events"]
     output = _evaluate_with_pause(wazuh_logtest, [command], 122, [download])
     assert (str(output["rule"]["id"]), output["rule"]["level"]) == ("100129", 12)
+
+
+def test_honeypot_command_after_the_mirror_window_stays_uncorrelated(wazuh_logtest: WazuhLogtestClient) -> None:
+    # The download, then the transfer command after the 120 second timeframe of rule 100131.
+    download, command = _honeypot("honeypot_download_matched_before_command")["positive"]["events"]
+    output = _evaluate_with_pause(wazuh_logtest, [download], 122, [command])
+    assert (str(output["rule"]["id"]), output["rule"]["level"]) == ("100128", 10)

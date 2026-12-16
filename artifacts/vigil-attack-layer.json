@@ -183,11 +183,11 @@
       "metadata": [
         {
           "name": "Wazuh rule IDs",
-          "value": "100128,100129,100130"
+          "value": "100128,100129,100130,100131"
         },
         {
           "name": "Detection descriptions",
-          "value": "Honeypot: file downloaded in a Cowrie session (confirmed transfer). | Honeypot: file transfer command entered in a Cowrie session. | Honeypot: transfer command followed by a confirmed download in the same Cowrie session."
+          "value": "Honeypot: file downloaded in a Cowrie session (confirmed transfer). | Honeypot: file transfer command entered in a Cowrie session. | Honeypot: transfer command and confirmed download in the same Cowrie session (download matched first). | Honeypot: transfer command followed by a confirmed download in the same Cowrie session."
         }
       ],
       "score": 13,

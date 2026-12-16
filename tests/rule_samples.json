@@ -765,5 +765,31 @@
         "T1105"
       ]
     }
+  },
+  {
+    "name": "honeypot_download_matched_before_command",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Positive: the same two lines as honeypot_transfer_then_download in the reverse order (synthetic order), the order the live manager matched them on 2026-12-16 at 16:20:06Z when its rule threads took the download first. Benign other session: the download, then the command with its session id changed to 000000000000 (synthetic), so the command stays on 100128.",
+    "positive": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"url\":\"http://172.30.0.71/lab-files/honeypot-probe.txt\",\"outfile\":\"var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"shasum\":\"593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"duplicate\":false,\"eventid\":\"cowrie.session.file_download\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.531921Z\",\"message\":\"Downloaded URL (http://172.30.0.71/lab-files/honeypot-probe.txt) with SHA-256 593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511 to var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\"}",
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"input\":\"wget http://172.30.0.71/lab-files/honeypot-probe.txt\",\"eventid\":\"cowrie.command.input\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.523172Z\",\"message\":\"CMD: wget http://172.30.0.71/lab-files/honeypot-probe.txt\"}"
+      ],
+      "expected_rule_id": "100131",
+      "expected_level": 13,
+      "expected_mitre_ids": [
+        "T1105"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"url\":\"http://172.30.0.71/lab-files/honeypot-probe.txt\",\"outfile\":\"var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"shasum\":\"593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"duplicate\":false,\"eventid\":\"cowrie.session.file_download\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.531921Z\",\"message\":\"Downloaded URL (http://172.30.0.71/lab-files/honeypot-probe.txt) with SHA-256 593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511 to var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\"}",
+        "{\"session\":\"000000000000\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"input\":\"wget http://172.30.0.71/lab-files/honeypot-probe.txt\",\"eventid\":\"cowrie.command.input\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.523172Z\",\"message\":\"CMD: wget http://172.30.0.71/lab-files/honeypot-probe.txt\"}"
+      ],
+      "expected_rule_id": "100128",
+      "expected_level": 10,
+      "expected_mitre_ids": [
+        "T1105"
+      ]
+    }
   }
 ]

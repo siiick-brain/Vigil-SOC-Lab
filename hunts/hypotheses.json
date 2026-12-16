@@ -77,7 +77,7 @@
     "data": "Wazuh alerts decoded from the Cowrie honeypot JSON log (rules 100125, 100126, 100128, 100129 and 100130).",
     "query": {
       "terms": {
-        "rule.id": ["100125", "100126", "100128", "100129", "100130"]
+        "rule.id": ["100125", "100126", "100128", "100129", "100130", "100131"]
       }
     },
     "expected_benign_pattern": "The lab probe (simulate/honeypot_probe.py from 172.30.0.58) makes this pattern on purpose; any other source address is unexplained.",

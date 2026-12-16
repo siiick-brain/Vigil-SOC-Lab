@@ -309,4 +309,20 @@
       <id>T1105</id>
     </mitre>
   </rule>
+
+  <rule id="100131" level="13" frequency="2" timeframe="120">
+    <!-- The mirror of 100130. Cowrie logs the wget command a few milliseconds before the download, so
+         the manager can read both in one batch. analysisd matches rules on several threads
+         (analysisd.rule_matching_threads=0 means one per CPU), so the download can be matched first;
+         on 2026-12-16 the live lab wrote 100129 before 100128 for one probe and 100130 did not fire.
+         This rule catches that order, with the same session and window. -->
+    <if_sid>100128</if_sid>
+    <if_matched_sid>100129</if_matched_sid>
+    <same_field>session</same_field>
+    <description>Honeypot: transfer command and confirmed download in the same Cowrie session (download matched first).</description>
+    <group>honeypot,cowrie,ingress_tool_transfer,correlated</group>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
 </group>
