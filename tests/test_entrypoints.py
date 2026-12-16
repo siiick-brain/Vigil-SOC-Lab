@@ -52,7 +52,7 @@ def test_run_ssh_command_fails_closed_without_paramiko_or_password() -> None:
 
 def test_run_live_fails_when_any_scenario_fails_or_raises() -> None:
     names = ["ssh_brute_force", "ssh_success_after_failure", "sudo_shell", "user_creation",
-             "cron_modification", "log_truncation", "authorized_keys_change", "port_scan"]
+             "cron_modification", "log_truncation", "authorized_keys_change", "port_scan", "honeypot_probe"]
     modules = [importlib.import_module(f"simulate.{n}") for n in names]
     passing = SimpleNamespace(status="PASS")
 

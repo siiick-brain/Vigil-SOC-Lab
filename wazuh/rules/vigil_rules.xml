@@ -233,6 +233,11 @@
     <field name="eventid">^cowrie.session.connect$</field>
     <description>Honeypot: new SSH connection to the Cowrie honeypot.</description>
     <group>honeypot,cowrie,connection</group>
+    <!-- Every lab rule carries an ATT&CK id (scripts/verify-skills.ps1); a connection attempt to SSH is the
+         first step of T1021.004 even before any login. -->
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
   </rule>
   <rule id="100124" level="5">
     <decoded_as>vigil-cowrie</decoded_as>

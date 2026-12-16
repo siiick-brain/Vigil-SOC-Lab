@@ -568,7 +568,9 @@
       ],
       "expected_rule_id": "100123",
       "expected_level": 3,
-      "expected_mitre_ids": []
+      "expected_mitre_ids": [
+        "T1021.004"
+      ]
     },
     "benign": {
       "events": [
