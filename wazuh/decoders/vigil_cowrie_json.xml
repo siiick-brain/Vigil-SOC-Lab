@@ -1,0 +1,10 @@
+<!-- Cowrie 3.1.12 JSON log (output_jsonlog): one object per line. Cowrie writes the session id first
+     ({"session":"<12 hex>","protocol":"ssh",...}) and the eventid later in the line, so the prematch
+     anchors on the session key and then requires a cowrie. eventid. A child of Wazuh's built-in json
+     decoder, like the Zeek and Falco decoders. -->
+<decoder name="vigil-cowrie">
+  <parent>json</parent>
+  <use_own_name>true</use_own_name>
+  <prematch type="pcre2">^\{"session":"[0-9a-f]+",.*"eventid":"cowrie\.</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

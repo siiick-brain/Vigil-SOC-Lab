@@ -558,5 +558,210 @@
       "expected_level": 0,
       "expected_mitre_ids": []
     }
+  },
+  {
+    "name": "honeypot_connection",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Benign: the client version line from the same session (no lab rule).",
+    "positive": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"eventid\":\"cowrie.session.connect\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:39.338321Z\",\"message\":\"New connection: 172.30.0.58:50384 (172.30.0.90:2222) [session: 7c0a4a21777d]\"}"
+      ],
+      "expected_rule_id": "100123",
+      "expected_level": 3,
+      "expected_mitre_ids": []
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"version\":\"SSH-2.0-paramiko_5.0.1\",\"eventid\":\"cowrie.client.version\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:39.338798Z\",\"message\":\"Remote SSH version: SSH-2.0-paramiko_5.0.1\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "honeypot_login_failed",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Benign: a session.closed line from the same run (no lab rule).",
+    "positive": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:39.358760Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}"
+      ],
+      "expected_rule_id": "100124",
+      "expected_level": 5,
+      "expected_mitre_ids": [
+        "T1110.001"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"duration_ms\":1124,\"eventid\":\"cowrie.session.closed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:40.462265Z\",\"message\":\"Connection lost after 1124 milliseconds\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "honeypot_login_burst",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Positive: the five failed logins of the run (one session each, one source address). Benign: the first four (under the threshold of five). Benign other sources: the same five lines with src_ip changed to five different lab addresses (synthetic).",
+    "positive": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:39.358760Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"df0556cddf8b\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50388,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:40.414726Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"92c5e05f1c1c\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50404,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:41.466458Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"61c7c3bbde10\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50406,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:42.518355Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"3237000a6983\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50418,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:43.565531Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}"
+      ],
+      "expected_rule_id": "100125",
+      "expected_level": 10,
+      "expected_mitre_ids": [
+        "T1110"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:39.358760Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"df0556cddf8b\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50388,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:40.414726Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"92c5e05f1c1c\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50404,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:41.466458Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"61c7c3bbde10\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50406,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:42.518355Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}"
+      ],
+      "expected_rule_id": "100124",
+      "expected_level": 5,
+      "expected_mitre_ids": [
+        "T1110.001"
+      ]
+    },
+    "benign_other_sources": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:39.358760Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"df0556cddf8b\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.59\",\"src_port\":50388,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:40.414726Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"92c5e05f1c1c\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.60\",\"src_port\":50404,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:41.466458Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"61c7c3bbde10\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.61\",\"src_port\":50406,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:42.518355Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}",
+        "{\"session\":\"3237000a6983\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.62\",\"src_port\":50418,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:43.565531Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}"
+      ],
+      "expected_rule_id": "100124",
+      "expected_level": 5,
+      "expected_mitre_ids": [
+        "T1110.001"
+      ]
+    }
+  },
+  {
+    "name": "honeypot_login_success",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Benign: a failed login from the same run, which stays on 100124.",
+    "positive": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.success\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:44.613533Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] succeeded\"}"
+      ],
+      "expected_rule_id": "100126",
+      "expected_level": 12,
+      "expected_mitre_ids": [
+        "T1078"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"7c0a4a21777d\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50384,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"username\":\"[REDACTED]\",\"password\":\"[REDACTED]\",\"eventid\":\"cowrie.login.failed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:39.358760Z\",\"message\":\"login attempt [[REDACTED]/[REDACTED]] failed\"}"
+      ],
+      "expected_rule_id": "100124",
+      "expected_level": 5,
+      "expected_mitre_ids": [
+        "T1110.001"
+      ]
+    }
+  },
+  {
+    "name": "honeypot_command",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Benign: the session.params line from the same session (no lab rule).",
+    "positive": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"input\":\"uname -a\",\"eventid\":\"cowrie.command.input\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:44.921410Z\",\"message\":\"CMD: uname -a\"}"
+      ],
+      "expected_rule_id": "100127",
+      "expected_level": 8,
+      "expected_mitre_ids": [
+        "T1059.004"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"arch\":\"linux-x64-lsb\",\"eventid\":\"cowrie.session.params\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:44.719460Z\",\"message\":\"\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "honeypot_transfer_command",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Benign: the cat /etc/hostname command from the same session, which stays on 100127.",
+    "positive": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"input\":\"wget http://172.30.0.71/lab-files/honeypot-probe.txt\",\"eventid\":\"cowrie.command.input\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.523172Z\",\"message\":\"CMD: wget http://172.30.0.71/lab-files/honeypot-probe.txt\"}"
+      ],
+      "expected_rule_id": "100128",
+      "expected_level": 10,
+      "expected_mitre_ids": [
+        "T1105"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"input\":\"cat /etc/hostname\",\"eventid\":\"cowrie.command.input\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.322180Z\",\"message\":\"CMD: cat /etc/hostname\"}"
+      ],
+      "expected_rule_id": "100127",
+      "expected_level": 8,
+      "expected_mitre_ids": [
+        "T1059.004"
+      ]
+    }
+  },
+  {
+    "name": "honeypot_file_download",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Positive: the download line alone, with no transfer command before it. Benign: the TTY log closed line from the same session (no lab rule).",
+    "positive": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"url\":\"http://172.30.0.71/lab-files/honeypot-probe.txt\",\"outfile\":\"var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"shasum\":\"593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"duplicate\":false,\"eventid\":\"cowrie.session.file_download\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.531921Z\",\"message\":\"Downloaded URL (http://172.30.0.71/lab-files/honeypot-probe.txt) with SHA-256 593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511 to var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\"}"
+      ],
+      "expected_rule_id": "100129",
+      "expected_level": 12,
+      "expected_mitre_ids": [
+        "T1105"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"ttylog\":\"var/lib/cowrie/tty/697c7dced55d0d9e7df4e6fc514d5aa59a303aeba098f5fecbb64a8d47def300\",\"size\":1280,\"shasum\":\"697c7dced55d0d9e7df4e6fc514d5aa59a303aeba098f5fecbb64a8d47def300\",\"duplicate\":false,\"duration_ms\":1007,\"eventid\":\"cowrie.log.closed\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.726172Z\",\"message\":\"Closing TTY Log: var/lib/cowrie/tty/697c7dced55d0d9e7df4e6fc514d5aa59a303aeba098f5fecbb64a8d47def300 after 1007 milliseconds\"}"
+      ],
+      "expected_rule_id": null,
+      "expected_level": null,
+      "expected_mitre_ids": []
+    }
+  },
+  {
+    "name": "honeypot_transfer_then_download",
+    "source": "Recorded from the lab Cowrie honeypot (cowrie/cowrie:3.1.12) on 2026-12-16 between 15:57:38Z and 15:57:46Z, during a simulate/honeypot_probe.py run from 172.30.0.58. Password and username fields are replaced with [REDACTED]; nothing else is changed. Positive: the wget command and the download it started, in session 71ebd51c32ec. Benign other session: the same two lines with the command's session id changed to 000000000000 (synthetic), so the download stays on 100129.",
+    "positive": {
+      "events": [
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"input\":\"wget http://172.30.0.71/lab-files/honeypot-probe.txt\",\"eventid\":\"cowrie.command.input\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.523172Z\",\"message\":\"CMD: wget http://172.30.0.71/lab-files/honeypot-probe.txt\"}",
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"url\":\"http://172.30.0.71/lab-files/honeypot-probe.txt\",\"outfile\":\"var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"shasum\":\"593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"duplicate\":false,\"eventid\":\"cowrie.session.file_download\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.531921Z\",\"message\":\"Downloaded URL (http://172.30.0.71/lab-files/honeypot-probe.txt) with SHA-256 593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511 to var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\"}"
+      ],
+      "expected_rule_id": "100130",
+      "expected_level": 13,
+      "expected_mitre_ids": [
+        "T1105"
+      ]
+    },
+    "benign": {
+      "events": [
+        "{\"session\":\"000000000000\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"input\":\"wget http://172.30.0.71/lab-files/honeypot-probe.txt\",\"eventid\":\"cowrie.command.input\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.523172Z\",\"message\":\"CMD: wget http://172.30.0.71/lab-files/honeypot-probe.txt\"}",
+        "{\"session\":\"71ebd51c32ec\",\"protocol\":\"ssh\",\"src_ip\":\"172.30.0.58\",\"src_port\":50434,\"dst_ip\":\"172.30.0.90\",\"dst_port\":2222,\"url\":\"http://172.30.0.71/lab-files/honeypot-probe.txt\",\"outfile\":\"var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"shasum\":\"593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\",\"duplicate\":false,\"eventid\":\"cowrie.session.file_download\",\"sensor\":\"vigil-cowrie\",\"uuid\":\"4db60d66-f969-11f1-8ce9-8e54cce07035\",\"timestamp\":\"2026-12-16T15:57:45.531921Z\",\"message\":\"Downloaded URL (http://172.30.0.71/lab-files/honeypot-probe.txt) with SHA-256 593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511 to var/lib/cowrie/downloads/593f39c7d5e763684421e6280b1704da52439b2600bddb179b02ed8b67960511\"}"
+      ],
+      "expected_rule_id": "100129",
+      "expected_level": 12,
+      "expected_mitre_ids": [
+        "T1105"
+      ]
+    }
   }
 ]

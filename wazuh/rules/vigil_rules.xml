@@ -225,4 +225,83 @@
       <id>T1190</id>
     </mitre>
   </rule>
+  <!-- Cowrie SSH honeypot (docs/honeypot.md). Nothing legitimate logs in to the honeypot, so a login
+       or a command there is hostile by design. Correlation uses Cowrie's own fields: src_ip for the
+       login burst and session for a download that follows a transfer command. -->
+  <rule id="100123" level="3">
+    <decoded_as>vigil-cowrie</decoded_as>
+    <field name="eventid">^cowrie.session.connect$</field>
+    <description>Honeypot: new SSH connection to the Cowrie honeypot.</description>
+    <group>honeypot,cowrie,connection</group>
+  </rule>
+  <rule id="100124" level="5">
+    <decoded_as>vigil-cowrie</decoded_as>
+    <field name="eventid">^cowrie.login.failed$</field>
+    <description>Honeypot: SSH login failed on the Cowrie honeypot.</description>
+    <group>honeypot,cowrie,authentication_failed</group>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+  <rule id="100125" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>100124</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>Honeypot: burst of failed SSH logins from one source address.</description>
+    <group>honeypot,cowrie,authentication_failed,brute_force,correlated</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+  <rule id="100126" level="12">
+    <decoded_as>vigil-cowrie</decoded_as>
+    <field name="eventid">^cowrie.login.success$</field>
+    <description>Honeypot: SSH login succeeded on the Cowrie honeypot.</description>
+    <group>honeypot,cowrie,authentication_success</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+  <rule id="100127" level="8">
+    <decoded_as>vigil-cowrie</decoded_as>
+    <field name="eventid">^cowrie.command.input$</field>
+    <description>Honeypot: command entered in a Cowrie honeypot session.</description>
+    <group>honeypot,cowrie,execution</group>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+  <rule id="100128" level="10">
+    <!-- The four Cowrie commands that fetch a file. A name anywhere in the line counts, so
+         "cd /tmp; wget ..." and "busybox wget ..." match; "wgetrc" or "curlew" do not. -->
+    <if_sid>100127</if_sid>
+    <field name="input" type="pcre2">(^|[\s;&amp;|(`])(wget|curl|tftp|ftpget)(\s|$)</field>
+    <description>Honeypot: file transfer command entered in a Cowrie session.</description>
+    <group>honeypot,cowrie,execution,ingress_tool_transfer</group>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+  <rule id="100129" level="12">
+    <!-- Every download Cowrie completed alerts here, whether or not a transfer command came first. -->
+    <decoded_as>vigil-cowrie</decoded_as>
+    <field name="eventid">^cowrie.session.file_download$</field>
+    <description>Honeypot: file downloaded in a Cowrie session (confirmed transfer).</description>
+    <group>honeypot,cowrie,ingress_tool_transfer</group>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+  <rule id="100130" level="13" frequency="2" timeframe="120">
+    <!-- A confirmed download (100129) in the same Cowrie session as a transfer command (100128) within
+         two minutes. Wazuh runs an if_matched_sid rule only on events of its parent, so this is a
+         child of 100129: a download with no matching command stays on 100129 and still alerts. -->
+    <if_sid>100129</if_sid>
+    <if_matched_sid>100128</if_matched_sid>
+    <same_field>session</same_field>
+    <description>Honeypot: transfer command followed by a confirmed download in the same Cowrie session.</description>
+    <group>honeypot,cowrie,ingress_tool_transfer,correlated</group>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
 </group>

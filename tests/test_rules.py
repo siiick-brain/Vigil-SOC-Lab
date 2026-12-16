@@ -567,3 +567,74 @@ def test_every_replayed_web_request_matches_the_live_alert(wazuh_logtest: WazuhL
     live = {a["rule"] for a in WEB_REPLAY["alerts"] if a["url"] == url}
     rule = _evaluate_events(wazuh_logtest, [line])["rule"]
     assert (rule["id"] in live) if live else int(rule["level"]) < 3, (url, rule["id"], live)
+
+
+# Cowrie honeypot (rules 100123 to 100130). Samples recorded from the lab honeypot; see their source notes.
+HONEYPOT_SAMPLES = [s["name"] for s in SAMPLES if s["name"].startswith("honeypot_")]
+
+
+def _honeypot(name: str) -> dict[str, Any]:
+    return next(s for s in SAMPLES if s["name"] == name)
+
+
+@pytest.mark.parametrize("case", ["positive", "benign"])
+@pytest.mark.parametrize("name", HONEYPOT_SAMPLES)
+def test_honeypot_samples_match_expected_rule(wazuh_logtest: WazuhLogtestClient, name: str, case: str) -> None:
+    sample = _honeypot(name)[case]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+def test_honeypot_transfer_command_then_download_matches_correlated_rule(
+    wazuh_logtest: WazuhLogtestClient,
+) -> None:
+    sample = _honeypot("honeypot_transfer_then_download")["positive"]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+def test_honeypot_failed_logins_from_different_sources_do_not_correlate(wazuh_logtest: WazuhLogtestClient) -> None:
+    sample = _honeypot("honeypot_login_burst")["benign_other_sources"]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+def test_honeypot_failed_logins_under_the_threshold_do_not_correlate(wazuh_logtest: WazuhLogtestClient) -> None:
+    sample = _honeypot("honeypot_login_burst")["benign"]
+    assert len(sample["events"]) == 4
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+def test_honeypot_download_in_another_session_stays_uncorrelated(wazuh_logtest: WazuhLogtestClient) -> None:
+    sample = _honeypot("honeypot_transfer_then_download")["benign"]
+    command, download = (json.loads(e) for e in sample["events"])
+    assert command["session"] != download["session"]
+    _assert_expected_rule(_evaluate_events(wazuh_logtest, sample["events"]), sample)
+
+
+def _evaluate_with_pause(client: WazuhLogtestClient, before: list[str], pause: float, after: list[str]) -> dict[str, Any]:
+    """Wazuh correlates on the time it processes events, not their timestamps, so the window is real time."""
+    import time
+
+    token: str | None = None
+    try:
+        for index, event in enumerate([*before, *after]):
+            if index == len(before):
+                time.sleep(pause)
+            result = client.log_event(event, token)
+            token = result.get("token", token)
+        return result["output"]
+    finally:
+        if token:
+            client.close_session(token)
+
+
+def test_honeypot_failed_logins_spread_past_the_timeframe_do_not_correlate(wazuh_logtest: WazuhLogtestClient) -> None:
+    # Four failures, then a fifth after the 60 second timeframe of rule 100125.
+    failed = _honeypot("honeypot_login_burst")["positive"]["events"]
+    output = _evaluate_with_pause(wazuh_logtest, failed[:4], 62, failed[4:])
+    assert str(output["rule"]["id"]) == "100124"
+
+
+def test_honeypot_download_after_the_correlation_window_stays_uncorrelated(wazuh_logtest: WazuhLogtestClient) -> None:
+    # The transfer command, then the download after the 120 second timeframe of rule 100130.
+    command, download = _honeypot("honeypot_transfer_then_download")["positive"]["events"]
+    output = _evaluate_with_pause(wazuh_logtest, [command], 122, [download])
+    assert (str(output["rule"]["id"]), output["rule"]["level"]) == ("100129", 12)
