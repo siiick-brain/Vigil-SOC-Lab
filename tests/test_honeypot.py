@@ -309,7 +309,9 @@ def _env_secret_values() -> dict[str, str]:
     for line in env.read_text(encoding="utf-8").splitlines() if env.is_file() else []:
         key, sep, value = line.partition("=")
         value = value.strip().strip("\"'")
-        if sep and re.search(r"(PASSWORD|TOKEN|SECRET)$", key.strip()) and len(value) >= 8:
+        # The honeypot username is generated per lab like a password; a recorded login would leak it too.
+        lab_credential = key.strip() == "COWRIE_LAB_USERNAME"
+        if sep and (lab_credential or re.search(r"(PASSWORD|TOKEN|SECRET)$", key.strip())) and len(value) >= 8:
             values[key.strip()] = value
     return values
 
@@ -321,6 +323,13 @@ def find_leaks(paths: list[Path], secrets: dict[str, str]) -> list[str]:
         data = path.read_bytes()
         leaks += [f"{path.name}: {key}" for key, value in secrets.items() if value.encode() in data]
     return leaks
+
+
+def test_env_scan_covers_the_honeypot_username(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    (tmp_path / ".env").write_text("COWRIE_LAB_USERNAME=svcabcdefghijklm\nLAB_NAME=vigil-soc-lab\n",
+                                   encoding="utf-8")
+    assert _env_secret_values() == {"COWRIE_LAB_USERNAME": "svcabcdefghijklm"}
 
 
 def test_no_env_password_appears_in_any_committed_file() -> None:
@@ -348,8 +357,10 @@ def _committed_cowrie_events() -> list[tuple[str, dict[str, object]]]:
 def test_committed_cowrie_login_events_carry_no_password() -> None:
     events = _committed_cowrie_events()
     assert events, "expected recorded Cowrie login events in the samples"
-    unredacted = [(path, event.get("password")) for path, event in events if event.get("password") != REDACTED]
+    unredacted = [(path, field) for path, event in events for field in ("password", "username")
+                  if event.get(field) != REDACTED]
     assert not unredacted, unredacted
+    assert all("[REDACTED]/[REDACTED]" in str(event.get("message", "")) for _, event in events)
 
 
 def test_redaction_scan_finds_a_planted_value_and_ignores_clean_files(tmp_path: Path) -> None:
