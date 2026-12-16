@@ -9,14 +9,15 @@ It prepares four things and then runs twistd in this process (see docs/adr/0005-
    addresses that wget and curl may still reach (only the lab nginx in compose). An address outside
    the lab subnet is refused at startup.
 3. The state folders Cowrie writes downloads and tty logs to, on the empty state tmpfs.
-4. cowrie.json is copied to cowrie.json.1 and truncated when it passes COWRIE_LOG_MAX_BYTES or when
-   the process gets SIGUSR1. COWRIE_LOG_KEEP old files are kept; older ones are deleted.
+4. cowrie.json is renamed to cowrie.json.1 and Cowrie's JSON output reopened on a new cowrie.json
+   when the file passes COWRIE_LOG_MAX_BYTES or the process gets SIGUSR1. Both steps run on the
+   Twisted reactor thread, the only thread that writes log lines, so no line falls between them.
+   COWRIE_LOG_KEEP old files are kept; older ones are deleted.
 """
 from __future__ import annotations
 
 import ipaddress
 import os
-import shutil
 import signal
 import sys
 import threading
@@ -74,8 +75,25 @@ def allow_addresses(original: Callable[[object], bool], allowed: frozenset[str])
     return is_blocked
 
 
-def rotate(log_file: Path, keep: int) -> bool:
-    """Copy the log to .1 (shifting older copies), then truncate it. Returns False if there was nothing to do."""
+# Cowrie's jsonlog outputs, recorded as they start, so a rotation can reopen their file.
+JSON_OUTPUTS: list[object] = []
+
+
+def reopen_outputs(log_file: Path, outputs: list[object]) -> None:
+    """Point every recorded plain jsonlog output at a new file at log_file, then close the old one."""
+    for output in outputs:
+        old = getattr(output, "outfile", None)
+        output.outfile = log_file.open("a", encoding="utf-8")  # type: ignore[attr-defined]
+        if old is not None:
+            old.close()
+
+
+def rotate(log_file: Path, keep: int, reopen: Callable[[], None] | None = None) -> bool:
+    """Rename the log to .1 (shifting older files), then reopen the writer on a new, empty log.
+
+    A renamed file keeps its inode, so a reader holding it open (Wazuh logcollector) can finish it
+    before following the name to the new file. Returns False if there was nothing to do.
+    """
     if not log_file.is_file() or log_file.stat().st_size == 0:
         return False
     for index in range(keep, 0, -1):
@@ -84,23 +102,24 @@ def rotate(log_file: Path, keep: int) -> bool:
             older.unlink(missing_ok=True)
         elif older.exists():
             older.rename(log_file.with_name(f"{log_file.name}.{index + 1}"))
-    shutil.copy2(log_file, log_file.with_name(f"{log_file.name}.1"))
-    # Cowrie opens the file in append mode, so its next line lands at the start of the emptied file.
-    with log_file.open("r+b") as handle:
-        handle.truncate(0)
+    log_file.rename(log_file.with_name(f"{log_file.name}.1"))
+    if reopen is not None:
+        reopen()
+    log_file.touch()  # the healthcheck and the manager expect the file even before the next line
     return True
 
 
 def rotation_loop(log_file: Path, max_bytes: int, keep: int, wake: threading.Event,
-                  interval: float = 30.0) -> None:
+                  interval: float = 30.0, rotate_now: Callable[[], bool] | None = None) -> None:
     """Rotate when the file passes max_bytes (checked every interval) or when wake is set."""
+    rotate_now = rotate_now or (lambda: rotate(log_file, keep))
     while True:
         forced = wake.wait(interval)
         wake.clear()
         try:
             size = log_file.stat().st_size if log_file.is_file() else 0
             if forced or size > max_bytes:
-                if rotate(log_file, keep):
+                if rotate_now():
                     print(f"vigil-launch: rotated {log_file.name} ({'signal' if forced else 'size'})", flush=True)
         except OSError as error:  # a failed rotation must not stop the honeypot
             print(f"vigil-launch: rotation failed: {type(error).__name__}", flush=True)
@@ -116,12 +135,32 @@ def main() -> None:
 
     network._is_blocked = allow_addresses(network._is_blocked, allowed)  # noqa: SLF001
 
+    import cowrie.output.jsonlog as jsonlog
+
+    original_start = jsonlog.Output.start
+
+    def recorded_start(output: object) -> None:
+        original_start(output)
+        JSON_OUTPUTS.append(output)
+
+    jsonlog.Output.start = recorded_start
+
     log_file = COWRIE_HOME / "var" / "log" / "cowrie" / "cowrie.json"
+    keep = int(os.environ.get("COWRIE_LOG_KEEP", "4"))
+
+    def rotate_on_reactor() -> bool:
+        from twisted.internet import reactor
+        from twisted.internet.threads import blockingCallFromThread
+
+        result: bool = blockingCallFromThread(reactor, rotate, log_file, keep,
+                                              lambda: reopen_outputs(log_file, JSON_OUTPUTS))
+        return result
+
     wake = threading.Event()
     signal.signal(signal.SIGUSR1, lambda *_: wake.set())
     threading.Thread(target=rotation_loop, daemon=True,
-                     args=(log_file, int(os.environ.get("COWRIE_LOG_MAX_BYTES", "5242880")),
-                           int(os.environ.get("COWRIE_LOG_KEEP", "4")), wake)).start()
+                     args=(log_file, int(os.environ.get("COWRIE_LOG_MAX_BYTES", "5242880")), keep, wake),
+                     kwargs={"rotate_now": rotate_on_reactor}).start()
     print(f"vigil-launch: userdb written, download allowlist {sorted(allowed)}", flush=True)
 
     from twisted.scripts.twistd import run
