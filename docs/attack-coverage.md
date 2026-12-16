@@ -35,10 +35,21 @@ Per-window alert counts read from the indexer are in
 | T1190 | `100120` | nginx access log (Wazuh web-accesslog decoder) | `web_sql_injection` | Pass | Yes, `artifacts/web/attack-requests-indexer-counts.json` |
 | T1190 | `100121` | nginx access log (Wazuh web-accesslog decoder) | `web_xss` | Pass | Yes, `artifacts/web/attack-requests-indexer-counts.json` |
 | T1190 | `100122` | nginx access log (Wazuh web-accesslog decoder) | `web_path_traversal` | Pass | Yes, `artifacts/web/attack-requests-indexer-counts.json` |
+| T1021.004 | `100123` | Cowrie honeypot JSON log, connection | `honeypot_connection` | Pass | Yes, `artifacts/honeypot/evidence.json` |
+| T1110.001 | `100124` | Cowrie honeypot JSON log, failed login | `honeypot_login_failed` | Pass | Yes, `artifacts/honeypot/evidence.json` |
+| T1110 | `100125` | Cowrie honeypot JSON log, 5 failed logins from one source in 60 seconds | `honeypot_login_burst` | Pass | Yes, `artifacts/honeypot/evidence.json` |
+| T1078 | `100126` | Cowrie honeypot JSON log, successful login | `honeypot_login_success` | Pass | Yes, `artifacts/honeypot/evidence.json` |
+| T1059.004 | `100127` | Cowrie honeypot JSON log, command entered | `honeypot_command` | Pass | Yes, `artifacts/honeypot/evidence.json` |
+| T1105 | `100128` | Cowrie honeypot JSON log, `wget`, `curl`, `tftp` or `ftpget` command | `honeypot_transfer_command` | Pass | Yes, `artifacts/honeypot/evidence.json` |
+| T1105 | `100129` | Cowrie honeypot JSON log, confirmed download | `honeypot_file_download` | Pass | Yes, `artifacts/honeypot/correlation-threads.json` (the 3 uncorrelated runs) |
+| T1105 | `100130` | Cowrie honeypot JSON log, command then download in one session | `honeypot_transfer_then_download` | Pass | Yes, `artifacts/honeypot/evidence.json` |
+| T1105 | `100131` | Cowrie honeypot JSON log, download matched before its command in one session | `honeypot_download_matched_before_command` | Pass | Yes, `artifacts/honeypot/correlation-threads.json` (5 runs) |
 
 Known limits: rule `100107` sees only `truncate` run directly through sudo with an absolute
 `/var/log` path; a truncate inside `sudo /bin/bash -c` or with a relative path is not
 matched. Rule `100105` covers `usermod` additions to `sudo` or `wheel`, not `gpasswd`.
+Rule `100128` matches four transfer commands by name; see [docs/honeypot.md](honeypot.md) for the
+honeypot rules' limits and why `100130` and `100131` both exist.
 
 Rules `100109` and `100111` add lab-specific coverage for blocked firewall
 traffic and application authentication failures. Rule `100112` provides a

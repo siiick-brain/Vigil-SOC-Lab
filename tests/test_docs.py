@@ -27,7 +27,7 @@ def test_readme_rule_counts_match_the_coverage_matrix() -> None:
     live = sum(s.startswith("Yes") for s in statuses)
     logtest = sum(s.startswith("Logtest only") for s in statuses)
     not_verified = sum(s.startswith("Not verified") for s in statuses)
-    assert (len(statuses), live, logtest, not_verified) == (23, 16, 3, 4)
+    assert (len(statuses), live, logtest, not_verified) == (32, 25, 3, 4)
     assert f"{live} raised alerts in the live lab, {logtest} are checked only" in README
     assert f"{not_verified} are not verified" in README
 
