@@ -41,6 +41,8 @@
 | [ADR 0002: rule ids and tuning](adr/0002-rule-ids-and-tuning.md) | Rule id range and evidence-based tuning |
 | [ADR 0003: mocks and live services](adr/0003-mocks-and-live-services.md) | Mocks in CI and e2e, live delivery separate |
 | [ADR 0004: lab isolation](adr/0004-lab-isolation.md) | Internal networks and target checks |
+| [ADR 0005: Cowrie honeypot](adr/0005-cowrie-honeypot.md) | Why and how the SSH honeypot runs inside the lab |
+| [Plan: Cowrie honeypot](plans/cowrie-honeypot.md) | The plan written before the honeypot was built |
 | [Zero trust](zero-trust.md) | Principles mapped to lab controls, with gaps |
 | [References](references.md) | Every source with its link and licence |
 | [Roadmap](roadmap.md) | Work beyond the current scope |
