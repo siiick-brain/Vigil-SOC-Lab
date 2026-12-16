@@ -20,6 +20,7 @@
 | [Rule tuning](tuning.md) | Recorded alert volume before and after tuning |
 | [Web attack detection](web-detection.md) | Juice Shop, nginx, ZAP and rules 100120 to 100122 |
 | [Falco runtime detection](falco.md) | Container shell, writes below /etc and shadow reads |
+| [Cowrie SSH honeypot](honeypot.md) | Honeypot design, rules 100123 to 100131, recorded run, limits and rollback |
 | [Phishing simulation](phishing-sim.md) | Local Mailpit exercise with a fictional company |
 
 ## Network lab
