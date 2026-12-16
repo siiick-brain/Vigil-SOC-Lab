@@ -6,7 +6,7 @@ Written on 2026-12-16 before any code changed. The decision record is
 ## Goal
 
 Add a Cowrie SSH honeypot to the internal lab network. Wazuh ingests its JSON log and seven new rules
-(`100123` to `100130`) cover connections, failed and successful logins, commands and file transfers.
+(`100123` to `100131`) cover connections, failed and successful logins, commands and file transfers.
 A probe runs through the same end-to-end path as the other eight scenarios.
 
 ## Checked against the pinned image first
@@ -35,8 +35,8 @@ Login events carry the attempted password in clear text. Cowrie also closes an S
    The manager mounts `cowrie-logs` read only. nginx serves one text file from `lab/cowrie/lab-files/`.
 4. `.env.example`, `scripts/init-env.ps1` and the tests that read them gain the two Cowrie values.
 5. `tools/configure_ingestion.py`: `configure_cowrie_input()` through `_add_localfile`; called in `main()`.
-6. `wazuh/decoders/vigil_cowrie_json.xml` and rules `100123` to `100130`. Levels as proposed;
-   `100125` correlates on `src_ip`, `100130` on `session`.
+6. `wazuh/decoders/vigil_cowrie_json.xml` and rules `100123` to `100131`. Levels as proposed;
+   `100125` correlates on `src_ip`, `100130` and `100131` on `session`.
 7. `simulate/honeypot_probe.py`, registered in `simulate/run_all.py`, `tools/e2e.py` and `scripts/e2e.ps1`.
 8. Samples recorded from the real container, passwords replaced with `[REDACTED]`. Logtest tests
    cover them and the four correlation boundaries.
@@ -56,6 +56,7 @@ Login events carry the attempted password in clear text. Cowrie also closes an S
 | 100128 | Command naming `wget`, `curl`, `tftp` or `ftpget` | 10 | T1105 | Attempted transfer |
 | 100129 | `cowrie.session.file_download` | 12 | T1105 | Confirmed transfer, with or without a command |
 | 100130 | `100129` after `100128` in the same `session` within 120 seconds | 13 | T1105 | Added during the work: see ADR 0005 |
+| 100131 | `100128` after `100129` in the same `session` within 120 seconds | 13 | T1105 | Added after the live runs: see ADR 0005 |
 
 ## Risks
 

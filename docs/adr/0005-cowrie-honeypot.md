@@ -29,12 +29,13 @@ the image has no shell. The launcher:
   fake account succeeds and every other attempt fails;
 - removes exactly one address, the lab nginx `172.30.0.71`, from Cowrie's download blocklist and refuses
   any address outside the lab subnet;
-- rotates `cowrie.json` when it passes a size limit or on `SIGUSR1` and keeps a fixed number of old files.
+- rotates `cowrie.json` when it passes a size limit or on `SIGUSR1` by renaming it and reopening Cowrie's
+  JSON output on the Twisted reactor thread; it keeps a fixed number of old files.
 
 Cowrie writes JSON to the `cowrie-logs` volume, which the manager mounts read only and reads as a JSON
 `localfile`. The decoder `vigil-cowrie` is a child of the built-in json decoder. Rules `100123` to
-`100130` follow [ADR 0002](0002-rule-ids-and-tuning.md). Two rules correlate: `100125` on `src_ip` and
-`100130` on the Cowrie `session` field. `100129` stays a standalone alert for any confirmed download,
+`100131` follow [ADR 0002](0002-rule-ids-and-tuning.md). Three rules correlate: `100125` on `src_ip`;
+`100130` and `100131` on the Cowrie `session` field. `100129` stays a standalone alert for any confirmed download,
 so a download with no matching command still raises level 12.
 
 Amendment (2026-12-16): the first draft had `100129` itself correlate on `session`. Against Wazuh
@@ -42,12 +43,27 @@ Amendment (2026-12-16): the first draft had `100129` itself correlate on `sessio
 the download event, so it could not fire. `100130` is a child of `100129` that also needs `100128` in
 the same `session` within 120 seconds.
 
+Amendment (2026-12-16, after the live runs): correlation in the live manager failed in 3 of 10 probe
+runs. Cowrie logs the command about 8 ms before the download, the manager reads both in one batch and
+analysisd matches rules on one thread per CPU by default, so the two events were matched in reverse
+order or at the same moment. Two changes followed. `100131` is the mirror of `100130`: a child of
+`100128` that needs `100129` in the same `session` within 120 seconds. The manager runs with
+`analysisd.rule_matching_threads=1`, written by `tools/configure_ingestion.py` at every start. With both,
+30 of 30 probe runs correlated (`artifacts/honeypot/correlation-threads.json`).
+
+Amendment (2026-12-16, rotation): the first launcher copied `cowrie.json` and then truncated it. In its
+recorded run one line logged just before the rotation was never indexed, because the logcollector had
+not read it before the truncation. Rotation now renames the file and reopens Cowrie's output, so the
+reader keeps the old file open and finishes it.
+
 Alternatives considered:
 
 - Serving the download from a public address: the lab has no route out and must not get one.
 - Patching the image or building a derived image: a mounted launcher keeps the pinned digest as is and
   keeps the change in one reviewed file.
 - Cowrie's own daily rotation: it never deletes old files, so retention would be unbounded.
+- Copy and truncate rotation: simpler, but it loses lines the reader has not read yet (see above).
+- Keeping Wazuh's default threading: correlation then depends on timing the lab does not control.
 
 ## Consequences
 
@@ -55,6 +71,6 @@ The honeypot adds one container and one volume; nothing else in the lab changes.
 show a confirmed transfer only from the lab nginx; every other private address stays blocked by Cowrie.
 Login events hold the attempted password, so the lab password reaches the indexer. Committed samples
 and evidence replace it with `[REDACTED]` and a test scans tracked files for every `.env` password.
-Cowrie cannot cap concurrent sessions, so the container limits are the only bound. Size rotation copies
-and then truncates the file, so a line written between those two steps can be lost. Removal steps are
-in [docs/honeypot.md](../honeypot.md).
+Cowrie cannot cap concurrent sessions, so the container limits are the only bound. One rule matching
+thread applies to the whole manager; the throughput cost was not measured. Removal steps are in
+[docs/honeypot.md](../honeypot.md).
