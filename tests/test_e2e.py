@@ -132,6 +132,28 @@ def test_honeypot_alerts_are_matched_on_the_cowrie_source_field() -> None:
     assert not any("data.srcip" in f.get("term", {}) for f in filters)
 
 
+def test_honeypot_scenario_accepts_either_correlated_rule_and_reports_the_one_that_fired(
+    mock: Any, tmp_path: Path
+) -> None:
+    # 100131 is the same chain as 100130 when the manager matches the download before the command.
+    scenario = next(s for s in e2e.SCENARIOS if s.module == "honeypot_probe")
+    assert scenario.rules == ("100130", "100131")
+    seen: list[dict[str, Any]] = []
+    e2e.newest_alert(lambda q: seen.append(q) or {"hits": {"hits": []}}, scenario.rules, scenario.agent)
+    assert {"terms": {"rule.id": ["100130", "100131"]}} in seen[0]["query"]["bool"]["filter"]
+
+    recorder, url = mock
+    mirror = {**ALERT, "rule": {**ALERT["rule"], "id": "100131"}, "agent": {"name": "wazuh.manager"}}
+    responses = iter(["old", "new"])
+
+    def search(query: dict[str, Any]) -> dict[str, Any]:
+        return {"hits": {"hits": [{"_id": next(responses), "_source": mirror}]}}
+
+    with patch.object(e2e, "run_simulation", return_value=0):
+        outcome = e2e.run_scenario(scenario, search, recorder, url, tmp_path, timeout=10)
+    assert outcome.passed and outcome.rule == "100131"
+
+
 def test_scenario_queries_use_the_source_and_start_time(mock: Any, tmp_path: Path) -> None:
     recorder, url = mock
     queries: list[dict[str, Any]] = []

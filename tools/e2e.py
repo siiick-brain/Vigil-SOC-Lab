@@ -41,6 +41,11 @@ class Scenario:
     agent: str
     from_simulator: bool = False  # the alert's source address field must be SIMULATOR_IP
     srcip_field: str = "data.srcip"  # decoded field holding the source address (Cowrie JSON: data.src_ip)
+    also: tuple[str, ...] = ()  # other rule ids that prove the same chain; the one that fired is reported
+
+    @property
+    def rules(self) -> tuple[str, ...]:
+        return (self.rule, *self.also)
 
 
 SCENARIOS = (
@@ -52,8 +57,9 @@ SCENARIOS = (
     Scenario("log_truncation", (), "100107", "web01"),
     Scenario("authorized_keys_change", (), "100108", "web01"),
     Scenario("port_scan", ("--fallback-only",), "100110", "wazuh.manager", True),
-    # The manager reads the honeypot log itself, so the alert's agent is the manager.
-    Scenario("honeypot_probe", (), "100130", "wazuh.manager", True, "data.src_ip"),
+    # The manager reads the honeypot log itself, so the alert's agent is the manager. 100131 is the same
+    # chain when the manager matches the download before the command (see wazuh/rules/vigil_rules.xml).
+    Scenario("honeypot_probe", (), "100130", "wazuh.manager", True, "data.src_ip", ("100131",)),
 )
 
 
@@ -120,10 +126,13 @@ def start_mock(recorder: MockRecorder) -> tuple[ThreadingHTTPServer, str]:
     return server, f"http://127.0.0.1:{server.server_address[1]}"
 
 
-def newest_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str, agent: str,
+def newest_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str | tuple[str, ...], agent: str,
                  srcip: str | None = None, since: str | None = None,
                  srcip_field: str = "data.srcip") -> dict[str, Any] | None:
-    filters: list[dict[str, Any]] = [{"term": {"rule.id": rule}}, {"term": {"agent.name": agent}}]
+    rule_filter: dict[str, Any] = (
+        {"term": {"rule.id": rule}} if isinstance(rule, str) else {"terms": {"rule.id": list(rule)}}
+    )
+    filters: list[dict[str, Any]] = [rule_filter, {"term": {"agent.name": agent}}]
     if srcip:
         filters.append({"term": {srcip_field: srcip}})
     if since:
@@ -133,7 +142,7 @@ def newest_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str, 
     return hits[0] if hits else None
 
 
-def wait_for_new_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str, agent: str,
+def wait_for_new_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str | tuple[str, ...], agent: str,
                        before_id: str | None, timeout: float, interval: float = 5.0,
                        sleep: Callable[[float], None] = time.sleep, srcip: str | None = None,
                        since: str | None = None, srcip_field: str = "data.srcip") -> dict[str, Any] | None:
@@ -176,22 +185,23 @@ def run_scenario(scenario: Scenario, search: Callable[[dict[str, Any]], dict[str
     outcome = Outcome(scenario=scenario.module, rule=scenario.rule)
     srcip = SIMULATOR_IP if scenario.from_simulator else None
     try:
-        before = newest_alert(search, scenario.rule, scenario.agent, srcip, srcip_field=scenario.srcip_field)
+        before = newest_alert(search, scenario.rules, scenario.agent, srcip, srcip_field=scenario.srcip_field)
         # 30 s margin for clock skew between the host and the lab containers.
         outcome.started = (datetime.now(UTC) - timedelta(seconds=30)).strftime("%Y-%m-%dT%H:%M:%S.000+0000")
         outcome.simulation_exit = run_simulation(scenario)
         if outcome.simulation_exit != 0:
             raise RuntimeError("simulation did not pass")
-        hit = wait_for_new_alert(search, scenario.rule, scenario.agent, before["_id"] if before else None, timeout,
+        hit = wait_for_new_alert(search, scenario.rules, scenario.agent, before["_id"] if before else None, timeout,
                                  srcip=srcip, since=outcome.started, srcip_field=scenario.srcip_field)
         if hit is None:
-            raise RuntimeError(f"no new rule {scenario.rule} alert within {int(timeout)} seconds")
+            raise RuntimeError(f"no new rule {' or '.join(scenario.rules)} alert within {int(timeout)} seconds")
         outcome.alert_id, outcome.alert_time = hit["_id"], hit["_source"].get("timestamp")
+        outcome.rule = str(hit["_source"].get("rule", {}).get("id", scenario.rule))
         slack_before = len(recorder.slack)
         result = route(hit["_source"], mock_url, state_dir)
         new_messages = recorder.slack[slack_before:]
         text = json.dumps(new_messages[0]) if len(new_messages) == 1 else ""
-        outcome.slack_received = scenario.rule in text and scenario.agent in text
+        outcome.slack_received = outcome.rule in text and scenario.agent in text
         outcome.jira_key = result.get("jira", {}).get("key")
         if not outcome.slack_received:
             raise RuntimeError("the Slack mock did not receive the alert")
