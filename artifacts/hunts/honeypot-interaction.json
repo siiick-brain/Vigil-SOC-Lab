@@ -1,0 +1,917 @@
+{
+  "attack": [
+    "T1110",
+    "T1078",
+    "T1105"
+  ],
+  "data": "Wazuh alerts decoded from the Cowrie honeypot JSON log (rules 100125, 100126, 100128, 100129, 100130 and 100131).",
+  "events": [
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:20:04.987+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:20:06.987+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:20:06.987+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:20:06.987+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:33:02.306+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:33:04.306+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:33:04.306+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:33:04.306+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:42:46.338+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:42:48.338+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:42:48.338+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:42:48.338+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:46:02.349+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:46:02.349+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:46:02.349+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:46:02.349+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:48:56.357+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:48:56.358+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:48:56.358+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:48:56.358+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:42.371+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:44.371+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:44.371+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:44.371+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:54.371+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:56.371+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:56.372+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:52:56.372+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:10.372+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:10.372+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:10.373+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:10.373+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:24.373+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:26.374+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:26.374+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:26.374+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:40.375+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:40.375+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:42.375+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:42.375+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:54.376+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command and confirmed download in the same Cowrie session (download matched first).",
+      "level": 13,
+      "rule_id": "100131",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:56.376+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:56.376+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:53:56.376+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:10.377+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:10.377+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command and confirmed download in the same Cowrie session (download matched first).",
+      "level": 13,
+      "rule_id": "100131",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:12.377+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:12.377+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:24.378+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:26.378+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:26.378+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:26.378+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:40.378+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:40.379+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:42.379+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:42.379+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:54.380+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:56.382+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:56.382+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:54:56.382+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:55:46.805+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:55:46.805+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:55:48.805+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:55:48.805+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:00.806+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:00.807+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:00.807+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:00.807+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:14.807+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:14.807+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command and confirmed download in the same Cowrie session (download matched first).",
+      "level": 13,
+      "rule_id": "100131",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:16.807+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file downloaded in a Cowrie session (confirmed transfer).",
+      "level": 12,
+      "rule_id": "100129",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:16.807+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:28.808+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:30.809+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:30.809+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:30.809+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:44.810+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:44.810+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:46.810+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:46.810+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:56:58.811+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:00.811+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:00.811+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:00.811+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:14.812+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:14.812+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:16.812+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:16.812+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:28.813+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:30.813+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:30.813+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:30.813+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:44.814+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:46.814+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:46.814+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:57:46.814+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: burst of failed SSH logins from one source address.",
+      "level": 10,
+      "rule_id": "100125",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:58:00.815+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: SSH login succeeded on the Cowrie honeypot.",
+      "level": 12,
+      "rule_id": "100126",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:58:00.815+0000",
+      "user": "[REDACTED]"
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: transfer command followed by a confirmed download in the same Cowrie session.",
+      "level": 13,
+      "rule_id": "100130",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:58:02.815+0000",
+      "user": null
+    },
+    {
+      "agent": "wazuh.manager",
+      "description": "Honeypot: file transfer command entered in a Cowrie session.",
+      "level": 10,
+      "rule_id": "100128",
+      "source_address": "172.30.0.58",
+      "timestamp": "2026-12-16T16:58:02.815+0000",
+      "user": null
+    }
+  ],
+  "expected_benign_pattern": "The lab probe (simulate/honeypot_probe.py from 172.30.0.58) makes this pattern on purpose; any other source address is unexplained.",
+  "finding": "216 matching alert(s) require analyst review.",
+  "hunt_id": "honeypot-interaction",
+  "hypothesis": "Any login, command or file transfer on the Cowrie honeypot is hostile, because no user or service has a reason to use it.",
+  "result_count": 216,
+  "window_end": "2026-12-16T17:12:24Z",
+  "window_start": "2026-12-16T14:12:24Z"
+}
