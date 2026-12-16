@@ -51,6 +51,9 @@ def _validate_window(start_time: str, end_time: str) -> None:
         raise ValueError("Hunt time bounds must be ordered and timezone-aware")
 
 
+REDACTED = "[REDACTED]"
+
+
 def _sanitize_hit(hit: dict[str, Any]) -> dict[str, Any]:
     source = hit.get("_source") or {}
     rule = source.get("rule") or {}
@@ -62,9 +65,10 @@ def _sanitize_hit(hit: dict[str, Any]) -> dict[str, Any]:
         "level": rule.get("level"),
         "description": rule.get("description"),
         "agent": agent.get("name"),
-        # Cowrie JSON names these src_ip and username. Its password field is never copied.
+        # Cowrie JSON names the source src_ip. Its username and password are never copied: in the lab the
+        # username is the generated honeypot account from .env, which no committed file may hold.
         "source_address": data.get("srcip") or data.get("src_ip"),
-        "user": data.get("dstuser") or data.get("username"),
+        "user": REDACTED if "username" in data and "dstuser" not in data else data.get("dstuser"),
     }
 
 

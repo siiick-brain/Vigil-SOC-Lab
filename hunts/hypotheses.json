@@ -74,7 +74,7 @@
   {
     "id": "honeypot-interaction",
     "hypothesis": "Any login, command or file transfer on the Cowrie honeypot is hostile, because no user or service has a reason to use it.",
-    "data": "Wazuh alerts decoded from the Cowrie honeypot JSON log (rules 100125, 100126, 100128, 100129 and 100130).",
+    "data": "Wazuh alerts decoded from the Cowrie honeypot JSON log (rules 100125, 100126, 100128, 100129, 100130 and 100131).",
     "query": {
       "terms": {
         "rule.id": ["100125", "100126", "100128", "100129", "100130", "100131"]

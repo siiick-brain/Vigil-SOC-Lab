@@ -95,7 +95,7 @@ def test_hunt_runner_saves_sanitized_results_and_uses_window(
     assert "full_log" not in saved["events"][0]
 
 
-def test_hunt_runner_can_run_one_hunt_and_reads_cowrie_fields_without_the_password(tmp_path: Path, monkeypatch) -> None:
+def test_hunt_runner_can_run_one_hunt_and_reads_cowrie_fields_without_the_credentials(tmp_path: Path, monkeypatch) -> None:
     def fake_search(indexer_url, password, query):
         return {"hits": {"total": {"value": 1}, "hits": [{"_source": {
             "timestamp": "2026-12-16T16:00:00Z", "rule": {"id": "100126", "level": 12, "description": "login"},
@@ -108,8 +108,9 @@ def test_hunt_runner_can_run_one_hunt_and_reads_cowrie_fields_without_the_passwo
     assert [r["hunt_id"] for r in results] == ["honeypot-interaction"]
     assert [p.name for p in tmp_path.iterdir()] == ["honeypot-interaction.json"]
     event = results[0]["events"][0]
-    assert (event["source_address"], event["user"]) == ("172.30.0.58", "svcfakeuser")
-    assert "lab-only-fake" not in (tmp_path / "honeypot-interaction.json").read_text(encoding="utf-8")
+    assert (event["source_address"], event["user"]) == ("172.30.0.58", "[REDACTED]")
+    saved = (tmp_path / "honeypot-interaction.json").read_text(encoding="utf-8")
+    assert "lab-only-fake" not in saved and "svcfakeuser" not in saved
 
 
 def test_hunt_runner_refuses_an_unknown_hunt_id(tmp_path: Path) -> None:
