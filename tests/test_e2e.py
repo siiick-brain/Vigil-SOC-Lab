@@ -117,7 +117,19 @@ def test_network_rules_must_come_from_the_simulator_after_the_start() -> None:
     filters = seen[0]["query"]["bool"]["filter"]
     assert {"term": {"data.srcip": e2e.SIMULATOR_IP}} in filters
     assert {"range": {"timestamp": {"gte": "2026-11-17T00:00:00.000+0000"}}} in filters
-    assert {s.rule for s in e2e.SCENARIOS if s.from_simulator} == {"100100", "100101", "100110"}
+    assert {s.rule for s in e2e.SCENARIOS if s.from_simulator} == {"100100", "100101", "100110", "100130"}
+
+
+def test_honeypot_alerts_are_matched_on_the_cowrie_source_field() -> None:
+    # Cowrie JSON decodes the client address as data.src_ip, not data.srcip.
+    scenario = next(s for s in e2e.SCENARIOS if s.module == "honeypot_probe")
+    assert (scenario.rule, scenario.agent, scenario.srcip_field) == ("100130", "wazuh.manager", "data.src_ip")
+    seen: list[dict[str, Any]] = []
+    e2e.newest_alert(lambda q: seen.append(q) or {"hits": {"hits": []}}, scenario.rule, scenario.agent,
+                     srcip=e2e.SIMULATOR_IP, srcip_field=scenario.srcip_field)
+    filters = seen[0]["query"]["bool"]["filter"]
+    assert {"term": {"data.src_ip": e2e.SIMULATOR_IP}} in filters
+    assert not any("data.srcip" in f.get("term", {}) for f in filters)
 
 
 def test_scenario_queries_use_the_source_and_start_time(mock: Any, tmp_path: Path) -> None:

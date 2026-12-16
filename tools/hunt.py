@@ -62,8 +62,9 @@ def _sanitize_hit(hit: dict[str, Any]) -> dict[str, Any]:
         "level": rule.get("level"),
         "description": rule.get("description"),
         "agent": agent.get("name"),
-        "source_address": data.get("srcip"),
-        "user": data.get("dstuser"),
+        # Cowrie JSON names these src_ip and username. Its password field is never copied.
+        "source_address": data.get("srcip") or data.get("src_ip"),
+        "user": data.get("dstuser") or data.get("username"),
     }
 
 
@@ -73,12 +74,19 @@ def run_hunts(
     password: str,
     output_dir: Path,
     indexer_url: str = DEFAULT_INDEXER_URL,
+    only: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     _validate_window(start_time, end_time)
+    definitions = load_hunts()
+    if only:
+        unknown = only - {d["id"] for d in definitions}
+        if unknown:
+            raise ValueError(f"Unknown hunt id: {', '.join(sorted(unknown))}")
+        definitions = [d for d in definitions if d["id"] in only]
     output_dir.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
 
-    for definition in load_hunts():
+    for definition in definitions:
         query = {
             "size": 100,
             "sort": [{"timestamp": {"order": "asc"}}],
@@ -137,6 +145,8 @@ def main() -> None:
     )
     parser.add_argument("--minutes", type=int, default=60)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--hunt", action="append", default=None, metavar="ID",
+                        help="run only this hunt id (repeatable); default: every hunt")
     args = parser.parse_args()
     if args.minutes < 1:
         parser.error("--minutes must be at least 1")
@@ -146,7 +156,7 @@ def main() -> None:
     start_time = start.isoformat(timespec="seconds").replace("+00:00", "Z")
     end_time = end.isoformat(timespec="seconds").replace("+00:00", "Z")
     password = read_indexer_password(ROOT / ".env")
-    run_hunts(start_time, end_time, password, args.output_dir)
+    run_hunts(start_time, end_time, password, args.output_dir, only=set(args.hunt) if args.hunt else None)
 
 
 if __name__ == "__main__":

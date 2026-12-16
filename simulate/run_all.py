@@ -20,12 +20,14 @@ SCENARIOS = (
         "test_authorized_keys_change_positive_sample_matches_custom_rule",
     ),
     ("port_scan", "test_port_scan_positive_sample_matches_correlated_rule"),
+    ("honeypot_probe", "test_honeypot_transfer_command_then_download_matches_correlated_rule"),
 )
 
 
 def run_live() -> int:
     import simulate.authorized_keys_change as auth_keys
     import simulate.cron_modification as cron_mod
+    import simulate.honeypot_probe as honeypot_probe
     import simulate.log_truncation as log_trunc
     import simulate.port_scan as port_scan
     import simulate.ssh_brute_force as brute_force
@@ -42,6 +44,7 @@ def run_live() -> int:
         ("log_truncation", log_trunc),
         ("authorized_keys_change", auth_keys),
         ("port_scan", port_scan),
+        ("honeypot_probe", honeypot_probe),
     )
 
     failed = False

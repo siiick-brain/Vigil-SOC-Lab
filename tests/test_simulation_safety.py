@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 import simulate.authorized_keys_change as sim_auth_keys
 import simulate.common as sim_common
 import simulate.cron_modification as sim_cron
+import simulate.honeypot_probe as sim_honeypot
 import simulate.log_truncation as sim_log_trunc
 import simulate.port_scan as sim_scan
 import simulate.ssh_brute_force as sim_brute_force
@@ -72,6 +73,7 @@ def test_target_guard_resolves_lab_hostname() -> None:
         sim_log_trunc,
         sim_auth_keys,
         sim_scan,
+        sim_honeypot,
     ],
 )
 def test_simulation_modules_refuse_external_targets(module) -> None:
@@ -85,3 +87,28 @@ def test_markers_formatted_correctly(capsys) -> None:
     out = capsys.readouterr().out
     assert "START test_scenario\n" in out
     assert "END test_scenario PASS\n" in out
+
+
+@pytest.mark.parametrize("target", EXTERNAL_TARGETS)
+def test_honeypot_probe_refuses_every_non_lab_target_before_connecting(target: str, capsys) -> None:
+    with patch.object(sim_honeypot.common, "paramiko") as paramiko:
+        with pytest.raises(ValueError, match="outside the lab subnet"):
+            sim_honeypot.run(target=target)
+    paramiko.SSHClient.assert_not_called()
+    assert "START" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("url", [
+    "http://8.8.8.8/lab-files/honeypot-probe.txt",
+    "http://example.com/lab-files/honeypot-probe.txt",
+    "https://172.30.0.71/lab-files/honeypot-probe.txt",
+    "http://172.30.0.71:8080/lab-files/honeypot-probe.txt",
+    "http://172.30.0.71/lab-files/other.sh",
+    "http://172.30.0.20/lab-files/honeypot-probe.txt",
+    "http://u@172.30.0.71/lab-files/honeypot-probe.txt",
+])
+def test_honeypot_probe_refuses_every_download_but_the_lab_file(url: str) -> None:
+    with patch.object(sim_honeypot.common, "paramiko") as paramiko:
+        with pytest.raises(ValueError, match="Refusing"):
+            sim_honeypot.run(download_url=url)
+    paramiko.SSHClient.assert_not_called()

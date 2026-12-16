@@ -24,7 +24,8 @@ def compose_container(service: str) -> str:
     return cid
 
 
-SIMULATOR_SECRETS = ("WEB01_SSH_PASSWORD",)  # the only .env value the simulations read
+# The only .env values the simulations read: the web01 password and the fake honeypot account.
+SIMULATOR_SECRETS = ("WEB01_SSH_PASSWORD", "COWRIE_LAB_USERNAME", "COWRIE_LAB_PASSWORD")
 # Only what the simulations import: the simulate package (with its wordlist cache) and one script.
 SIMULATOR_MOUNTS = (("simulate", "/repo/simulate"), ("scripts/fetch_wordlist.py", "/repo/scripts/fetch_wordlist.py"))
 
@@ -42,8 +43,7 @@ def simulator_args() -> tuple[list[str], dict[str, str]]:
     """docker run arguments that give the simulator only its own code, and the environment to run them in.
 
     The repository is not mounted: .env, private/ (saved logins) and .git stay outside the container.
-    The SSH password the simulations need is passed by name with -e, so its value is never on a command
-    line.
+    The values the simulations need are passed by name with -e, so they are never on a command line.
     """
     env = dict(os.environ)
     args: list[str] = []

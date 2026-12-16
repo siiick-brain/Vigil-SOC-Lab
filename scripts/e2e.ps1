@@ -11,7 +11,7 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $running = docker compose --env-file .env -f lab/compose.yml ps --services --filter status=running
-foreach ($service in 'manager', 'indexer', 'web01', 'firewall') {
+foreach ($service in 'manager', 'indexer', 'web01', 'firewall', 'nginx', 'cowrie') {
     if ($running -notcontains $service) {
         Write-Error "The lab $service container is not running. Start the lab first."
     }

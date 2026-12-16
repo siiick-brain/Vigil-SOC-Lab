@@ -11,6 +11,7 @@ EXPECTED_CASES = (
     "log_truncation",
     "authorized_keys_change",
     "port_scan",
+    "honeypot_probe",
 )
 
 

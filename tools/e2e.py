@@ -39,7 +39,8 @@ class Scenario:
     args: tuple[str, ...]
     rule: str
     agent: str
-    from_simulator: bool = False  # the alert's data.srcip must be SIMULATOR_IP
+    from_simulator: bool = False  # the alert's source address field must be SIMULATOR_IP
+    srcip_field: str = "data.srcip"  # decoded field holding the source address (Cowrie JSON: data.src_ip)
 
 
 SCENARIOS = (
@@ -51,6 +52,8 @@ SCENARIOS = (
     Scenario("log_truncation", (), "100107", "web01"),
     Scenario("authorized_keys_change", (), "100108", "web01"),
     Scenario("port_scan", ("--fallback-only",), "100110", "wazuh.manager", True),
+    # The manager reads the honeypot log itself, so the alert's agent is the manager.
+    Scenario("honeypot_probe", (), "100130", "wazuh.manager", True, "data.src_ip"),
 )
 
 
@@ -118,10 +121,11 @@ def start_mock(recorder: MockRecorder) -> tuple[ThreadingHTTPServer, str]:
 
 
 def newest_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str, agent: str,
-                 srcip: str | None = None, since: str | None = None) -> dict[str, Any] | None:
+                 srcip: str | None = None, since: str | None = None,
+                 srcip_field: str = "data.srcip") -> dict[str, Any] | None:
     filters: list[dict[str, Any]] = [{"term": {"rule.id": rule}}, {"term": {"agent.name": agent}}]
     if srcip:
-        filters.append({"term": {"data.srcip": srcip}})
+        filters.append({"term": {srcip_field: srcip}})
     if since:
         filters.append({"range": {"timestamp": {"gte": since}}})
     query = {"size": 1, "sort": [{"timestamp": {"order": "desc"}}], "query": {"bool": {"filter": filters}}}
@@ -132,11 +136,11 @@ def newest_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str, 
 def wait_for_new_alert(search: Callable[[dict[str, Any]], dict[str, Any]], rule: str, agent: str,
                        before_id: str | None, timeout: float, interval: float = 5.0,
                        sleep: Callable[[float], None] = time.sleep, srcip: str | None = None,
-                       since: str | None = None) -> dict[str, Any] | None:
+                       since: str | None = None, srcip_field: str = "data.srcip") -> dict[str, Any] | None:
     """Poll until the newest matching alert has an id other than before_id."""
     waited = 0.0
     while True:
-        hit = newest_alert(search, rule, agent, srcip, since)
+        hit = newest_alert(search, rule, agent, srcip, since, srcip_field)
         if hit is not None and hit["_id"] != before_id:
             return hit
         if waited >= timeout:
@@ -172,14 +176,14 @@ def run_scenario(scenario: Scenario, search: Callable[[dict[str, Any]], dict[str
     outcome = Outcome(scenario=scenario.module, rule=scenario.rule)
     srcip = SIMULATOR_IP if scenario.from_simulator else None
     try:
-        before = newest_alert(search, scenario.rule, scenario.agent, srcip)
+        before = newest_alert(search, scenario.rule, scenario.agent, srcip, srcip_field=scenario.srcip_field)
         # 30 s margin for clock skew between the host and the lab containers.
         outcome.started = (datetime.now(UTC) - timedelta(seconds=30)).strftime("%Y-%m-%dT%H:%M:%S.000+0000")
         outcome.simulation_exit = run_simulation(scenario)
         if outcome.simulation_exit != 0:
             raise RuntimeError("simulation did not pass")
         hit = wait_for_new_alert(search, scenario.rule, scenario.agent, before["_id"] if before else None, timeout,
-                                 srcip=srcip, since=outcome.started)
+                                 srcip=srcip, since=outcome.started, srcip_field=scenario.srcip_field)
         if hit is None:
             raise RuntimeError(f"no new rule {scenario.rule} alert within {int(timeout)} seconds")
         outcome.alert_id, outcome.alert_time = hit["_id"], hit["_source"].get("timestamp")

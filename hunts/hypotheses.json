@@ -70,5 +70,17 @@
     },
     "expected_benign_pattern": "A service check may produce a small number of blocked connection attempts.",
     "attack": ["T1046"]
+  },
+  {
+    "id": "honeypot-interaction",
+    "hypothesis": "Any login, command or file transfer on the Cowrie honeypot is hostile, because no user or service has a reason to use it.",
+    "data": "Wazuh alerts decoded from the Cowrie honeypot JSON log (rules 100125, 100126, 100128, 100129 and 100130).",
+    "query": {
+      "terms": {
+        "rule.id": ["100125", "100126", "100128", "100129", "100130"]
+      }
+    },
+    "expected_benign_pattern": "The lab probe (simulate/honeypot_probe.py from 172.30.0.58) makes this pattern on purpose; any other source address is unexplained.",
+    "attack": ["T1110", "T1078", "T1105"]
   }
 ]
