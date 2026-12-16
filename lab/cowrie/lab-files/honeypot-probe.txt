@@ -1,0 +1,2 @@
+Vigil SOC Lab honeypot probe file.
+Harmless text served by the lab nginx so the Cowrie probe can record a confirmed transfer.

@@ -58,6 +58,13 @@ function New-LabPassword {
     return -join $characters.ToArray()
 }
 
+# Fake honeypot account name: a fixed prefix and 13 random lower-case letters, so it never holds
+# a character the Cowrie user database treats as special.
+function New-LabUsername {
+    $suffix = -join (1..13 | ForEach-Object { Get-RandomCharacter 'abcdefghijklmnopqrstuvwxyz' })
+    return "svc$suffix"
+}
+
 $script:LabRandom = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 try {
     $lines = @(
@@ -68,6 +75,8 @@ try {
         "AGENT_ENROLLMENT_PASSWORD=$(New-LabPassword)"
         "WEB01_SSH_PASSWORD=$(New-LabPassword)"
         "DB01_SSH_PASSWORD=$(New-LabPassword)"
+        "COWRIE_LAB_USERNAME=$(New-LabUsername)"
+        "COWRIE_LAB_PASSWORD=$(New-LabPassword)"
     )
 
     $stream = [System.IO.File]::Open(

@@ -154,6 +154,8 @@ FALCO_MARKER = "<!-- vigil-falco -->"
 FALCO_EVENTS = "/var/ossec/logs/falco/events.json"
 NGINX_MARKER = "<!-- vigil-nginx -->"
 NGINX_ACCESS_LOG = "/var/log/nginx-lab/lab-access.log"
+COWRIE_MARKER = "<!-- vigil-cowrie -->"
+COWRIE_JSON_LOG = "/var/log/cowrie/cowrie.json"
 
 
 def _add_localfile(config_path: Path, marker: str, log_format: str, location: str) -> bool:
@@ -175,6 +177,11 @@ def configure_falco_input(config_path: Path) -> bool:
 def configure_nginx_input(config_path: Path) -> bool:
     """Read the lab nginx access log (combined format, decoded by Wazuh's web access log decoder)."""
     return _add_localfile(config_path, NGINX_MARKER, "syslog", NGINX_ACCESS_LOG)
+
+
+def configure_cowrie_input(config_path: Path) -> bool:
+    """Read the Cowrie honeypot JSON log (one event per line) from the read-only cowrie-logs volume."""
+    return _add_localfile(config_path, COWRIE_MARKER, "json", COWRIE_JSON_LOG)
 
 
 def configure_api_timeout(api_config: Path, seconds: int = 30) -> bool:
@@ -338,6 +345,7 @@ def main() -> None:
     changed = configure_manager_config(arguments.config, arguments.firewall_ip)
     changed = configure_falco_input(arguments.config) or changed
     changed = configure_nginx_input(arguments.config) or changed
+    changed = configure_cowrie_input(arguments.config) or changed
     status = "added" if changed else "already present"
     print(f"Manager ingestion configuration {status}.")
 

@@ -59,6 +59,7 @@ services:
       - ../wazuh/rules:/var/ossec/etc/rules:ro
       - ../tools/configure_ingestion.py:/opt/vigil/configure_ingestion.py:ro
       - nginx-logs:/var/log/nginx-lab:ro
+      - cowrie-logs:/var/log/cowrie:ro
     networks:
       vigil-lab:
         aliases:
@@ -296,6 +297,8 @@ services:
     volumes:
       - ../web-lab/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - nginx-logs:/var/log/nginx/lab
+      # One harmless text file that the honeypot probe downloads through Cowrie's wget.
+      - ./cowrie/lab-files:/usr/share/nginx/lab-files:ro
     healthcheck:
       # 127.0.0.1, not localhost: localhost resolves to ::1 and nginx listens on IPv4.
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz"]
@@ -308,6 +311,57 @@ services:
         limits:
           cpus: "0.5"
           memory: 128m
+
+  # Cowrie SSH honeypot (docs/honeypot.md, ADR 0005). Internal lab network only, no published port.
+  # cowrie/cowrie 3.1.12 (source revision 484021d). Digest checked with docker buildx imagetools inspect.
+  # The image is distroless, so the launcher and the healthcheck run under the image's own Python.
+  cowrie:
+    image: cowrie/cowrie:3.1.12@sha256:c1eb55a0c1786fb7e29dad77b51974c50ddc8363c6fbcc876cdcfbd79bedf284
+    hostname: vigil-cowrie
+    restart: unless-stopped
+    command: ["/opt/vigil/launch.py"]
+    environment:
+      COWRIE_LAB_USERNAME: ${COWRIE_LAB_USERNAME:?Set COWRIE_LAB_USERNAME in .env}
+      COWRIE_LAB_PASSWORD: ${COWRIE_LAB_PASSWORD:?Set COWRIE_LAB_PASSWORD in .env}
+      # The lab nginx is the only private address Cowrie's wget and curl may reach.
+      COWRIE_DOWNLOAD_ALLOW: 172.30.0.71
+      COWRIE_LOG_MAX_BYTES: "5242880"
+      COWRIE_LOG_KEEP: "4"
+      COWRIE_HONEYPOT_HOSTNAME: srv-backup01
+      COWRIE_HONEYPOT_LOGTYPE: plain
+      COWRIE_HONEYPOT_DOWNLOAD_LIMIT_SIZE: "1048576"
+      COWRIE_SSH_FORWARDING: "false"
+      COWRIE_TELNET_ENABLED: "false"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      # State (host keys, downloads, tty logs) and the generated user database stay in memory.
+      - /cowrie/cowrie-git/var:uid=999,gid=999,mode=0755,size=32m
+      - /cowrie/cowrie-git/etc:uid=999,gid=999,mode=0700,size=1m
+      - /tmp:uid=999,gid=999,mode=0700,size=8m
+    volumes:
+      - ./cowrie/launch.py:/opt/vigil/launch.py:ro
+      - cowrie-logs:/cowrie/cowrie-git/var/log/cowrie
+    networks:
+      vigil-lab:
+        ipv4_address: 172.30.0.90
+    healthcheck:
+      # Reads the listening socket from /proc instead of connecting: a connection would be logged by
+      # Cowrie as a session and raise rule 100123 every 30 seconds. 08AE is port 2222; 0A is LISTEN.
+      test: ["CMD", "/cowrie/cowrie-env/bin/python3", "-c", "import os; rows = [r.split() for r in open('/proc/net/tcp').readlines()[1:]]; assert any(r[1].endswith(':08AE') and r[3] == '0A' for r in rows); assert os.path.isfile('/cowrie/cowrie-git/var/log/cowrie/cowrie.json')"]  # yamllint disable-line rule:line-length
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
+          pids: 64
 
   web01:
     build:
@@ -424,3 +478,4 @@ volumes:
     external: true
   mailpit-data: {}
   nginx-logs: {}
+  cowrie-logs: {}

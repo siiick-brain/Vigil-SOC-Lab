@@ -15,6 +15,8 @@ REQUIRED_KEYS = {
     "AGENT_ENROLLMENT_PASSWORD",
     "WEB01_SSH_PASSWORD",
     "DB01_SSH_PASSWORD",
+    "COWRIE_LAB_USERNAME",
+    "COWRIE_LAB_PASSWORD",
 }
 
 # PowerShell 7 (pwsh) on Linux runners, Windows PowerShell or pwsh on Windows.

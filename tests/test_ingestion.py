@@ -34,6 +34,8 @@ def load_compose() -> dict[str, object]:
             "AGENT_ENROLLMENT_PASSWORD": "fake-enrollment-password",
             "WEB01_SSH_PASSWORD": "fake-web01-ssh-password",
             "DB01_SSH_PASSWORD": "fake-db01-ssh-password",
+            "COWRIE_LAB_USERNAME": "svcfakeuser",
+            "COWRIE_LAB_PASSWORD": "fake-cowrie-password",
         }
     )
     result = subprocess.run(

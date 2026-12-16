@@ -305,3 +305,37 @@ def test_nginx_access_log_input_is_added_once(tmp_path: Path) -> None:
     assert "<location>/var/log/nginx-lab/lab-access.log</location>" in text
     assert text.count("<!-- vigil-nginx -->") == 1
     assert configure_nginx_input(conf) is False
+
+
+def test_cowrie_json_input_is_added_once_next_to_the_other_inputs(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_cowrie_input, configure_falco_input, configure_nginx_input
+
+    conf = tmp_path / "ossec.conf"
+    conf.write_text("<ossec_config>\n</ossec_config>\n", encoding="utf-8")
+    assert configure_cowrie_input(conf) is True
+    assert configure_falco_input(conf) is True
+    assert configure_nginx_input(conf) is True
+    text = conf.read_text(encoding="utf-8")
+    block = text.split("<!-- vigil-cowrie -->", 1)[1].split("</ossec_config>", 1)[0]
+    assert "<log_format>json</log_format>" in block
+    assert "<location>/var/log/cowrie/cowrie.json</location>" in block
+    assert text.count("<!-- vigil-cowrie -->") == 1
+    assert configure_cowrie_input(conf) is False
+    assert conf.read_text(encoding="utf-8") == text
+
+
+def test_main_adds_the_cowrie_input(tmp_path: Path, monkeypatch) -> None:
+    import sys
+
+    from tools import configure_ingestion
+
+    conf = tmp_path / "ossec.conf"
+    conf.write_text("<ossec_config>\n  <global>\n  </global>\n</ossec_config>\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["configure_ingestion.py", "--config", str(conf)])
+    configure_ingestion.main()
+    assert "<location>/var/log/cowrie/cowrie.json</location>" in conf.read_text(encoding="utf-8")
+
+
+def test_manager_mounts_the_cowrie_log_volume_read_only() -> None:
+    compose = (Path(__file__).resolve().parents[1] / "lab" / "compose.yml").read_text(encoding="utf-8")
+    assert "      - cowrie-logs:/var/log/cowrie:ro\n" in compose
