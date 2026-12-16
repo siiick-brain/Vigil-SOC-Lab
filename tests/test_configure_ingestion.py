@@ -339,3 +339,39 @@ def test_main_adds_the_cowrie_input(tmp_path: Path, monkeypatch) -> None:
 def test_manager_mounts_the_cowrie_log_volume_read_only() -> None:
     compose = (Path(__file__).resolve().parents[1] / "lab" / "compose.yml").read_text(encoding="utf-8")
     assert "      - cowrie-logs:/var/log/cowrie:ro\n" in compose
+
+
+def test_rule_matching_runs_on_one_thread_and_the_setting_is_written_once(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_rule_matching_threads
+
+    options = tmp_path / "local_internal_options.conf"
+    options.write_text("# local_internal_options.conf\nwazuh_modules.debug=0\n", encoding="utf-8")
+    assert configure_rule_matching_threads(options) is True
+    assert options.read_text(encoding="utf-8") == (
+        "# local_internal_options.conf\nwazuh_modules.debug=0\nanalysisd.rule_matching_threads=1\n")
+    assert configure_rule_matching_threads(options) is False
+
+
+def test_rule_matching_threads_replaces_an_earlier_value(tmp_path: Path) -> None:
+    from tools.configure_ingestion import configure_rule_matching_threads
+
+    options = tmp_path / "local_internal_options.conf"
+    options.write_text("analysisd.rule_matching_threads=0\nanalysisd.rule_matching_threads = 4\n", encoding="utf-8")
+    assert configure_rule_matching_threads(options) is True
+    assert options.read_text(encoding="utf-8") == "analysisd.rule_matching_threads=1\n"
+    missing = tmp_path / "absent.conf"
+    assert configure_rule_matching_threads(missing) is True
+    assert missing.read_text(encoding="utf-8") == "analysisd.rule_matching_threads=1\n"
+
+
+def test_main_sets_one_rule_matching_thread_next_to_the_config(tmp_path: Path, monkeypatch) -> None:
+    import sys
+
+    from tools import configure_ingestion
+
+    conf = tmp_path / "ossec.conf"
+    conf.write_text("<ossec_config>\n  <global>\n  </global>\n</ossec_config>\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["configure_ingestion.py", "--config", str(conf)])
+    configure_ingestion.main()
+    assert "analysisd.rule_matching_threads=1" in (tmp_path / "local_internal_options.conf").read_text(
+        encoding="utf-8")

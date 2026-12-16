@@ -184,6 +184,28 @@ def configure_cowrie_input(config_path: Path) -> bool:
     return _add_localfile(config_path, COWRIE_MARKER, "json", COWRIE_JSON_LOG)
 
 
+RULE_THREADS_SETTING = "analysisd.rule_matching_threads"
+
+
+def configure_rule_matching_threads(options_path: Path, threads: int = 1) -> bool:
+    """Match rules on one analysisd thread so correlation sees events one after another.
+
+    The default (0) starts one rule matching thread per CPU. Two events read in the same batch, such as
+    a Cowrie wget command and its download 8 ms later, can then be matched at the same moment, and an
+    if_matched_sid rule misses the other event (ADR 0005). The lab's event rate is small enough for one.
+    Returns True when the file changed.
+    """
+    lines = options_path.read_text(encoding="utf-8").splitlines() if options_path.is_file() else []
+    wanted = f"{RULE_THREADS_SETTING}={threads}"
+    current = [i for i, line in enumerate(lines) if line.split("=", 1)[0].strip() == RULE_THREADS_SETTING]
+    if [lines[i] for i in current] == [wanted]:
+        return False
+    lines = [line for i, line in enumerate(lines) if i not in current]
+    lines.append(wanted)
+    options_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return True
+
+
 def configure_api_timeout(api_config: Path, seconds: int = 30) -> bool:
     """Set intervals.request_timeout in the manager API config. Returns True when the file changed.
 
@@ -346,6 +368,7 @@ def main() -> None:
     changed = configure_falco_input(arguments.config) or changed
     changed = configure_nginx_input(arguments.config) or changed
     changed = configure_cowrie_input(arguments.config) or changed
+    changed = configure_rule_matching_threads(arguments.config.parent / "local_internal_options.conf") or changed
     status = "added" if changed else "already present"
     print(f"Manager ingestion configuration {status}.")
 
