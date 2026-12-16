@@ -2,6 +2,28 @@
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Cowrie SSH honeypot (`cowrie/cowrie:3.1.12`, pinned by digest) on the internal lab network at
+  `172.30.0.90`: no published port, read-only root filesystem, no capabilities, CPU, memory and process
+  limits. A launcher writes the fake account from `.env`, allows downloads from the lab nginx only and
+  rotates the JSON log by rename with four old files kept ([ADR 0005](docs/adr/0005-cowrie-honeypot.md),
+  [docs/honeypot.md](docs/honeypot.md)).
+- Decoder `vigil-cowrie` and rules `100123` to `100131`: connection, failed logins, a failed login burst,
+  successful login, commands, transfer commands, confirmed downloads and two session-correlated rules.
+  Nine recorded sample sets and logtest boundary tests for source, threshold, session and time window.
+- `simulate/honeypot_probe.py` with an end-to-end scenario, the `honeypot-interaction` hunt, a playbook
+  and live evidence in `artifacts/honeypot/` (alerts and latency, rotation, restart, isolation).
+
+### Changed
+
+- The manager matches rules on one analysisd thread (`analysisd.rule_matching_threads=1`), set by
+  `tools/configure_ingestion.py`. With the default of one thread per CPU, 3 of 10 honeypot probe runs
+  missed the session correlation.
+- Hunt results never copy a Cowrie username or password.
+
 ## [0.1.0] - 2026-11-17
 
 ### Added

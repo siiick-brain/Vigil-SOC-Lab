@@ -10,7 +10,7 @@ Use Docker Desktop with the WSL 2 backend and at least 8 GB of memory assigned t
 
 ## Start
 
-1. Run `scripts/init-env.ps1` in PowerShell. It creates `.env` with six distinct random passwords and does not print them.
+1. Run `scripts/init-env.ps1` in PowerShell. It creates `.env` with eight distinct random passwords and a random honeypot username. It does not print them.
 2. Run `scripts/set-wsl-sysctl.ps1` in PowerShell. The `vm.max_map_count` value resets after WSL or Windows restarts.
 3. Run `scripts/generate-certs.ps1`. It stores service-scoped certificates in named Docker volumes outside the repository. The temporary CA private key is not persisted.
 4. Run `docker compose --env-file .env --file lab/compose.yml up --build --detach`.

@@ -204,7 +204,7 @@ def hunting() -> tuple[str, str, str]:
     ids = [h["id"] for h in (definitions if isinstance(definitions, list) else definitions.get("hunts", []))]
     results = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "artifacts" / "hunts").glob("*.json")}
     missing = [i for i in ids if i not in results]
-    ok = len(ids) == 6 and not missing and all("result_count" in r for r in results.values())
+    ok = len(ids) == 7 and not missing and all("result_count" in r for r in results.values())
     found = sum(r.get("result_count", 0) > 0 for r in results.values())
     return (
         (PASS if ok else FAIL),

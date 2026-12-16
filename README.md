@@ -28,6 +28,7 @@ flowchart LR
         Mail[Mailpit]
         Sim[simulator]
         Nginx[nginx]
+        Cowrie[Cowrie SSH honeypot]
     end
     subgraph web["vigil-soc-web 172.30.1.0/24 (internal)"]
         Juice[Juice Shop]
@@ -38,11 +39,14 @@ flowchart LR
     Router[router.py]
     Sim -->|SSH, scans| Web
     Sim -->|scan| FW
+    Sim -->|SSH probe| Cowrie
+    Cowrie -.->|wget one lab file| Nginx
     Web -->|agent| Manager
     DB -->|agent| Manager
     FW -->|syslog| Manager
     App -->|JSON volume| Manager
     Nginx -->|access log volume| Manager
+    Cowrie -->|JSON log volume| Manager
     Nginx --> Juice
     Manager -->|alerts| Indexer
     Dash --> Indexer
@@ -85,12 +89,15 @@ needs at least 8 GB of memory. See [lab setup](docs/lab.md).
 
 | Check | Result | Date (UTC) | Evidence |
 | --- | --- | --- | --- |
-| End-to-end: simulation, indexed alert, Slack and Jira mocks | 8 of 8 scenarios passed | 2026-11-17 | [docs/e2e-results.md](docs/e2e-results.md) |
+| End-to-end: simulation, indexed alert, Slack and Jira mocks | 9 of 9 scenarios passed (the eight earlier ones and the honeypot probe) | 2026-12-16 | [docs/e2e-results.md](docs/e2e-results.md) |
 | Full test suite with the lab up | 539 passed, 0 failed | 2026-11-17 | `python -m pytest -q` |
 | Suite as CI sees it (fresh clone, no lab, no `.env`) | 474 passed, 65 skipped, 0 failed; coverage 86 percent of library code (floor 85; the five browser and Docker capture drivers are excluded, see `pyproject.toml`) | 2026-11-17 | `coverage run -m pytest`, `coverage report` |
 | Rule tests against the manager container alone | 61 passed | 2026-11-17 | `sh scripts/ci-rule-tests.sh` |
 | Lint and types | ruff clean; mypy strict clean on `tools/` | 2026-11-17 | `pyproject.toml` |
 | Hunts over the end-to-end window | 5 of 6 hunts found activity; root SSH login found none (sshd refuses root) | 2026-11-17 | `artifacts/hunts/` |
+| Honeypot hunt | 216 honeypot alerts over three hours of probe runs | 2026-12-16 | `artifacts/hunts/honeypot-interaction.json` |
+| Cowrie SSH honeypot | Probe raised rules 100123 to 100128 and 100130 within 18 seconds; ingestion continued through a forced log rotation and a container restart; no host outside the lab reachable from the honeypot | 2026-12-16 | [docs/honeypot.md](docs/honeypot.md), `artifacts/honeypot/` |
+| Honeypot session correlation | 30 of 30 probe runs correlated with one rule matching thread; 7 of 10 with the Wazuh default | 2026-12-16 | `artifacts/honeypot/correlation-threads.json` |
 | Web attack detection | 11 of 11 attack requests raised rules 100120 to 100122; none of the 3 benign requests raised a lab rule | 2026-11-16 | [docs/web-detection.md](docs/web-detection.md) |
 | Juice Shop isolation | Manager, indexer and web01 unreachable from its network; reachable from the lab network | 2026-11-16 | `artifacts/web/isolation-check.txt` |
 | Falco runtime rules | Shell, write below /etc and shadow read raised 100117 to 100119 | 2026-11-16 | [docs/falco.md](docs/falco.md) |
@@ -101,7 +108,7 @@ needs at least 8 GB of memory. See [lab setup](docs/lab.md).
 
 ## Verified and not verified
 
-Of the 23 custom rules (`100100` to `100122`), 16 raised alerts in the live lab, 3 are checked only
+Of the 32 custom rules (`100100` to `100131`), 25 raised alerts in the live lab, 3 are checked only
 through logtest replay and 4 are not verified. The per-rule status is in the
 [ATT&CK coverage matrix](docs/attack-coverage.md).
 
@@ -112,6 +119,8 @@ through logtest replay and 4 are not verified. The per-rule status is in the
 | Rule 100105 (user added to sudo) | Not verified | No simulation adds a user to the sudo group |
 | Rules 100111 and 100113 (application failures) | Not verified | No application failure sequence was indexed |
 | GitHub Actions workflow | Not verified | Every job's command passed locally; the workflow runs after the first push |
+| Manager throughput with one rule matching thread | Not verified | Set for honeypot correlation; the lab's event rate was not load tested |
+| Honeypot under many concurrent sessions | Not verified | Cowrie has no session limit; only the container limits bound it |
 
 ## Security controls and limits
 
@@ -133,6 +142,8 @@ Limits:
 - Access log detection sees only request lines; payloads in request bodies need a WAF or
   application logs ([docs/web-detection.md](docs/web-detection.md)).
 - Four lab containers run as root by necessity and one is planned to change (`.trivyignore.yaml`).
+- The Cowrie honeypot has no concurrent-session limit. Its login alerts carry the lab honeypot
+  password into the indexer ([docs/honeypot.md](docs/honeypot.md)).
 - Zero trust gaps are listed in [docs/zero-trust.md](docs/zero-trust.md), including no restore test.
 - A clean scan or a passing test suite does not prove the lab is secure.
 
