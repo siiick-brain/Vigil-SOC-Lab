@@ -90,10 +90,10 @@ needs at least 8 GB of memory. See [lab setup](docs/lab.md).
 | Check | Result | Date (UTC) | Evidence |
 | --- | --- | --- | --- |
 | End-to-end: simulation, indexed alert, Slack and Jira mocks | 9 of 9 scenarios passed (the eight earlier ones and the honeypot probe) | 2026-12-16 | [docs/e2e-results.md](docs/e2e-results.md) |
-| Full test suite with the lab up | 539 passed, 0 failed | 2026-11-17 | `python -m pytest -q` |
-| Suite as CI sees it (fresh clone, no lab, no `.env`) | 474 passed, 65 skipped, 0 failed; coverage 86 percent of library code (floor 85; the five browser and Docker capture drivers are excluded, see `pyproject.toml`) | 2026-11-17 | `coverage run -m pytest`, `coverage report` |
-| Rule tests against the manager container alone | 61 passed | 2026-11-17 | `sh scripts/ci-rule-tests.sh` |
-| Lint and types | ruff clean; mypy strict clean on `tools/` | 2026-11-17 | `pyproject.toml` |
+| Full test suite with the lab up | 621 passed, 0 failed, 11 skipped (the live demo tests need Windows PowerShell; this run was on Linux) | 2026-12-16 | `python -m pytest -q` |
+| Suite as CI sees it (fresh clone, no lab, no `.env`) | 523 passed, 109 skipped, 0 failed; coverage 87 percent of library code (floor 85; the five browser and Docker capture drivers are excluded, see `pyproject.toml`) | 2026-12-16 | `coverage run -m pytest`, `coverage report` |
+| Rule tests against the manager container alone | 87 passed, including the honeypot window boundaries | 2026-12-16 | `sh scripts/ci-rule-tests.sh` |
+| Lint and types | ruff clean; mypy strict clean on `tools/`; yamllint and xmllint clean | 2026-12-16 | `pyproject.toml` |
 | Hunts over the end-to-end window | 5 of 6 hunts found activity; root SSH login found none (sshd refuses root) | 2026-11-17 | `artifacts/hunts/` |
 | Honeypot hunt | 216 honeypot alerts over three hours of probe runs | 2026-12-16 | `artifacts/hunts/honeypot-interaction.json` |
 | Cowrie SSH honeypot | Probe raised rules 100123 to 100128 and 100130 within 18 seconds; ingestion continued through a forced log rotation and a container restart; no host outside the lab reachable from the honeypot | 2026-12-16 | [docs/honeypot.md](docs/honeypot.md), `artifacts/honeypot/` |
