@@ -17,6 +17,15 @@ that is fetched, rendered or shown by the project.
 - Licence: GNU General Public License version 2 (release 4.14.9)
 - Usage: Detection rules and decoders are developed against Wazuh 4.x documentation and tested with the Wazuh manager container. Screenshots in `docs/images/` show the Wazuh dashboard of the local lab.
 
+## Cowrie
+
+- Source: <https://github.com/cowrie/cowrie>
+- Licence: BSD 3-Clause Licence (release 3.1.12, source revision 484021d)
+- Copyright: (c) 2009-2024 Upi Tamminen, Michel Oosterhof
+- Usage: the pinned `cowrie/cowrie:3.1.12` image runs unmodified as the lab SSH honeypot. `lab/cowrie/launch.py`
+  is original to this project; it starts the image's Cowrie and narrows its download blocklist at run time.
+  No Cowrie source is copied into this repository.
+
 ## MITRE ATT&CK
 
 - Source: <https://attack.mitre.org/>

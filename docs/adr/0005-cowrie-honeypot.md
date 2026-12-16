@@ -33,8 +33,14 @@ the image has no shell. The launcher:
 
 Cowrie writes JSON to the `cowrie-logs` volume, which the manager mounts read only and reads as a JSON
 `localfile`. The decoder `vigil-cowrie` is a child of the built-in json decoder. Rules `100123` to
-`100129` follow [ADR 0002](0002-rule-ids-and-tuning.md). Two rules correlate: `100125` on `src_ip` and
-`100129` on the Cowrie `session` field.
+`100130` follow [ADR 0002](0002-rule-ids-and-tuning.md). Two rules correlate: `100125` on `src_ip` and
+`100130` on the Cowrie `session` field. `100129` stays a standalone alert for any confirmed download,
+so a download with no matching command still raises level 12.
+
+Amendment (2026-12-16): the first draft had `100129` itself correlate on `session`. Against Wazuh
+4.14.9 an `if_matched_sid` rule with no `if_sid` becomes a child of the rule it names and never sees
+the download event, so it could not fire. `100130` is a child of `100129` that also needs `100128` in
+the same `session` within 120 seconds.
 
 Alternatives considered:
 

@@ -16,3 +16,8 @@ started.
 6. Rerun the ZAP scans against the isolated Juice Shop and add request body logging to see the
    injection probes the access log cannot show.
 7. Lock Marp's dependencies for the slide render in CI (only the top package is pinned today).
+8. Add more honeypots once the Cowrie pattern has run for a while: OpenCanary (several fake services),
+   Conpot (industrial control protocols) and a web honeypot. They are out of scope for the Cowrie
+   change ([ADR 0005](adr/0005-cowrie-honeypot.md)) and not started.
+9. Cap concurrent honeypot sessions. Cowrie 3.1.12 has no setting for it; today the container's CPU,
+   memory and process limits are the only bound ([docs/honeypot.md](honeypot.md)).

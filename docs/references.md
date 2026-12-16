@@ -26,6 +26,7 @@ All images are pinned by digest in `lab/compose.yml`, the Dockerfiles or the scr
 | `axllent/mailpit:v1.31.6` | [Mailpit](https://github.com/axllent/mailpit) | MIT | Local inbox for the phishing exercise |
 | `bkimminich/juice-shop:v20.3.0` | [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) | MIT | Deliberately vulnerable web app |
 | `nginx:1.31.7-alpine` | [nginx](https://github.com/nginx/nginx) | BSD-2-Clause | Reverse proxy and access log |
+| `cowrie/cowrie:3.1.12` | [Cowrie](https://github.com/cowrie/cowrie) | BSD-3-Clause (LICENSE.rst in the image, release 3.1.12, revision 484021d) | SSH honeypot on the internal lab network (`docs/honeypot.md`) |
 | `zaproxy/zap-stable:20261026` | [ZAP](https://github.com/zaproxy/zaproxy) | Apache-2.0 | Baseline and active scans of the lab nginx |
 | `zeek/zeek:9.0.1` | [Zeek](https://github.com/zeek/zeek) | BSD-3-Clause style (University of California) | Network logs from the lab pcaps |
 | `falcosecurity/falco:0.45.2` | [Falco](https://github.com/falcosecurity/falco), [drivers](https://github.com/falcosecurity/libs/tree/master/driver) | Apache-2.0; the kernel and eBPF drivers are dual GPL-2.0 or MIT | Runtime detection in lab containers |
