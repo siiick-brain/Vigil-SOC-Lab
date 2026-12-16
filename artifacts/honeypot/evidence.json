@@ -1,0 +1,285 @@
+{
+ "recorded": "2026-12-16T17:11:07.919Z",
+ "simulator_ip": "172.30.0.58",
+ "baseline": {
+  "window_start": "2026-12-16T17:10:13.847Z",
+  "probe_exit": 0,
+  "probe_output": [
+   "START honeypot_probe",
+   "END honeypot_probe PASS",
+   "5 rejected logins, login accepted, 3 commands, download saved"
+  ],
+  "rules": {
+   "100123": {
+    "level": 3,
+    "alerts": 6,
+    "seconds_from_probe_start_to_readable": 9.0,
+    "first_alert_timestamp": "2026-12-16T17:10:15.825+0000"
+   },
+   "100124": {
+    "level": 5,
+    "alerts": 4,
+    "seconds_from_probe_start_to_readable": 9.0,
+    "first_alert_timestamp": "2026-12-16T17:10:15.825+0000"
+   },
+   "100125": {
+    "level": 10,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 9.0,
+    "first_alert_timestamp": "2026-12-16T17:10:19.825+0000"
+   },
+   "100126": {
+    "level": 12,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 9.0,
+    "first_alert_timestamp": "2026-12-16T17:10:19.825+0000"
+   },
+   "100127": {
+    "level": 8,
+    "alerts": 4,
+    "seconds_from_probe_start_to_readable": 9.0,
+    "first_alert_timestamp": "2026-12-16T17:10:19.825+0000"
+   },
+   "100128": {
+    "level": 10,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 14.1,
+    "first_alert_timestamp": "2026-12-16T17:10:21.825+0000"
+   },
+   "100130": {
+    "level": 13,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 14.1,
+    "first_alert_timestamp": "2026-12-16T17:10:21.825+0000"
+   }
+  },
+  "correlated_rule": [
+   "100130"
+  ],
+  "side": null,
+  "cowrie_events": 39,
+  "indexer_counts": {
+   "100123": 6,
+   "100124": 4,
+   "100127": 4,
+   "100125": 1,
+   "100126": 1,
+   "100128": 1,
+   "100130": 1
+  },
+  "count_query": {
+   "size": 0,
+   "query": {
+    "bool": {
+     "filter": [
+      {
+       "range": {
+        "timestamp": {
+         "gte": "2026-12-16T17:10:13.847Z"
+        }
+       }
+      },
+      {
+       "terms": {
+        "rule.id": [
+         "100123",
+         "100124",
+         "100125",
+         "100126",
+         "100127",
+         "100128",
+         "100129",
+         "100130",
+         "100131"
+        ]
+       }
+      },
+      {
+       "term": {
+        "data.src_ip": "172.30.0.58"
+       }
+      }
+     ]
+    }
+   },
+   "aggs": {
+    "r": {
+     "terms": {
+      "field": "rule.id",
+      "size": 20
+     }
+    }
+   }
+  }
+ },
+ "rotation": {
+  "window_start": "2026-12-16T17:10:28.333Z",
+  "probe_exit": 0,
+  "probe_output": [
+   "START honeypot_probe",
+   "END honeypot_probe PASS",
+   "5 rejected logins, login accepted, 3 commands, download saved"
+  ],
+  "rules": {
+   "100123": {
+    "level": 3,
+    "alerts": 6,
+    "seconds_from_probe_start_to_readable": 7.0,
+    "first_alert_timestamp": "2026-12-16T17:10:29.826+0000"
+   },
+   "100124": {
+    "level": 5,
+    "alerts": 4,
+    "seconds_from_probe_start_to_readable": 7.0,
+    "first_alert_timestamp": "2026-12-16T17:10:29.826+0000"
+   },
+   "100125": {
+    "level": 10,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 10.1,
+    "first_alert_timestamp": "2026-12-16T17:10:33.826+0000"
+   },
+   "100126": {
+    "level": 12,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 10.1,
+    "first_alert_timestamp": "2026-12-16T17:10:35.826+0000"
+   },
+   "100127": {
+    "level": 8,
+    "alerts": 4,
+    "seconds_from_probe_start_to_readable": 10.1,
+    "first_alert_timestamp": "2026-12-16T17:10:35.827+0000"
+   },
+   "100128": {
+    "level": 10,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 10.1,
+    "first_alert_timestamp": "2026-12-16T17:10:35.827+0000"
+   },
+   "100130": {
+    "level": 13,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 15.2,
+    "first_alert_timestamp": "2026-12-16T17:10:35.827+0000"
+   }
+  },
+  "correlated_rule": [
+   "100130"
+  ],
+  "side": {
+   "failed_logins_before_signal": 2,
+   "signal_sent": "2026-12-16T17:10:29.984Z",
+   "files_before": [
+    "-rw-r--r-- 1 wazuh wazuh  76450 17:10:29 cowrie.json",
+    "-rw-r--r-- 1 wazuh wazuh 535784 17:09:09 cowrie.json.1",
+    "-rw-r--r-- 1 wazuh wazuh 540904 17:00:03 cowrie.json.2",
+    "-rw-r--r-- 1 wazuh wazuh 131201 16:42:48 cowrie.json.3"
+   ],
+   "files_after": [
+    "-rw-r--r-- 1 wazuh wazuh   6564 17:10:31 cowrie.json",
+    "-rw-r--r-- 1 wazuh wazuh  76450 17:10:29 cowrie.json.1",
+    "-rw-r--r-- 1 wazuh wazuh 535784 17:09:09 cowrie.json.2",
+    "-rw-r--r-- 1 wazuh wazuh 540904 17:00:03 cowrie.json.3",
+    "-rw-r--r-- 1 wazuh wazuh 131201 16:42:48 cowrie.json.4"
+   ]
+  },
+  "cowrie_events": 39,
+  "cowrie_events_in_baseline": 39,
+  "eventids": [
+   "cowrie.client.kex",
+   "cowrie.client.size",
+   "cowrie.client.version",
+   "cowrie.command.input",
+   "cowrie.log.closed",
+   "cowrie.login.failed",
+   "cowrie.login.success",
+   "cowrie.session.closed",
+   "cowrie.session.connect",
+   "cowrie.session.file_download",
+   "cowrie.session.params"
+  ],
+  "cowrie_events_after_signal": 30,
+  "indexer_counts": {
+   "100123": 6,
+   "100124": 4,
+   "100127": 4,
+   "100125": 1,
+   "100126": 1,
+   "100128": 1,
+   "100130": 1
+  },
+  "logcollector": []
+ },
+ "restart": {
+  "window_start": "2026-12-16T17:10:50.719Z",
+  "probe_exit": 0,
+  "probe_output": [
+   "START honeypot_probe",
+   "END honeypot_probe PASS",
+   "5 rejected logins, login accepted, 3 commands, download saved"
+  ],
+  "rules": {
+   "100123": {
+    "level": 3,
+    "alerts": 6,
+    "seconds_from_probe_start_to_readable": 17.2,
+    "first_alert_timestamp": "2026-12-16T17:10:51.827+0000"
+   },
+   "100124": {
+    "level": 5,
+    "alerts": 4,
+    "seconds_from_probe_start_to_readable": 17.2,
+    "first_alert_timestamp": "2026-12-16T17:10:51.828+0000"
+   },
+   "100125": {
+    "level": 10,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 17.2,
+    "first_alert_timestamp": "2026-12-16T17:10:55.828+0000"
+   },
+   "100126": {
+    "level": 12,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 17.2,
+    "first_alert_timestamp": "2026-12-16T17:10:57.828+0000"
+   },
+   "100127": {
+    "level": 8,
+    "alerts": 4,
+    "seconds_from_probe_start_to_readable": 17.2,
+    "first_alert_timestamp": "2026-12-16T17:10:57.828+0000"
+   },
+   "100128": {
+    "level": 10,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 17.2,
+    "first_alert_timestamp": "2026-12-16T17:10:57.828+0000"
+   },
+   "100130": {
+    "level": 13,
+    "alerts": 1,
+    "seconds_from_probe_start_to_readable": 17.2,
+    "first_alert_timestamp": "2026-12-16T17:10:57.828+0000"
+   }
+  },
+  "correlated_rule": [
+   "100130"
+  ],
+  "side": null,
+  "restart": {
+   "restarted_at": "2026-12-16T17:10:44.251Z",
+   "health": "healthy",
+   "seconds_to_healthy": 6.5
+  },
+  "indexer_counts": {
+   "100123": 6,
+   "100124": 4,
+   "100127": 4,
+   "100125": 1,
+   "100126": 1,
+   "100128": 1,
+   "100130": 1
+  }
+ }
+}

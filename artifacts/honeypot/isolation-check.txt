@@ -1,0 +1,8 @@
+Isolation check 2026-12-16T17:11:08.011Z (TCP connect from inside the Cowrie container, 3 s timeout)
+1.1.1.1:443  outside the lab: OSError
+8.8.8.8:53  outside the lab: OSError
+172.31.0.1:9200  outside the lab: OSError
+172.30.1.70:3000  outside the lab: OSError
+172.17.0.1:22  outside the lab: OSError
+172.30.0.71:80  control (must be open): open
+RESULT: isolated

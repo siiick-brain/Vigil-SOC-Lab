@@ -22,6 +22,10 @@ _spec = importlib.util.spec_from_file_location("cowrie_launch", ROOT / "lab" / "
 launch = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(launch)
 
+_evidence_spec = importlib.util.spec_from_file_location("cowrie_evidence", ROOT / "lab" / "cowrie" / "record_evidence.py")
+evidence = importlib.util.module_from_spec(_evidence_spec)
+_evidence_spec.loader.exec_module(evidence)
+
 COWRIE_IP = "172.30.0.90"
 NGINX_IP = "172.30.0.71"
 REDACTED = "[REDACTED]"
@@ -74,12 +78,12 @@ def test_allowlist_opens_only_the_named_address_and_keeps_every_other_block() ->
     assert is_blocked(ipaddress.ip_address("93.184.216.34")) is False  # Cowrie's own rule, unchanged
 
 
-def test_rotation_copies_truncates_and_keeps_a_fixed_number(tmp_path: Path) -> None:
+def test_rotation_renames_and_keeps_a_fixed_number(tmp_path: Path) -> None:
     log = tmp_path / "cowrie.json"
     for run in range(6):
         log.write_text(f'{{"run":{run}}}\n', encoding="utf-8")
         assert launch.rotate(log, keep=4) is True
-        assert log.stat().st_size == 0
+        assert log.is_file() and log.stat().st_size == 0  # the healthcheck needs the file at once
     kept = sorted(p.name for p in tmp_path.iterdir())
     assert kept == ["cowrie.json", "cowrie.json.1", "cowrie.json.2", "cowrie.json.3", "cowrie.json.4"]
     assert (tmp_path / "cowrie.json.1").read_text(encoding="utf-8") == '{"run":5}\n'
@@ -87,15 +91,29 @@ def test_rotation_copies_truncates_and_keeps_a_fixed_number(tmp_path: Path) -> N
     assert launch.rotate(log, keep=4) is False  # an empty file is left alone
 
 
-def test_rotation_appends_continue_at_the_start_of_the_emptied_file(tmp_path: Path) -> None:
+def test_rotation_keeps_the_old_inode_for_a_reader_and_reopens_the_writer(tmp_path: Path) -> None:
     log = tmp_path / "cowrie.json"
-    with log.open("a", encoding="utf-8") as writer:  # Cowrie keeps the file open in append mode
-        writer.write("before\n")
-        writer.flush()
-        launch.rotate(log, keep=2)
-        writer.write("after\n")
-    assert log.read_text(encoding="utf-8") == "after\n"
+    output = SimpleNamespace(outfile=log.open("a", encoding="utf-8"))  # Cowrie keeps it open in append mode
+    output.outfile.write("before\n")
+    output.outfile.flush()
+    inode = log.stat().st_ino
+    with log.open(encoding="utf-8") as reader:  # the manager's logcollector holds the file the same way
+        assert launch.rotate(log, keep=2, reopen=lambda: launch.reopen_outputs(log, [output])) is True
+        output.outfile.write("after\n")
+        output.outfile.flush()
+        assert reader.read() == "before\n"  # nothing written before the rotation is lost to the reader
+    assert (tmp_path / "cowrie.json.1").stat().st_ino == inode
     assert (tmp_path / "cowrie.json.1").read_text(encoding="utf-8") == "before\n"
+    assert log.read_text(encoding="utf-8") == "after\n"
+
+
+def test_reopen_closes_the_old_file(tmp_path: Path) -> None:
+    log = tmp_path / "cowrie.json"
+    old = log.open("a", encoding="utf-8")
+    output = SimpleNamespace(outfile=old)
+    launch.reopen_outputs(log, [output])
+    assert old.closed and not output.outfile.closed and output.outfile.name == str(log)
+    output.outfile.close()
 
 
 def test_signal_forces_a_rotation_below_the_size_limit(tmp_path: Path) -> None:
@@ -342,7 +360,7 @@ def test_no_env_password_appears_in_any_committed_file() -> None:
 def _committed_cowrie_events() -> list[tuple[str, dict[str, object]]]:
     events = []
     for path in _tracked_files():
-        if path.suffix not in {".json", ".log", ".txt", ".md", ".py"}:
+        if path.suffix not in {".json", ".jsonl", ".log", ".txt", ".md", ".py"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for raw in re.findall(r'\{\\?"session\\?":.*?\\?"eventid\\?":\\?"cowrie\.login\.[a-z]+\\?".*?\}', text):
@@ -361,6 +379,16 @@ def test_committed_cowrie_login_events_carry_no_password() -> None:
                   if event.get(field) != REDACTED]
     assert not unredacted, unredacted
     assert all("[REDACTED]/[REDACTED]" in str(event.get("message", "")) for _, event in events)
+
+
+def test_recorded_events_lose_the_login_fields_their_message_copy_and_any_lab_credential() -> None:
+    event = {"session": "abc", "eventid": "cowrie.login.failed", "username": "svcfakeuser",
+             "password": "probe-wrong-0", "message": "login attempt [svcfakeuser/probe-wrong-0] failed",
+             "input": "echo svcfakeuser Fake.Pass*word1"}
+    clean = evidence.redact(event, ["svcfakeuser", "Fake.Pass*word1"])
+    assert clean == {"session": "abc", "eventid": "cowrie.login.failed", "username": REDACTED, "password": REDACTED,
+                     "message": "login attempt [[REDACTED]/[REDACTED]] failed",
+                     "input": "echo [REDACTED] [REDACTED]"}
 
 
 def test_redaction_scan_finds_a_planted_value_and_ignores_clean_files(tmp_path: Path) -> None:

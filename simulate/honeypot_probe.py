@@ -1,6 +1,6 @@
 """Probe the Cowrie honeypot: failed logins, one success, a few commands, then one download.
 
-Rules 100123 to 100130 (docs/honeypot.md). The probe talks only to the honeypot on the lab subnet
+Rules 100123 to 100131 (docs/honeypot.md). The probe talks only to the honeypot on the lab subnet
 and asks it to fetch one harmless text file from the lab nginx; any other target or URL is refused.
 It reports PASS only when every wrong password was rejected, the fake account logged in and
 Cowrie's wget reported the file as saved.
