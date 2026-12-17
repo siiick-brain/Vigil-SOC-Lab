@@ -94,6 +94,7 @@ needs at least 8 GB of memory. See [lab setup](docs/lab.md).
 | Suite as CI sees it (fresh clone, no lab, no `.env`) | 523 passed, 109 skipped, 0 failed; coverage 87 percent of library code (floor 85; the five browser and Docker capture drivers are excluded, see `pyproject.toml`) | 2026-12-16 | `coverage run -m pytest`, `coverage report` |
 | Rule tests against the manager container alone | 87 passed, including the honeypot window boundaries | 2026-12-16 | `sh scripts/ci-rule-tests.sh` |
 | Lint and types | ruff clean; mypy strict clean on `tools/`; yamllint and xmllint clean | 2026-12-16 | `pyproject.toml` |
+| GitHub Actions CI on `feat/cowrie-honeypot` | All 5 jobs passed: lint and tests, rule tests against the manager container, config and secret scans, YAML and XML lint, docs and authorship | 2026-12-17 | [run 50002650150](https://github.com/siiick-brain/Vigil-SOC-Lab/actions/runs/50002650150) |
 | Hunts over the end-to-end window | 5 of 6 hunts found activity; root SSH login found none (sshd refuses root) | 2026-11-17 | `artifacts/hunts/` |
 | Honeypot hunt | 216 honeypot alerts over three hours of probe runs | 2026-12-16 | `artifacts/hunts/honeypot-interaction.json` |
 | Cowrie SSH honeypot | Probe raised rules 100123 to 100128 and 100130 within 18 seconds; ingestion continued through a forced log rotation and a container restart; no host outside the lab reachable from the honeypot | 2026-12-16 | [docs/honeypot.md](docs/honeypot.md), `artifacts/honeypot/` |
@@ -118,7 +119,6 @@ through logtest replay and 4 are not verified. The per-rule status is in the
 | Rule 100102 (root SSH login) | Not verified | sshd refuses root logins in the lab |
 | Rule 100105 (user added to sudo) | Not verified | No simulation adds a user to the sudo group |
 | Rules 100111 and 100113 (application failures) | Not verified | No application failure sequence was indexed |
-| GitHub Actions workflow | Not verified | Every job's command passed locally; the workflow runs after the first push |
 | Manager throughput with one rule matching thread | Not verified | Set for honeypot correlation; the lab's event rate was not load tested |
 | Honeypot under many concurrent sessions | Not verified | Cowrie has no session limit; only the container limits bound it |
 
